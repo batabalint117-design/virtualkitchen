@@ -807,6 +807,49 @@
     </div>
   </div>
 
+  <!-- Dev Notice Overlay: Force-show on production domains, hide splash -->
+  <script>
+    (function() {
+      const hostname = window.location.hostname;
+      const isProductionDomain = hostname === 'virtualkitchen.site' || hostname === 'www.virtualkitchen.site';
+      const isDevDomain = hostname === 'dev.virtualkitchen.site' || hostname === 'localhost' || hostname === '127.0.0.1';
+      const isUnlocked = sessionStorage.getItem('vk_dev_unlocked') === 'true';
+
+      const overlay = document.getElementById('vkDevNoticeOverlay');
+      const splash = document.getElementById('vkSplashScreen');
+
+      if (overlay) {
+        overlay.style.zIndex = '999999';
+      }
+
+      if (isProductionDomain && !isUnlocked && !isDevDomain) {
+        if (splash) {
+          splash.style.display = 'none';
+        }
+        if (overlay) {
+          overlay.style.display = 'flex';
+          overlay.style.pointerEvents = 'auto';
+          overlay.classList.add('visible');
+          document.body.classList.add('overflow-hidden');
+        }
+      }
+
+      // Safety timeout: always hide splash on localhost/dev after 1.8s
+      if (isDevDomain) {
+        setTimeout(() => {
+          if (splash) {
+            splash.style.opacity = '0';
+            splash.style.visibility = 'hidden';
+            splash.style.display = 'none';
+            splash.style.pointerEvents = 'none';
+            document.body.classList.remove('overflow-hidden');
+            document.body.style.overflow = '';
+          }
+        }, 1800);
+      }
+    })();
+  </script>
+
   <!-- Gemini Canvas Betöltő Háttér -->
   <div class="canvas-container"><canvas id="geminiAurora"></canvas><div class="shimmer-overlay"></div></div>
 
@@ -1430,6 +1473,7 @@
         document.body.style.overflow = '';
       }
     }, 3200);
+    })();
 
     // Dev Notice Overlay - Force show on production domains unless unlocked
     (function initDevNotice() {
