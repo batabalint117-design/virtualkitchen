@@ -359,6 +359,69 @@ div.flex.items-center.gap-2.rounded-md.border.px-3.py-2 span {
   min-width: 110px;
 }
 
+/* Auth Modal - Step 1 & Step 2 Tabs */
+.auth-tab-btn {
+  background: transparent;
+  color: #94a3b8;
+  border: none;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}
+.auth-tab-btn[aria-selected="true"] {
+  background: linear-gradient(135deg, rgba(139,92,246,0.3), rgba(56,189,248,0.2));
+  color: #fff;
+  box-shadow: 0 2px 8px rgba(139,92,246,0.2);
+}
+.auth-tab-btn:hover:not([aria-selected="true"]) {
+  background: rgba(255,255,255,0.05);
+  color: #cbd5e1;
+}
+.auth-tab-btn:focus-visible {
+  outline: 2px solid #8b5cf6;
+  outline-offset: 2px;
+}
+
+.auth-tab-panel {
+  animation: fadeIn 0.2s ease;
+}
+
+/* Switch Family Modal Tabs */
+.switch-tab-btn {
+  background: transparent;
+  color: #94a3b8;
+  border: none;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}
+.switch-tab-btn[aria-selected="true"] {
+  background: linear-gradient(135deg, rgba(56,189,248,0.3), rgba(139,92,246,0.2));
+  color: #fff;
+  box-shadow: 0 2px 8px rgba(56,189,248,0.2);
+}
+.switch-tab-btn:hover:not([aria-selected="true"]) {
+  background: rgba(255,255,255,0.05);
+  color: #cbd5e1;
+}
+.switch-tab-btn:focus-visible {
+  outline: 2px solid #38bdf8;
+  outline-offset: 2px;
+}
+
+.switch-tab-panel {
+  animation: fadeIn 0.2s ease;
+}
+
+#loginCard {
+  max-height: 90vh;
+  overflow-y: auto;
+}
+
 /* Animációk */
 @keyframes fadeIn {
   from {
@@ -424,4 +487,36 @@ button.btn-red[disabled] {
   font-size: 0.875rem;
   margin-bottom: 14px;
   display: none;
+}
+
+/* Dark select/option styling for dark theme modals */
+select,
+select option {
+  background-color: #131622;
+  color: #f8fafc;
+  color-scheme: dark;
+}
+
+select option {
+  background-color: #131622;
+  color: #f8fafc;
+}
+
+select:focus {
+  color-scheme: dark;
+}
+
+/* Autofill fix for dark theme */
+input:-webkit-autofill,
+input:-webkit-autofill:hover,
+input:-webkit-autofill:focus,
+input:-webkit-autofill:active,
+select:-webkit-autofill,
+select:-webkit-autofill:hover,
+select:-webkit-autofill:focus,
+select:-webkit-autofill:active {
+  -webkit-box-shadow: 0 0 0 1000px #131622 inset !important;
+  -webkit-text-fill-color: #f8fafc !important;
+  box-shadow: 0 0 0 1000px #131622 inset !important;
+  transition: background-color 5000s ease-in-out 0s;
 }
