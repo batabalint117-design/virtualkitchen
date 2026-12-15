@@ -602,7 +602,7 @@
     #vkDevNoticeOverlay {
       position: fixed;
       inset: 0;
-      z-index: 99998;
+      z-index: 999999 !important;
       display: none;
       flex-direction: column;
       align-items: center;
@@ -677,6 +677,27 @@
       0%, 100% { transform: translateY(0); }
       50% { transform: translateY(-8px); }
     }
+    :root, html, body, select, option {
+      color-scheme: dark !important;
+      background-color: #131622 !important;
+      color: #f8fafc !important;
+    }
+    select, option {
+      background-color: #131622 !important;
+      color: #f8fafc !important;
+    }
+    /* Custom Select Dropdown */
+    .vk-custom-select { position: relative; width: 100%; }
+    .vk-custom-select-btn { width: 100%; display: flex; align-items: center; justify-content: space-between; padding: 12px 14px; background: #131622; border: 1px solid rgba(148,163,184,0.3); border-radius: 10px; color: #f8fafc; font-size: 0.875rem; cursor: pointer; text-align: left; transition: border-color 0.2s, box-shadow 0.2s; }
+    .vk-custom-select-btn:hover { border-color: #8b5cf6; }
+    .vk-custom-select-btn:focus { outline: none; border-color: #8b5cf6; box-shadow: 0 0 0 3px rgba(139,92,246,0.2); }
+    .vk-custom-select-btn svg { flex-shrink: 0; margin-left: 8px; color: #94a3b8; transition: transform 0.2s; }
+    .vk-custom-select.open .vk-custom-select-btn svg { transform: rotate(180deg); }
+    .vk-custom-select-options { position: absolute; top: calc(100% + 6px); left: 0; right: 0; background: #131622; border: 1px solid rgba(148,163,184,0.3); border-radius: 10px; box-shadow: 0 10px 30px rgba(0,0,0,0.4); z-index: 100; max-height: 240px; overflow-y: auto; }
+    .vk-custom-option { padding: 12px 14px; color: #f8fafc; cursor: pointer; transition: background 0.15s; }
+    .vk-custom-option:hover, .vk-custom-option.selected { background: rgba(139,92,246,0.2); color: #fff; }
+    .vk-custom-option:first-child { border-radius: 10px 10px 0 0; }
+    .vk-custom-option:last-child { border-radius: 0 0 10px 10px; }
   </style>
 </head>
   <body class="min-h-screen overflow-hidden">
@@ -1410,18 +1431,32 @@
       }
     }, 3200);
 
-    // Dev Notice Overlay - Show on production domains unless unlocked
+    // Dev Notice Overlay - Force show on production domains unless unlocked
     (function initDevNotice() {
       const hostname = window.location.hostname;
       const isProductionDomain = hostname === 'virtualkitchen.site' || hostname === 'www.virtualkitchen.site';
       const isDevDomain = hostname === 'dev.virtualkitchen.site' || hostname === 'localhost' || hostname === '127.0.0.1';
       const isUnlocked = sessionStorage.getItem('vk_dev_unlocked') === 'true';
 
+      const overlay = document.getElementById('vkDevNoticeOverlay');
+      if (overlay) {
+        overlay.style.zIndex = '999999';
+        overlay.style.display = 'flex';
+        overlay.style.pointerEvents = 'auto';
+      }
+
       if (isProductionDomain && !isUnlocked && !isDevDomain) {
-        const overlay = document.getElementById('vkDevNoticeOverlay');
         if (overlay) {
           overlay.classList.add('visible');
           document.body.classList.add('overflow-hidden');
+        }
+      } else {
+        if (overlay) {
+          overlay.classList.remove('visible');
+          overlay.style.display = 'none';
+          overlay.style.pointerEvents = 'none';
+          document.body.classList.remove('overflow-hidden');
+          document.body.style.overflow = '';
         }
       }
 
@@ -1446,7 +1481,6 @@
         const password = passwordInput.value;
         if (password === 'dzsekike2010') {
           sessionStorage.setItem('vk_dev_unlocked', 'true');
-          const overlay = document.getElementById('vkDevNoticeOverlay');
           if (overlay) {
             overlay.classList.remove('visible');
             overlay.style.display = 'none';
@@ -1473,7 +1507,6 @@
           }
         });
       }
-    })();
     })();
   </script>
 
@@ -2185,6 +2218,21 @@
     }
 
     function showMainApp() {
+      // Force-hide login/switch-family modals on refresh/re-entry
+      if (loginModal) {
+        loginModal.classList.add('hidden');
+        loginModal.style.display = 'none';
+        loginModal.style.pointerEvents = 'none';
+      }
+      const switchModal = document.getElementById('vkSwitchFamilyModal');
+      if (switchModal) {
+        switchModal.classList.remove('visible');
+        switchModal.style.display = 'none';
+        switchModal.style.pointerEvents = 'none';
+      }
+      document.body.classList.remove('overflow-hidden');
+      document.body.style.overflow = '';
+
       mainApp.classList.remove('hidden');
       // Update header
       if (currentFamilyMember) {
@@ -3069,6 +3117,13 @@
         clone.removeAttribute('data-item-template');
         clone.dataset.itemId = item.id;
         
+        // Use fallback keys for safety
+        const name = item.name || item.nev || 'Névtelen alapanyag';
+        const category = item.category || item.kategoria || 'szarazaru';
+        const qty = item.qty ?? item.mennyiseg ?? 0;
+        const unit = item.unit || item.mertekegyseg || 'db';
+        const expiry = item.expiry || item.lejarat || null;
+        
         // Icon based on category
         const iconMap = {
           huto: 'fa-snowflake',
@@ -3080,32 +3135,44 @@
         const iconEl = clone.querySelector('svg, i');
         if (iconEl) {
           if (iconEl.tagName === 'I') {
-            iconEl.className = `fas ${iconMap[item.category] || 'fa-box'} text-xl`;
+            iconEl.className = `fas ${iconMap[category] || 'fa-box'} text-xl`;
           }
-          iconEl.style.color = getCategoryColor(item.category);
+          iconEl.style.color = getCategoryColor(category);
         }
         
-        clone.querySelector('h4').textContent = item.name;
-        clone.querySelector('.vk-badge').textContent = kamraCategories[item.category];
-        clone.querySelector('.vk-badge').className = `vk-badge px-2 py-0.5 rounded-full text-xs font-medium ${getCategoryBadgeClass(item.category)}`;
+        // Safe DOM updates with null checks
+        const h4El = clone.querySelector('h4');
+        if (h4El) h4El.textContent = name;
         
-        const expiryText = item.expiry ? `Lejár: ${formatDate(item.expiry)}` : 'Nincs lejárat';
-        const daysLeft = item.expiry ? Math.ceil((new Date(item.expiry) - new Date()) / (1000 * 60 * 60 * 24)) : null;
-        let metaText = `${item.qty} ${item.unit || 'db'}`;
-        if (daysLeft !== null) {
-          metaText += ` • ${expiryText}`;
-        }
-        clone.querySelector('p.text-sm').textContent = metaText;
-        if (daysLeft !== null && daysLeft <= 3) {
-          clone.querySelector('p.text-sm').classList.add('text-orange-400');
+        const badgeEl = clone.querySelector('.vk-badge');
+        if (badgeEl) {
+          badgeEl.textContent = kamraCategories[category];
+          badgeEl.className = `vk-badge px-2 py-0.5 rounded-full text-xs font-medium ${getCategoryBadgeClass(category)}`;
         }
         
-        clone.querySelector('.vk-qty-value').textContent = item.qty;
+        const metaEl = clone.querySelector('p.text-sm');
+        if (metaEl) {
+          const expiryText = expiry ? `Lejár: ${formatDate(expiry)}` : 'Nincs lejárat';
+          const daysLeft = expiry ? Math.ceil((new Date(expiry) - new Date()) / (1000 * 60 * 60 * 24)) : null;
+          let metaText = `${qty} ${unit}`;
+          if (daysLeft !== null) {
+            metaText += ` • ${expiryText}`;
+          }
+          metaEl.textContent = metaText;
+          if (daysLeft !== null && daysLeft <= 3) {
+            metaEl.classList.add('text-orange-400');
+          }
+        }
         
-        // Quantity buttons
-        clone.querySelectorAll('.vk-qty-btn')[0].addEventListener('click', () => updateKamraQty(item.id, -1));
-        clone.querySelectorAll('.vk-qty-btn')[1].addEventListener('click', () => updateKamraQty(item.id, 1));
-        clone.querySelector('.vk-delete-btn').addEventListener('click', () => deleteKamraItem(item.id));
+        const qtyValueEl = clone.querySelector('.vk-qty-value');
+        if (qtyValueEl) qtyValueEl.textContent = qty;
+        
+        // Quantity buttons - safe access
+        const qtyBtns = clone.querySelectorAll('.vk-qty-btn');
+        if (qtyBtns[0]) qtyBtns[0].addEventListener('click', () => updateKamraQty(item.id, -1));
+        if (qtyBtns[1]) qtyBtns[1].addEventListener('click', () => updateKamraQty(item.id, 1));
+        const deleteBtn = clone.querySelector('.vk-delete-btn');
+        if (deleteBtn) deleteBtn.addEventListener('click', () => deleteKamraItem(item.id));
         
         listEl.appendChild(clone);
       });
@@ -3161,7 +3228,7 @@
       renderKamra();
     });
     
-    // Kamra add item modal
+    // Kamra add item modal - with custom dark dropdowns
     const kamraModalHtml = `
       <div id="kamraAddModal" class="vk-modal-overlay">
         <div class="vk-modal-box">
@@ -3173,13 +3240,20 @@
           </div>
           <div class="vk-modal-field">
             <label class="vk-modal-label">Kategória</label>
-            <select id="kamraModalCategory" class="vk-modal-select">
-              <option value="zoldseg">Zöldség-Gyümölcs</option>
-              <option value="huto">Hűtő</option>
-              <option value="fagyaszto">Fagyasztó</option>
-              <option value="szarazaru">Szárazáru</option>
-              <option value="fuszer">Fűszerek</option>
-            </select>
+            <div class="vk-custom-select" id="kamraModalCategoryWrapper">
+              <button type="button" class="vk-custom-select-btn" id="kamraModalCategoryBtn" aria-haspopup="listbox" aria-expanded="false">
+                <span id="kamraModalCategoryLabel">Zöldség-Gyümölcs</span>
+                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"></polyline></svg>
+              </button>
+              <input type="hidden" id="kamraModalCategory" value="zoldseg">
+              <div class="vk-custom-select-options hidden" id="kamraModalCategoryOptions" role="listbox">
+                <div class="vk-custom-option" data-value="zoldseg" role="option">Zöldség-Gyümölcs</div>
+                <div class="vk-custom-option" data-value="huto" role="option">Hűtő</div>
+                <div class="vk-custom-option" data-value="fagyaszto" role="option">Fagyasztó</div>
+                <div class="vk-custom-option" data-value="szarazaru" role="option">Szárazáru</div>
+                <div class="vk-custom-option" data-value="fuszer" role="option">Fűszerek</div>
+              </div>
+            </div>
           </div>
           <div class="vk-modal-field">
             <label class="vk-modal-label">Mennyiség</label>
@@ -3187,18 +3261,25 @@
           </div>
           <div class="vk-modal-field">
             <label class="vk-modal-label">Mértékegység</label>
-            <select id="kamraModalUnit" class="vk-modal-select">
-              <option value="db">db</option>
-              <option value="kg">kg</option>
-              <option value="g">g</option>
-              <option value="l">l</option>
-              <option value="ml">ml</option>
-              <option value="csomag">csomag</option>
-            </select>
+            <div class="vk-custom-select" id="kamraModalUnitWrapper">
+              <button type="button" class="vk-custom-select-btn" id="kamraModalUnitBtn" aria-haspopup="listbox" aria-expanded="false">
+                <span id="kamraModalUnitLabel">db</span>
+                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"></polyline></svg>
+              </button>
+              <input type="hidden" id="kamraModalUnit" value="db">
+              <div class="vk-custom-select-options hidden" id="kamraModalUnitOptions" role="listbox">
+                <div class="vk-custom-option" data-value="db" role="option">db</div>
+                <div class="vk-custom-option" data-value="kg" role="option">kg</div>
+                <div class="vk-custom-option" data-value="g" role="option">g</div>
+                <div class="vk-custom-option" data-value="l" role="option">l</div>
+                <div class="vk-custom-option" data-value="ml" role="option">ml</div>
+                <div class="vk-custom-option" data-value="csomag" role="option">csomag</div>
+              </div>
+            </div>
           </div>
           <div class="vk-modal-field">
             <label class="vk-modal-label">Lejárati dátum (opcionális)</label>
-            <input type="date" id="kamraModalExpiry" class="vk-modal-input">
+            <input type="date" id="kamraModalExpiry" class="vk-modal-input" style="color-scheme: dark; background-color: #131622; color: #f8fafc;">
           </div>
           <div class="vk-modal-actions">
             <button class="vk-modal-btn cancel" id="kamraModalCancel">Mégse</button>
@@ -3218,6 +3299,50 @@
     const kamraModalUnit = document.getElementById('kamraModalUnit');
     const kamraModalExpiry = document.getElementById('kamraModalExpiry');
     
+    // Custom dropdown handlers
+    function setupCustomSelect(wrapperId, btnId, labelId, optionsId, hiddenInputId) {
+      const wrapper = document.getElementById(wrapperId);
+      const btn = document.getElementById(btnId);
+      const label = document.getElementById(labelId);
+      const options = document.getElementById(optionsId);
+      const hiddenInput = document.getElementById(hiddenInputId);
+      if (!wrapper || !btn || !options || !hiddenInput) return;
+      
+      btn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const isOpen = !options.classList.contains('hidden');
+        document.querySelectorAll('.vk-custom-select-options').forEach(opt => opt.classList.add('hidden'));
+        document.querySelectorAll('.vk-custom-select').forEach(w => w.classList.remove('open'));
+        if (!isOpen) {
+          options.classList.remove('hidden');
+          wrapper.classList.add('open');
+        }
+      });
+      
+      options.addEventListener('click', (e) => {
+        const option = e.target.closest('.vk-custom-option');
+        if (!option) return;
+        const value = option.dataset.value;
+        const text = option.textContent;
+        hiddenInput.value = value;
+        if (label) label.textContent = text;
+        options.querySelectorAll('.vk-custom-option').forEach(opt => opt.classList.remove('selected'));
+        option.classList.add('selected');
+        options.classList.add('hidden');
+        wrapper.classList.remove('open');
+      });
+      
+      document.addEventListener('click', (e) => {
+        if (!wrapper.contains(e.target)) {
+          options.classList.add('hidden');
+          wrapper.classList.remove('open');
+        }
+      });
+    }
+    
+    setupCustomSelect('kamraModalCategoryWrapper', 'kamraModalCategoryBtn', 'kamraModalCategoryLabel', 'kamraModalCategoryOptions', 'kamraModalCategory');
+    setupCustomSelect('kamraModalUnitWrapper', 'kamraModalUnitBtn', 'kamraModalUnitLabel', 'kamraModalUnitOptions', 'kamraModalUnit');
+    
     function openKamraModal(editItem = null) {
       if (editItem) {
         kamraModalName.value = editItem.name;
@@ -3234,6 +3359,17 @@
         kamraModalExpiry.value = '';
         delete kamraModal.dataset.editId;
       }
+      // Update custom dropdown labels
+      const catLabel = document.getElementById('kamraModalCategoryLabel');
+      const catOption = document.querySelector('#kamraModalCategoryOptions .vk-custom-option[data-value="' + kamraModalCategory.value + '"]');
+      if (catLabel && catOption) catLabel.textContent = catOption.textContent;
+      document.querySelectorAll('#kamraModalCategoryOptions .vk-custom-option').forEach(opt => opt.classList.toggle('selected', opt.dataset.value === kamraModalCategory.value));
+      
+      const unitLabel = document.getElementById('kamraModalUnitLabel');
+      const unitOption = document.querySelector('#kamraModalUnitOptions .vk-custom-option[data-value="' + kamraModalUnit.value + '"]');
+      if (unitLabel && unitOption) unitLabel.textContent = unitOption.textContent;
+      document.querySelectorAll('#kamraModalUnitOptions .vk-custom-option').forEach(opt => opt.classList.toggle('selected', opt.dataset.value === kamraModalUnit.value));
+      
       kamraModal.classList.add('visible');
       kamraModalName.focus();
     }
@@ -3543,11 +3679,18 @@
           </div>
           <div class="vk-modal-field">
             <label class="vk-modal-label">Nehézség</label>
-            <select id="recipeModalDifficulty" class="vk-modal-select">
-              <option value="easy">Könnyű</option>
-              <option value="medium">Közepes</option>
-              <option value="hard">Nehéz</option>
-            </select>
+            <div class="vk-custom-select" id="recipeModalDifficultyWrapper">
+              <button type="button" class="vk-custom-select-btn" id="recipeModalDifficultyBtn" aria-haspopup="listbox" aria-expanded="false">
+                <span id="recipeModalDifficultyLabel">Könnyű</span>
+                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"></polyline></svg>
+              </button>
+              <input type="hidden" id="recipeModalDifficulty" value="easy">
+              <div class="vk-custom-select-options hidden" id="recipeModalDifficultyOptions" role="listbox">
+                <div class="vk-custom-option" data-value="easy" role="option">Könnyű</div>
+                <div class="vk-custom-option" data-value="medium" role="option">Közepes</div>
+                <div class="vk-custom-option" data-value="hard" role="option">Nehéz</div>
+              </div>
+            </div>
           </div>
           <div class="vk-modal-field">
             <label class="vk-modal-label">Hozzávalók (soronként egy, opcionális)</label>
@@ -3565,11 +3708,19 @@
     
     const recipeModal = document.getElementById('recipeAddModal');
     
+    // Custom dropdown for recipe difficulty
+    setupCustomSelect('recipeModalDifficultyWrapper', 'recipeModalDifficultyBtn', 'recipeModalDifficultyLabel', 'recipeModalDifficultyOptions', 'recipeModalDifficulty');
+    
     function openRecipeModal() {
       document.getElementById('recipeModalName').value = '';
       document.getElementById('recipeModalDesc').value = '';
       document.getElementById('recipeModalTime').value = 30;
       document.getElementById('recipeModalDifficulty').value = 'easy';
+      // Update custom dropdown label
+      const diffLabel = document.getElementById('recipeModalDifficultyLabel');
+      const diffOption = document.querySelector('#recipeModalDifficultyOptions .vk-custom-option[data-value="easy"]');
+      if (diffLabel && diffOption) diffLabel.textContent = diffOption.textContent;
+      document.querySelectorAll('#recipeModalDifficultyOptions .vk-custom-option').forEach(opt => opt.classList.toggle('selected', opt.dataset.value === 'easy'));
       document.getElementById('recipeModalIngredients').value = '';
       recipeModal.classList.add('visible');
       document.getElementById('recipeModalName').focus();
