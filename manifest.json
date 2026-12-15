@@ -9,7 +9,7 @@
   "orientation": "portrait",
   "icons": [
     {
-      "src": "./logo.svg",
+      "src": "./vk_monogram_log.svg",
       "sizes": "any",
       "type": "image/svg+xml"
     }
