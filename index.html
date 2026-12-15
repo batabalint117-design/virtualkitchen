@@ -1,0 +1,1690 @@
+<!DOCTYPE html>
+<html lang="hu" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Virtual Kitchen</title>
+  <link rel="icon" type="image/svg+xml" href="./logo.svg">
+  <link rel="apple-touch-icon" href="./logo.svg">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/min.css">
+  <link rel="manifest" href="/manifest.json">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --fg: #0f172a;
+      --muted: #64748b;
+      --accent-orange: #f97316;
+      --accent-orange-dark: #ea580c;
+      --accent-green: #22c55e;
+      --accent-green-dark: #16a34a;
+      --card: #ffffff;
+      --border: #e2e8f0;
+      --chip-bg: #f1f5f9;
+      --shadow: 0 4px 14px rgba(0, 0, 0, 0.08);
+      --card-bg: #0a0a0a;
+      --card-border: #ffffff;
+      --card-glow: rgba(255, 255, 255, 0.25);
+      --card-glow-strong: rgba(255, 255, 255, 0.55);
+      --text-primary: #ffffff;
+      --text-muted: #aaaaaa;
+      --input-bg: #0a0a0a;
+      --input-border: #ffffff;
+      --input-focus-glow: rgba(255, 255, 255, 0.55);
+    }
+    body { background: transparent !important; color: var(--fg); }
+    
+    /* Plus Jakarta Sans font family */
+    body, input, button, select, textarea {
+      font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif !important;
+      -webkit-font-smoothing: antialiased;
+      letter-spacing: -0.01em;
+    }
+    h1, h2, h3 {
+      letter-spacing: -0.025em;
+      font-weight: 700;
+    }
+    
+    /* VK Splash Screen Styles - Full screen animation from vk_log_ind_t_anim_ci.html */
+    #vkSplashScreen {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100vw;
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      background: #06080d;
+      z-index: 99999;
+      transition: opacity 0.6s ease, visibility 0.6s ease;
+      transform: translateZ(0);
+      will-change: opacity, visibility;
+    }
+    #vkSplashScreen.hidden {
+      opacity: 0;
+      pointer-events: none;
+      visibility: hidden;
+    }
+    
+    #vkSplashScreen .ambient-bg {
+      background:
+        radial-gradient(circle at 50% 45%, rgba(99, 102, 241, 0.14), transparent 55%),
+        radial-gradient(circle at 20% 20%, rgba(56, 189, 248, 0.10), transparent 45%),
+        radial-gradient(circle at 80% 80%, rgba(232, 121, 249, 0.10), transparent 45%),
+        #06080d;
+    }
+    
+    #vkSplashScreen .orbital-ring {
+      position: absolute;
+      border-radius: 9999px;
+      border: 1px solid rgba(255, 255, 255, 0.04);
+      pointer-events: none;
+      opacity: 0;
+    }
+    
+    #vkSplashScreen .orbital-ring-1 {
+      width: 340px;
+      height: 340px;
+      animation: ringExpand 1.4s cubic-bezier(0.16, 1, 0.3, 1) 0.1s forwards, ringSpin 28s linear infinite;
+    }
+    
+    #vkSplashScreen .orbital-ring-2 {
+      width: 480px;
+      height: 480px;
+      border-style: dashed;
+      border-color: rgba(129, 140, 248, 0.08);
+      animation: ringExpand 1.6s cubic-bezier(0.16, 1, 0.3, 1) 0.2s forwards, ringSpinReverse 40s linear infinite;
+    }
+    
+    @keyframes ringExpand {
+      0% { opacity: 0; transform: scale(0.75); }
+      100% { opacity: 1; transform: scale(1); }
+    }
+    @keyframes ringSpin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+    @keyframes ringSpinReverse { from { transform: rotate(360deg); } to { transform: rotate(0deg); } }
+    
+    #vkSplashScreen .spark {
+      position: absolute;
+      width: 3px;
+      height: 3px;
+      border-radius: 9999px;
+      background: rgba(255, 255, 255, 0.6);
+      box-shadow: 0 0 8px rgba(129, 140, 248, 0.9);
+      opacity: 0;
+      pointer-events: none;
+      animation: floatSpark 4.5s ease-in-out infinite;
+    }
+    
+    @keyframes floatSpark {
+      0% { opacity: 0; transform: translateY(12px) scale(0.6); }
+      40% { opacity: 0.75; }
+      100% { opacity: 0; transform: translateY(-28px) scale(1.1); }
+    }
+    
+    #vkSplashScreen .logo-card-anim {
+      opacity: 0;
+      transform: translateY(10px);
+      border-radius: 20%;
+      box-shadow:
+        0 25px 60px -15px rgba(0, 0, 0, 0.85),
+        0 0 40px -10px rgba(99, 102, 248, 0.25),
+        inset 0 1px 1px rgba(255, 255, 255, 0.14);
+      animation:
+        cardReveal 0.95s cubic-bezier(0.16, 1, 0.3, 1) 0.1s forwards,
+        gentleFloat 5s ease-in-out 1.1s infinite;
+    }
+    
+    @keyframes cardReveal {
+      0% { opacity: 0; transform: translateY(12px); }
+      100% { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes gentleFloat {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-5px); }
+    }
+    
+    #vkSplashScreen .border-draw {
+      stroke-dasharray: 100;
+      stroke-dashoffset: 100;
+      animation: drawStroke 1.2s cubic-bezier(0.25, 1, 0.5, 1) 0.15s forwards;
+    }
+    
+    @keyframes drawStroke {
+      to { stroke-dashoffset: 0; }
+    }
+    
+    #vkSplashScreen .v-letter-anim {
+      opacity: 0;
+      transform: translateY(-14px);
+      animation: slideLetterV 0.75s cubic-bezier(0.16, 1, 0.3, 1) 0.35s forwards;
+    }
+    
+    @keyframes slideLetterV {
+      0% { opacity: 0; transform: translateY(-14px); }
+      100% { opacity: 1; transform: translateY(0); }
+    }
+    
+    #vkSplashScreen .k-letter-anim {
+      opacity: 0;
+      transform: translateX(16px) scale(0.95);
+      transform-origin: center;
+      animation: slideLetterK 0.75s cubic-bezier(0.16, 1, 0.3, 1) 0.5s forwards;
+    }
+    
+    @keyframes slideLetterK {
+      0% { opacity: 0; transform: translateX(16px) scale(0.95); }
+      100% { opacity: 1; transform: translateX(0) scale(1); }
+    }
+    
+    #vkSplashScreen .logo-halo {
+      position: absolute;
+      width: 260px;
+      height: 260px;
+      border-radius: 9999px;
+      background: conic-gradient(
+        from 45deg,
+        rgba(56, 189, 248, 0.42),
+        rgba(129, 140, 248, 0.42),
+        rgba(232, 121, 249, 0.42),
+        rgba(56, 189, 248, 0.42)
+      );
+      filter: blur(48px);
+      opacity: 0;
+      animation:
+        haloPulse 1.5s ease-out 0.25s forwards,
+        haloBreathe 6s ease-in-out 1.75s infinite;
+      pointer-events: none;
+    }
+    
+    @keyframes haloPulse {
+      0% { opacity: 0; transform: scale(0.55); }
+      55% { opacity: 0.95; transform: scale(1.12); }
+      100% { opacity: 0.55; transform: scale(1); }
+    }
+    
+    @keyframes haloBreathe {
+      0%, 100% { opacity: 0.55; transform: scale(1) rotate(0deg); }
+      50% { opacity: 0.8; transform: scale(1.08) rotate(180deg); }
+    }
+    
+    #vkSplashScreen .logo-sheen {
+      position: absolute;
+      inset: 0;
+      border-radius: 20%;
+      overflow: hidden;
+      pointer-events: none;
+    }
+    
+    #vkSplashScreen .logo-sheen::after {
+      content: '';
+      position: absolute;
+      top: -50%;
+      left: -130%;
+      width: 65%;
+      height: 200%;
+      background: linear-gradient(
+        90deg,
+        transparent,
+        rgba(255, 255, 255, 0.22),
+        transparent
+      );
+      transform: rotate(25deg);
+      animation: sheenSweep 1.1s cubic-bezier(0.25, 1, 0.5, 1) 0.8s forwards;
+    }
+    
+    @keyframes sheenSweep {
+      0% { left: -130%; }
+      100% { left: 165%; }
+    }
+    
+    #vkSplashScreen .logo-halo {
+      position: absolute;
+      width: 260px;
+      height: 260px;
+      border-radius: 9999px;
+      background: conic-gradient(
+        from 45deg,
+        rgba(56, 189, 248, 0.42),
+        rgba(129, 140, 248, 0.42),
+        rgba(232, 121, 249, 0.42),
+        rgba(56, 189, 248, 0.42)
+      );
+      filter: blur(48px);
+      opacity: 0;
+      animation:
+        haloPulse 1.5s ease-out 0.25s forwards,
+        haloBreathe 6s ease-in-out 1.75s infinite;
+      pointer-events: none;
+    }
+    
+    @keyframes haloPulse {
+      0% { opacity: 0; transform: scale(0.55); }
+      55% { opacity: 0.95; transform: scale(1.12); }
+      100% { opacity: 0.55; transform: scale(1); }
+    }
+    @keyframes haloBreathe {
+      0%, 100% { opacity: 0.55; transform: scale(1) rotate(0deg); }
+      50% { opacity: 0.8; transform: scale(1.08) rotate(180deg); }
+    }
+    
+    #vkSplashScreen .logo-sheen {
+      position: absolute;
+      inset: 0;
+      border-radius: 20%;
+      overflow: hidden;
+      pointer-events: none;
+    }
+    
+    #vkSplashScreen .logo-sheen::after {
+      content: '';
+      position: absolute;
+      top: -50%;
+      left: -130%;
+      width: 65%;
+      height: 200%;
+      background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.22), transparent);
+      transform: rotate(25deg);
+      animation: sheenSweep 1.1s cubic-bezier(0.25, 1, 0.5, 1) 0.8s forwards;
+    }
+    
+    @keyframes sheenSweep {
+      0% { left: -130%; }
+      100% { left: 165%; }
+    }
+    
+    /* Unified Static Glowing Style (no animation, no transition flashing) */
+    .login-card {
+      background: #0d1017 !important;
+      color: #ffffff !important;
+      border: 1px solid rgba(139, 92, 246, 0.45) !important;
+      border-radius: 22px;
+      position: relative;
+      z-index: 10;
+      box-shadow: 0 0 14px rgba(99, 102, 241, 0.2) !important, inset 0 0 6px rgba(255, 255, 255, 0.06);
+      transform: translateZ(0);
+      backface-visibility: hidden;
+    }
+    
+    .btn-bw {
+      background: rgba(255, 255, 255, 0.06) !important;
+      color: #ffffff !important;
+      border: 1px solid rgba(139, 92, 246, 0.45) !important;
+      border-radius: 14px;
+      box-shadow: 0 0 14px rgba(99, 102, 241, 0.2) !important, inset 0 0 6px rgba(255, 255, 255, 0.06);
+      outline: none !important;
+      transform: translateZ(0);
+      backface-visibility: hidden;
+    }
+    .btn-bw:hover, .btn-bw:focus {
+      border-color: rgba(167, 139, 250, 0.85) !important;
+      box-shadow: 0 0 20px rgba(139, 92, 246, 0.4) !important, inset 0 0 6px rgba(255, 255, 255, 0.06);
+      background: rgba(255, 255, 255, 0.08) !important;
+      color: #ffffff !important;
+    }
+    .btn-bw:active {
+      background: rgba(255, 255, 255, 0.06) !important;
+    }
+    
+    .input-bw {
+      background: rgba(255, 255, 255, 0.06) !important;
+      color: #ffffff !important;
+      border: 1px solid rgba(139, 92, 246, 0.45) !important;
+      border-radius: 14px;
+      box-shadow: 0 0 14px rgba(99, 102, 241, 0.2) !important, inset 0 0 6px rgba(255, 255, 255, 0.06);
+      outline: none !important;
+      transform: translateZ(0);
+      backface-visibility: hidden;
+    }
+    .input-bw:focus {
+      outline: none !important;
+      border-color: rgba(167, 139, 250, 0.85) !important;
+      box-shadow: 0 0 20px rgba(139, 92, 246, 0.4) !important, inset 0 0 10px rgba(255, 255, 255, 0.14);
+      background: rgba(255, 255, 255, 0.08) !important;
+      color: #ffffff !important;
+    }
+    .input-bw:hover {
+      border-color: rgba(167, 139, 250, 0.85) !important;
+      box-shadow: 0 0 20px rgba(139, 92, 246, 0.4) !important;
+      background: rgba(255, 255, 255, 0.08) !important;
+      color: #ffffff !important;
+    }
+    .input-bw::placeholder {
+      color: var(--text-muted);
+    }
+    
+    /* Belépési modal */
+    #loginModal { position: fixed; inset: 0; background: transparent !important; backdrop-filter: none; z-index: 50; display: flex; align-items: center; justify-content: center; padding: 20px; }
+    #loginModal.hidden { display: none !important; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+    .fade-in { animation: fadeIn 0.3s ease forwards; }
+    
+    /* Gemini Aurora Background */
+    :root {
+      --bg-base: #f8fafd;
+      --shimmer-color: rgba(255, 255, 255, 0.55);
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg-base: #0b0d12;
+        --shimmer-color: rgba(255, 255, 255, 0.045);
+      }
+    }
+    .canvas-container {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background-color: var(--bg-base);
+      z-index: 0;
+      pointer-events: none;
+      transform: translateZ(0);
+      will-change: transform;
+    }
+    #geminiAurora {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+    .shimmer-overlay {
+      position: absolute;
+      inset: -50%;
+      width: 200%;
+      height: 200%;
+      background: linear-gradient(115deg, transparent 35%, var(--shimmer-color) 50%, transparent 65%);
+      animation: geminiShimmer 5.5s ease-in-out infinite;
+      pointer-events: none;
+    }
+    @keyframes geminiShimmer {
+      0% { transform: translateX(-35%) translateY(-10%); }
+      50% { transform: translateX(35%) translateY(10%); }
+      100% { transform: translateX(-35%) translateY(-10%); }
+    }
+    
+    /* Main app header */
+    #mainApp header { background: rgba(10, 10, 10, 0.95) !important; border-bottom: 1px solid #ffffff33 !important; }
+    
+    /* Custom Toast Notifications */
+    #vkToastContainer {
+      position: fixed;
+      bottom: 24px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 10000;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      pointer-events: none;
+    }
+    .vk-toast {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 14px 20px;
+      border-radius: 14px;
+      background: rgba(13, 16, 23, 0.95);
+      backdrop-filter: blur(20px);
+      border: 1px solid rgba(139, 92, 246, 0.3);
+      box-shadow: 0 8px 32px rgba(0, 0, 0, 0.4), 0 0 20px rgba(139, 92, 246, 0.2);
+      color: #fff;
+      font-size: 14px;
+      font-weight: 500;
+      animation: toastSlideIn 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+      pointer-events: auto;
+      max-width: 90vw;
+      min-width: 280px;
+    }
+    .vk-toast.success { border-color: rgba(34, 197, 94, 0.5); box-shadow: 0 8px 32px rgba(0, 0, 0, 0.4), 0 0 20px rgba(34, 197, 94, 0.2); }
+    .vk-toast.error { border-color: rgba(239, 68, 68, 0.5); box-shadow: 0 8px 32px rgba(0, 0, 0, 0.4), 0 0 20px rgba(239, 68, 68, 0.2); }
+    .vk-toast.warning { border-color: rgba(249, 115, 22, 0.5); box-shadow: 0 8px 32px rgba(0, 0, 0, 0.4), 0 0 20px rgba(249, 115, 22, 0.2); }
+    .vk-toast.info { border-color: rgba(56, 189, 248, 0.5); box-shadow: 0 8px 32px rgba(0, 0, 0, 0.4), 0 0 20px rgba(56, 189, 248, 0.2); }
+    .vk-toast .toast-icon { flex-shrink: 0; width: 20px; height: 20px; }
+    .vk-toast .toast-message { flex: 1; }
+    .vk-toast .toast-close { flex-shrink: 0; width: 24px; height: 24px; display: flex; align-items: center; justify-content: center; border-radius: 8px; background: rgba(255,255,255,0.1); color: #94a3b8; cursor: pointer; transition: all 0.2s; }
+    .vk-toast .toast-close:hover { background: rgba(255,255,255,0.2); color: #fff; }
+    @keyframes toastSlideIn {
+      from { opacity: 0; transform: translateX(-50%) translateY(20px); }
+      to { opacity: 1; transform: translateX(-50%) translateY(0); }
+    }
+    .vk-toast.hiding { animation: toastSlideOut 0.3s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+    @keyframes toastSlideOut {
+      from { opacity: 1; transform: translateX(-50%) translateY(0); }
+      to { opacity: 0; transform: translateX(-50%) translateY(-20px); }
+    }
+    
+    /* Custom Confirm Modal */
+    #vkConfirmModal {
+      position: fixed;
+      inset: 0;
+      z-index: 10001;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: rgba(6, 8, 13, 0.85);
+      backdrop-filter: blur(8px);
+      opacity: 0;
+      visibility: hidden;
+      transition: opacity 0.25s ease, visibility 0.25s ease;
+    }
+    #vkConfirmModal.visible {
+      opacity: 1;
+      visibility: visible;
+    }
+    .vk-confirm-box {
+      background: rgba(13, 16, 23, 0.98);
+      backdrop-filter: blur(20px);
+      border: 1px solid rgba(139, 92, 246, 0.4);
+      border-radius: 20px;
+      padding: 28px;
+      max-width: 400px;
+      width: 90%;
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5), 0 0 40px rgba(139, 92, 246, 0.15);
+      transform: scale(0.95);
+      transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    #vkConfirmModal.visible .vk-confirm-box {
+      transform: scale(1);
+    }
+    .vk-confirm-title { font-size: 18px; font-weight: 700; color: #fff; margin-bottom: 10px; letter-spacing: -0.025em; }
+    .vk-confirm-message { font-size: 14px; color: #94a3b8; line-height: 1.5; margin-bottom: 24px; }
+    .vk-confirm-actions { display: flex; gap: 12px; justify-content: flex-end; }
+    .vk-confirm-btn { padding: 12px 24px; border-radius: 12px; font-size: 14px; font-weight: 600; cursor: pointer; transition: all 0.2s; border: none; }
+    .vk-confirm-btn.cancel { background: rgba(255,255,255,0.08); color: #94a3b8; border: 1px solid rgba(255,255,255,0.15); }
+    .vk-confirm-btn.cancel:hover { background: rgba(255,255,255,0.15); color: #fff; }
+    .vk-confirm-btn.confirm { background: linear-gradient(135deg, #8b5cf6, #a855f7); color: #fff; box-shadow: 0 4px 16px rgba(139, 92, 246, 0.4); }
+    .vk-confirm-btn.confirm:hover { box-shadow: 0 6px 24px rgba(139, 92, 246, 0.5); transform: translateY(-1px); }
+    .vk-confirm-btn.danger { background: linear-gradient(135deg, #ef4444, #f97316); color: #fff; box-shadow: 0 4px 16px rgba(239, 68, 68, 0.4); }
+    .vk-confirm-btn.danger:hover { box-shadow: 0 6px 24px rgba(239, 68, 68, 0.5); transform: translateY(-1px); }
+  </style>
+</head>
+  <body class="min-h-screen overflow-hidden">
+
+  <!-- VK Splash Screen - Full screen animation -->
+  <div id="vkSplashScreen" class="ambient-bg">
+    <!-- Finom háttér fénygyűrűk -->
+    <div class="orbital-ring orbital-ring-1"></div>
+    <div class="orbital-ring orbital-ring-2"></div>
+
+    <!-- Finom lebegő fénypontok -->
+    <div class="spark" style="top: 38%; left: 42%; animation-delay: 0.4s;"></div>
+    <div class="spark" style="top: 62%; left: 58%; animation-delay: 1.2s; background: #38bdf8;"></div>
+    <div class="spark" style="top: 34%; left: 57%; animation-delay: 2.1s; background: #e879f9;"></div>
+    <div class="spark" style="top: 64%; left: 41%; animation-delay: 2.9s;"></div>
+
+    <div class="relative flex items-center justify-center">
+      <!-- Háttér ragyogás -->
+      <div class="logo-halo"></div>
+
+      <!-- VK SVG Logó animált rétegekkel -->
+      <div id="animated-logo-wrapper" class="relative w-44 h-44 sm:w-56 sm:h-56 logo-card-anim">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400" shape-rendering="geometricPrecision" class="w-full h-full block">
+          <defs>
+            <linearGradient id="cardSurface" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#131824" />
+              <stop offset="55%" stop-color="#0b0e16" />
+              <stop offset="100%" stop-color="#07090e" />
+            </linearGradient>
+
+            <radialGradient id="topGlassHighlight" cx="30%" cy="15%" r="65%">
+              <stop offset="0%" stop-color="#ffffff" stop-opacity="0.11" />
+              <stop offset="100%" stop-color="#ffffff" stop-opacity="0" />
+            </radialGradient>
+
+            <linearGradient id="vkGradMain" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#7dd3fc" />
+              <stop offset="45%" stop-color="#818cf8" />
+              <stop offset="100%" stop-color="#e879f9" />
+            </linearGradient>
+
+            <linearGradient id="vkGradAccent" x1="0%" y1="100%" x2="100%" y2="0%">
+              <stop offset="0%" stop-color="#6366f1" />
+              <stop offset="50%" stop-color="#c084fc" />
+              <stop offset="100%" stop-color="#f472b6" />
+            </linearGradient>
+
+            <!-- Külön lágy fényudvar szűrő, hogy maga a fő vektoros betű ne raszterizálódjon -->
+            <filter id="ambientLetterGlow" x="-40%" y="-40%" width="180%" height="180%">
+              <feGaussianBlur stdDeviation="10" />
+            </filter>
+          </defs>
+
+          <!-- Sötét üveghatású alap kártya (teljes kitöltéssel, hogy ne legyen lépcsős perem) -->
+          <rect x="0" y="0" width="400" height="400" rx="80" fill="url(#cardSurface)" />
+
+          <!-- Felső finom üvegtükröződés -->
+          <rect x="0" y="0" width="400" height="400" rx="80" fill="url(#topGlassHighlight)" />
+
+          <!-- Körberajzolódó színátmenetes keret -->
+          <rect class="border-draw" pathLength="100" x="2.5" y="2.5" width="395" height="395" rx="78" fill="none" stroke="url(#vkGradMain)" stroke-width="4.5" stroke-opacity="0.85" />
+
+          <!-- Belső finom keret -->
+          <rect x="18" y="18" width="364" height="364" rx="64" fill="none" stroke="#ffffff" stroke-width="1" stroke-opacity="0.08" />
+
+          <!-- Háttér ragyogó réteg (csak a fényhatás elmosva) -->
+          <g filter="url(#ambientLetterGlow)" opacity="0.55">
+            <path class="v-letter-anim" d="M 92 108 L 172 292 L 207 292 L 207 108 L 174 108 L 174 224 L 126 108 Z" fill="url(#vkGradMain)" />
+            <path class="k-letter-anim" d="M 216 194 L 288 108 L 324 108 L 253 193 L 328 292 L 289 292 L 216 194 Z" fill="url(#vkGradAccent)" />
+          </g>
+
+          <!-- Tűéles, tiszta vektoros VK Monogram -->
+          <g>
+            <!-- V betű -->
+            <path class="v-letter-anim" d="M 92 108 L 172 292 L 207 292 L 207 108 L 174 108 L 174 224 L 126 108 Z" fill="url(#vkGradMain)" />
+            <!-- K betű -->
+            <path class="k-letter-anim" d="M 216 194 L 288 108 L 324 108 L 253 193 L 328 292 L 289 292 L 216 194 Z" fill="url(#vkGradAccent)" />
+          </g>
+        </svg>
+
+        <!-- Fénycsík átfutás -->
+        <div class="logo-sheen"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Gemini Canvas Betöltő Háttér -->
+  <div class="canvas-container"><canvas id="geminiAurora"></canvas><div class="shimmer-overlay"></div></div>
+
+  <!-- Login Modal -->
+  <div id="loginModal" class="fixed inset-0 bg-transparent backdrop-blur-none items-center justify-center flex z-50">
+    <div id="loginCard" class="login-card p-8 max-w-[480px] w-[92%] fade-in">
+      
+      <!-- VIEW A: Login (Returning users) -->
+      <div id="viewLogin" class="space-y-4">
+        <div class="text-center mb-8">
+          <svg width="64" height="64" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg" style="display:block;margin:0 auto 14px auto;border-radius:16px;box-shadow:0 0 20px rgba(139,92,246,0.35);">
+            <defs>
+              <linearGradient id="vkGradLogin" x1="15" y1="15" x2="85" y2="85" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stop-color="#38bdf8"/>
+                <stop offset="50%" stop-color="#818cf8"/>
+                <stop offset="100%" stop-color="#c084fc"/>
+              </linearGradient>
+            </defs>
+            <rect width="100" height="100" rx="22" fill="#0b0d12" stroke="rgba(255,255,255,0.15)" stroke-width="2"/>
+            <path d="M22 30L38 70L50 40M54 30V70M54 50L76 30M62 43L78 70" stroke="url(#vkGradLogin)" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+          <h2 class="text-3xl font-bold mb-2 tracking-tight text-white">Belépés</h2>
+          <p class="text-[var(--text-muted)] text-lg">Add meg a neved és jelszavad</p>
+        </div>
+
+        <div class="space-y-4">
+          <input type="text" id="loginNameInput" class="input-bw w-full px-5 py-4 rounded-xl text-lg text-center" placeholder="Neved" autocomplete="name">
+          <input type="password" id="loginPasswordInput" class="input-bw w-full px-5 py-4 rounded-xl text-lg text-center" placeholder="Jelszó" autocomplete="current-password">
+          <button id="btnLogin" class="btn-bw w-full px-6 py-4 rounded-xl text-lg font-semibold">Belépés</button>
+        </div>
+
+        <button id="btnSwitchToRegister" class="btn-bw w-full px-6 py-3 rounded-xl text-base mt-4" style="border-color: #ffffff66; color: #aaa;">Inkább új családhoz csatlakozom / létrehozok egyet</button>
+      </div>
+
+      <!-- VIEW C: Admin Login (only shown with ?admin=1) -->
+      <div id="viewAdminLogin" class="hidden space-y-4">
+        <div class="text-center mb-8">
+          <svg width="64" height="64" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg" style="display:block;margin:0 auto 14px auto;border-radius:16px;box-shadow:0 0 20px rgba(239,68,68,0.35);">
+            <defs>
+              <linearGradient id="vkGradAdmin" x1="15" y1="15" x2="85" y2="85" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stop-color="#ef4444"/>
+                <stop offset="50%" stop-color="#f97316"/>
+                <stop offset="100%" stop-color="#fbbf24"/>
+              </linearGradient>
+            </defs>
+            <rect width="100" height="100" rx="22" fill="#0b0d12" stroke="rgba(255,255,255,0.15)" stroke-width="2"/>
+            <path d="M50 15L50 55M35 40L50 55L65 40M35 70L50 55L65 70" stroke="url(#vkGradAdmin)" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+          <h2 class="text-3xl font-bold mb-2 tracking-tight text-white">Admin Belépés</h2>
+          <p class="text-[var(--text-muted)] text-lg">Add meg az admin nevet és jelszót</p>
+        </div>
+
+        <div class="space-y-4">
+          <input type="text" id="adminLoginNameInput" class="input-bw w-full px-5 py-4 rounded-xl text-lg text-center" placeholder="Admin név" autocomplete="username">
+          <input type="password" id="adminLoginPasswordInput" class="input-bw w-full px-5 py-4 rounded-xl text-lg text-center" placeholder="Admin jelszó" autocomplete="current-password">
+          <button id="btnAdminLogin" class="btn-bw w-full px-6 py-4 rounded-xl text-lg font-semibold" style="background: linear-gradient(135deg, #ef4444, #f97316); border: none;">Admin belépés</button>
+        </div>
+      </div>
+
+      <!-- VIEW B: Registration (New users) -->
+      <div id="viewRegister" class="hidden space-y-4">
+        <!-- Step 1: Family Choice -->
+        <div id="regStep1FamilyChoice">
+          <div class="text-center mb-8">
+            <svg width="64" height="64" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg" style="display:block;margin:0 auto 14px auto;border-radius:16px;box-shadow:0 0 20px rgba(139,92,246,0.35);">
+              <defs>
+                <linearGradient id="vkGradReg" x1="15" y1="15" x2="85" y2="85" gradientUnits="userSpaceOnUse">
+                  <stop offset="0%" stop-color="#38bdf8"/>
+                  <stop offset="50%" stop-color="#818cf8"/>
+                  <stop offset="100%" stop-color="#c084fc"/>
+                </linearGradient>
+              </defs>
+              <rect width="100" height="100" rx="22" fill="#0b0d12" stroke="rgba(255,255,255,0.15)" stroke-width="2"/>
+              <path d="M22 30L38 70L50 40M54 30V70M54 50L76 30M62 43L78 70" stroke="url(#vkGradReg)" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+            <h2 class="text-3xl font-bold mb-2 tracking-tight text-white">Üdvözöljük!</h2>
+            <p class="text-[var(--text-muted)] text-lg">Csatlakozz egy meglévő családhoz, vagy hozz létre újat</p>
+          </div>
+
+          <!-- Option 1: Join Family with Invite Code -->
+          <div class="space-y-4 p-6 rounded-xl border-2 border-white/20 mb-6">
+            <h3 class="font-semibold text-lg text-white flex items-center gap-2">
+              <span class="w-8 h-8 rounded-full bg-white/10 flex items-center justify-center text-sm font-mono">1</span>
+              Csatlakozás családhoz
+            </h3>
+            <p class="text-sm text-[var(--text-muted)]">Add meg a meghívókódot, amit a családoddal megosztottak.</p>
+            <div class="space-y-3">
+              <input type="text" id="regInviteCodeInput" class="input-bw w-full px-4 py-3 rounded-lg text-base text-uppercase tracking-widest" placeholder="Pl. TESZT-1 vagy FAM-482" maxlength="8" autocomplete="off">
+              <button id="btnRegJoinFamily" class="btn-bw w-full px-6 py-3 rounded-xl text-base font-semibold">Tovább</button>
+            </div>
+          </div>
+
+          <!-- Divider -->
+          <div style="display:flex;align-items:center;gap:12px;margin:18px 0;background:transparent !important;">
+            <div style="flex:1;height:1px;background:rgba(255,255,255,0.12);"></div>
+            <span style="color:#94a3b8;font-size:13px;font-weight:500;background:transparent !important;">vagy</span>
+            <div style="flex:1;height:1px;background:rgba(255,255,255,0.12);"></div>
+          </div>
+
+          <!-- Option 2: Create New Family -->
+          <div class="space-y-4 p-6 rounded-xl border-2 border-white/20">
+            <h3 class="font-semibold text-lg text-white flex items-center gap-2">
+              <span class="w-8 h-8 rounded-full bg-white/10 flex items-center justify-center text-sm font-mono">2</span>
+              Új család létrehozása
+            </h3>
+            <p class="text-sm text-[var(--text-muted)]">Hozz létre egy új családot, és add meg a nevét.</p>
+            <div class="space-y-3">
+              <input type="text" id="regNewFamilyNameInput" class="input-bw w-full px-4 py-3 rounded-lg text-base" placeholder="Család neve (pl. Kovács család)">
+              <button id="btnRegCreateFamily" class="btn-bw w-full px-6 py-3 rounded-xl text-base font-semibold">Létrehozás és folytatás</button>
+           </div>
+         </div>
+       </div>
+
+       <!-- Already registered button -->
+       <button id="btnAlreadyRegistered" class="btn-bw w-full px-6 py-3 rounded-xl text-base mt-4" style="border-color: #ffffff66; color: #aaa;">Már regisztráltam, belépek</button>
+     </div>
+
+     <!-- Step 2: Name + Password -->
+        <div id="regStep2NamePass" class="hidden space-y-4">
+          <div class="text-center mb-6">
+            <h2 class="text-2xl font-bold mb-2 tracking-tight text-white">Regisztráció</h2>
+            <p class="text-[var(--text-muted)]">Add meg a neved és válassz egy jelszót</p>
+          </div>
+          
+          <input type="text" id="regUserNameInput" class="input-bw w-full px-5 py-4 rounded-xl text-lg text-center" placeholder="Neved" autocomplete="name">
+          <input type="password" id="regPasswordInput" class="input-bw w-full px-5 py-4 rounded-xl text-lg text-center" placeholder="Jelszó" autocomplete="new-password">
+          <input type="password" id="regPasswordConfirmInput" class="input-bw w-full px-5 py-4 rounded-xl text-lg text-center" placeholder="Jelszó megerősítése" autocomplete="new-password">
+          
+          <div class="space-y-3 pt-2">
+            <button id="btnRegSubmit" class="btn-bw w-full px-6 py-4 rounded-xl text-lg font-semibold">Regisztráció és belépés</button>
+          </div>
+          
+          <button id="btnRegBackToStep1" class="btn-bw w-full px-6 py-3 rounded-xl text-base mt-4" style="border-color: #ffffff66; color: #aaa;">Vissza a családválasztáshoz</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Main App Page (shown after login + family selection) -->
+  <div id="mainApp" class="hidden fixed inset-0 z-20 bg-[var(--bg)]">
+    <!-- Top Bar -->
+    <header class="fixed top-0 left-0 right-0 h-16 bg-[var(--card-bg)]/95 backdrop-blur-md border-b border-white/20 z-30 flex items-center justify-between px-4 md:px-8">
+      <div class="flex items-center gap-3">
+        <svg width="36" height="36" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg" style="border-radius:10px;box-shadow:0 0 16px rgba(139,92,246,0.35);">
+          <defs>
+            <linearGradient id="vkGradSmall" x1="15" y1="15" x2="85" y2="85" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stop-color="#38bdf8"/>
+              <stop offset="50%" stop-color="#818cf8"/>
+              <stop offset="100%" stop-color="#c084fc"/>
+            </linearGradient>
+          </defs>
+          <rect width="100" height="100" rx="22" fill="#0b0d12" stroke="rgba(255,255,255,0.15)" stroke-width="2"/>
+          <path d="M22 30L38 70L50 40M54 30V70M54 50L76 30M62 43L78 70" stroke="url(#vkGradSmall)" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+        <span class="text-lg font-bold text-white">Virtual Kitchen</span>
+      </div>
+      <div class="flex items-center gap-2">
+        <span id="mainUserName" class="font-medium hidden md:block text-white"></span>
+        <span id="mainFamilyName" class="font-medium text-[var(--text-muted)] hidden md:block px-3 py-1 rounded-full bg-white/10 border border-white/20"></span>
+        <div id="inviteCodeContainer" class="hidden md:flex items-center gap-2 px-3 py-1 rounded-full bg-white/10 border border-white/20">
+          <span id="mainInviteCode" class="font-mono text-sm font-semibold text-white"></span>
+          <button id="btnCopyInviteCode" class="px-2 py-1 text-xs text-[var(--text-muted)] hover:text-white transition-colors">📋 Másolás</button>
+        </div>
+        <button id="btnSwitchFamily" class="hidden md:inline-flex px-3 py-1.5 rounded-lg text-sm font-medium text-[var(--text-muted)] hover:bg-white/10 transition-colors">Család váltása</button>
+        <button id="btnAdmin" class="hidden btn-bw px-3 py-1.5 rounded-lg text-sm font-medium">⚙️ Admin</button>
+        <button id="btnMainLogout" class="btn-bw px-3 py-1.5 rounded-lg text-sm font-medium">Kijelentkezés</button>
+      </div>
+    </header>
+
+    <!-- Main Content Area -->
+    <main class="pt-20 px-4 md:px-8 py-8 max-w-4xl mx-auto">
+      <!-- Placeholder for future feature cards -->
+      <div id="mainContentCards" class="space-y-6">
+        <!-- Feature cards will be added here in future iterations -->
+        <div class="login-card p-8 text-center">
+          <i class="fas fa-layer-group text-5xl text-[var(--text-muted)] mb-4"></i>
+          <h3 class="text-xl font-semibold mb-2 text-white">Kezdőképernyő</h3>
+          <p class="text-[var(--text-muted)]">A funkciók (kamra, bevásárlólista, étrend) itt fognak megjelenni a következő fejlesztési körökben.</p>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <!-- Admin Panel (hidden by default, shown only with ?admin=1) -->
+  <div id="adminPanel" class="hidden fixed inset-0 z-50 bg-[var(--bg)] overflow-y-auto">
+    <!-- Top Bar -->
+    <header class="fixed top-0 left-0 right-0 h-16 bg-[var(--card-bg)]/95 backdrop-blur-md border-b border-white/20 z-30 flex items-center justify-between px-4 md:px-8">
+      <div class="flex items-center gap-3">
+        <svg width="36" height="36" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg" style="border-radius:10px;box-shadow:0 0 16px rgba(139,92,246,0.35);">
+          <defs>
+            <linearGradient id="vkGradSmallAdmin" x1="15" y1="15" x2="85" y2="85" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stop-color="#38bdf8"/>
+              <stop offset="50%" stop-color="#818cf8"/>
+              <stop offset="100%" stop-color="#c084fc"/>
+            </linearGradient>
+          </defs>
+          <rect width="100" height="100" rx="22" fill="#0b0d12" stroke="rgba(255,255,255,0.15)" stroke-width="2"/>
+          <path d="M22 30L38 70L50 40M54 30V70M54 50L76 30M62 43L78 70" stroke="url(#vkGradSmallAdmin)" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+        <span class="text-lg font-bold text-white">Virtual Kitchen Admin</span>
+      </div>
+      <div class="flex items-center gap-2">
+        <button id="btnAdminBack" class="btn-bw px-3 py-1.5 rounded-lg text-sm font-medium">⬅️ Vissza a főoldalra</button>
+        <button id="btnAdminLogout" class="btn-bw px-3 py-1.5 rounded-lg text-sm font-medium">Kijelentkezés</button>
+      </div>
+    </header>
+
+    <!-- Admin Content Area -->
+    <main class="pt-20 px-4 md:px-8 py-8 max-w-6xl mx-auto">
+      <div class="space-y-8">
+        <!-- Families Section -->
+        <section>
+          <div class="flex items-center justify-between mb-4">
+            <h2 class="text-xl font-bold text-white">Családok</h2>
+            <span id="adminFamiliesCount" class="text-sm text-[var(--text-muted)]">0 család</span>
+          </div>
+          <div id="adminFamiliesList" class="space-y-3"></div>
+        </section>
+
+        <!-- Family Members Section -->
+        <section>
+          <div class="flex items-center justify-between mb-4">
+            <h2 class="text-xl font-bold text-white">Családtagok</h2>
+            <span id="adminMembersCount" class="text-sm text-[var(--text-muted)]">0 tag</span>
+          </div>
+          <div id="adminMembersList" class="space-y-3"></div>
+        </section>
+
+        <!-- Test Data Cleanup Section -->
+        <section>
+          <div class="login-card p-6">
+            <h3 class="text-lg font-semibold text-white mb-4">Teszt adatok tisztítása</h3>
+            <p class="text-[var(--text-muted)] mb-4">A <code class="bg-white/10 px-2 py-1 rounded font-mono text-xs">TESZT-1</code> kóddal létrehozott próba család és tagok egy kattintással törölhetők.</p>
+            <button id="btnAdminCleanTest" class="btn-bw px-6 py-3 rounded-xl text-base font-semibold w-full sm:w-auto">🗑️ Teszt adatok törlése (TESZT-1)</button>
+          </div>
+        </section>
+      </div>
+    </main>
+  </div>
+
+  <script>
+    (function initGeminiAurora() {
+      const canvas = document.getElementById('geminiAurora');
+      if (!canvas) return;
+      const ctx = canvas.getContext('2d');
+      if (!ctx) return;
+
+      let width = 0;
+      let height = 0;
+      let time = 0;
+
+      const darkModeQuery = window.matchMedia('(prefers-color-scheme: dark)');
+      let isDark = darkModeQuery.matches;
+
+      darkModeQuery.addEventListener('change', function (e) {
+        isDark = e.matches;
+      });
+
+      function resize() {
+        width = window.innerWidth;
+        height = window.innerHeight;
+        const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+        canvas.width = Math.floor(width * dpr);
+        canvas.height = Math.floor(height * dpr);
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      }
+
+      window.addEventListener('resize', resize);
+      resize();
+
+      const orbs = [
+        { lightColor: [66, 133, 244, 0.34], darkColor: [66, 133, 244, 0.38], baseX: 0.32, baseY: 0.42, radiusRatio: 0.52, speedX: 0.42, speedY: 0.35, phase: 0.0 },
+        { lightColor: [155, 114, 203, 0.32], darkColor: [155, 114, 203, 0.36], baseX: 0.65, baseY: 0.38, radiusRatio: 0.50, speedX: 0.36, speedY: 0.44, phase: 1.8 },
+        { lightColor: [217, 101, 112, 0.26], darkColor: [217, 101, 112, 0.30], baseX: 0.62, baseY: 0.66, radiusRatio: 0.46, speedX: 0.48, speedY: 0.32, phase: 3.4 },
+        { lightColor: [56, 189, 248, 0.25], darkColor: [56, 189, 248, 0.24], baseX: 0.35, baseY: 0.68, radiusRatio: 0.48, speedX: 0.31, speedY: 0.41, phase: 5.0 },
+        { lightColor: [129, 140, 248, 0.24], darkColor: [99, 102, 241, 0.28], baseX: 0.50, baseY: 0.50, radiusRatio: 0.58, speedX: 0.25, speedY: 0.28, phase: 2.5 }
+      ];
+
+      function render() {
+        ctx.fillStyle = isDark ? '#0b0d12' : '#f8fafd';
+        ctx.fillRect(0, 0, width, height);
+
+        const maxDim = Math.max(width, height);
+        ctx.save();
+        ctx.globalCompositeOperation = isDark ? 'screen' : 'multiply';
+
+        for (let i = 0; i < orbs.length; i++) {
+          const orb = orbs[i];
+          const color = isDark ? orb.darkColor : orb.lightColor;
+
+          const offsetX = Math.sin(time * orb.speedX + orb.phase) * width * 0.14;
+          const offsetY = Math.cos(time * orb.speedY + orb.phase * 1.3) * height * 0.14;
+          const pulse = 1 + Math.sin(time * 0.5 + orb.phase) * 0.12;
+
+          const cx = width * orb.baseX + offsetX;
+          const cy = height * orb.baseY + offsetY;
+          const radius = maxDim * orb.radiusRatio * pulse;
+
+          const gradient = ctx.createRadialGradient(cx, cy, 0, cx, cy, radius);
+          const [r, g, b, a] = color;
+
+          if (isDark) {
+            gradient.addColorStop(0, `rgba(${r}, ${g}, ${b}, ${a})`);
+            gradient.addColorStop(0.5, `rgba(${r}, ${g}, ${b}, ${a * 0.45})`);
+            gradient.addColorStop(1, `rgba(${r}, ${g}, ${b}, 0)`);
+          } else {
+            const mixR = Math.round(248 - (255 - r) * a * 0.85);
+            const mixG = Math.round(250 - (255 - g) * a * 0.85);
+            const mixB = Math.round(253 - (255 - b) * a * 0.85);
+            gradient.addColorStop(0, `rgba(${mixR}, ${mixG}, ${mixB}, 1)`);
+            gradient.addColorStop(0.55, `rgba(${Math.round((mixR + 248) / 2)}, ${Math.round((mixG + 250) / 2)}, ${Math.round((mixB + 253) / 2)}, 0.6)`);
+            gradient.addColorStop(1, 'rgba(248, 250, 253, 0)');
+          }
+
+          ctx.fillStyle = gradient;
+          ctx.beginPath();
+          ctx.arc(cx, cy, radius, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        ctx.restore();
+        time += 0.012;
+        requestAnimationFrame(render);
+      }
+
+      render();
+
+    // Hide splash screen after animation completes (~3.2s)
+    setTimeout(() => {
+      const splash = document.getElementById('vkSplashScreen');
+      if (splash) {
+        splash.classList.add('hidden');
+        document.body.style.overflow = '';
+      }
+    }, 3200);
+    })();
+  </script>
+
+<script>
+    if ('serviceWorker' in navigator && location.hostname !== 'localhost' && location.hostname !== '127.0.0.1' && location.hostname !== '0.0.0.0') {
+      navigator.serviceWorker.register('/sw.js').then((registration) => {
+        console.log('Service Worker registered with scope:', registration.scope);
+      });
+    }
+  </script>
+  <script type="module">
+    import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js';
+    import { 
+      getAuth, 
+      signInWithPopup, 
+      GoogleAuthProvider,
+      onAuthStateChanged,
+      signOut
+    } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js';
+    import { 
+      initializeFirestore, 
+      collection, 
+      doc, 
+      setDoc,
+      getDoc,
+      getDocs,
+      onSnapshot, 
+      addDoc, 
+      query, 
+      where,
+      serverTimestamp,
+      updateDoc,
+      deleteDoc
+    } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js';
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyDvmgSzU3BZ8L45wNy-b8L96EEcTfK4vRk",
+      authDomain: "uj-app-94a78.firebaseapp.com",
+      projectId: "uj-app-94a78",
+      storageBucket: "uj-app-94a78.firebasestorage.app",
+      messagingSenderId: "42338157227",
+      appId: "1:42338157227:web:493c87ae43e85908342dae"
+    };
+
+    const firebaseApp = initializeApp(firebaseConfig);
+    const db = initializeFirestore(firebaseApp, { experimentalForceLongPolling: true }, "uj-app");
+    const auth = getAuth(firebaseApp);
+
+    // Global JavaScript error handler
+    window.onerror = function (msg, url, line, col, error) {
+      console.error('JS Error:', msg, 'at', url + ':' + line + ':' + col);
+      showToast('JavaScript hiba: ' + msg + '\n' + (url ? url.split('/').pop() : '') + ':' + line, 'error');
+      return true;
+    };
+
+    window.addEventListener('unhandledrejection', function (event) {
+      console.error('Unhandled promise rejection:', event.reason);
+      showToast('JavaScript hiba (érvénénytelen ígérlet): ' + (event.reason && event.reason.message ? event.reason.message : String(event.reason)), 'error');
+    });
+
+    // --- Toast & Confirm Functions ---
+    function showToast(message, type = 'info', duration = 3000) {
+      const container = document.getElementById('vkToastContainer');
+      if (!container) return;
+      const toast = document.createElement('div');
+      toast.className = `vk-toast ${type}`;
+      const icons = {
+        success: '<svg class="toast-icon" viewBox="0 0 24 24" fill="none" stroke="#22c55e" stroke-width="2.5"><polyline points="20 6 9 17 4 12"></polyline></svg>',
+        error: '<svg class="toast-icon" viewBox="0 0 24 24" fill="none" stroke="#ef4444" stroke-width="2.5"><circle cx="12" cy="12" r="10"></circle><line x1="15" y1="9" x2="9" y2="15"></line><line x1="9" y1="9" x2="15" y2="15"></line></svg>',
+        warning: '<svg class="toast-icon" viewBox="0 0 24 24" fill="none" stroke="#f97316" stroke-width="2.5"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L21.71 3.86a2 2 0 0 0-3.42 0z"></path><line x1="12" y1="9" x2="12" y2="13"></line><line x1="12" y1="17" x2="12.01" y2="17"></line></svg>',
+        info: '<svg class="toast-icon" viewBox="0 0 24 24" fill="none" stroke="#38bdf8" stroke-width="2.5"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="16" x2="12" y2="12"></line><line x1="12" y1="8" x2="12.01" y2="8"></line></svg>'
+      };
+      toast.innerHTML = `${icons[type] || icons.info}<span class="toast-message">${message}</span><button class="toast-close" aria-label="Bezár"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg></button>`;
+      toast.querySelector('.toast-close').onclick = () => hideToast(toast);
+      container.appendChild(toast);
+      setTimeout(() => hideToast(toast), duration);
+    }
+
+    function hideToast(toast) {
+      toast.classList.add('hiding');
+      setTimeout(() => toast.remove(), 300);
+    }
+
+    function showConfirm(title, message, options = {}) {
+      return new Promise((resolve) => {
+        const modal = document.getElementById('vkConfirmModal');
+        const titleEl = document.getElementById('vkConfirmTitle');
+        const messageEl = document.getElementById('vkConfirmMessage');
+        const cancelBtn = document.getElementById('vkConfirmCancel');
+        const okBtn = document.getElementById('vkConfirmOk');
+        
+        titleEl.textContent = title || 'Megerősítés';
+        messageEl.textContent = message || 'Biztos benne vagy?';
+        okBtn.textContent = options.okText || 'Igen';
+        okBtn.className = 'vk-confirm-btn ' + (options.danger ? 'danger' : 'confirm');
+        
+        const cleanup = () => {
+          modal.classList.remove('visible');
+          cancelBtn.onclick = null;
+          okBtn.onclick = null;
+        };
+        
+        cancelBtn.onclick = () => { cleanup(); resolve(false); };
+        okBtn.onclick = () => { cleanup(); resolve(true); };
+        modal.onclick = (e) => { if (e.target === modal) { cleanup(); resolve(false); } };
+        
+        modal.classList.add('visible');
+      });
+    }
+
+    let currentUser = null;
+    let currentFamilyMember = null;
+    let currentFamily = null;
+
+    // DOM elements
+    const loginModal = document.getElementById('loginModal');
+    const loginCard = document.getElementById('loginCard');
+    const mainApp = document.getElementById('mainApp');
+    const mainUserName = document.getElementById('mainUserName');
+    const mainFamilyName = document.getElementById('mainFamilyName');
+    const mainInviteCode = document.getElementById('mainInviteCode');
+    const inviteCodeContainer = document.getElementById('inviteCodeContainer');
+    const btnCopyInviteCode = document.getElementById('btnCopyInviteCode');
+    const btnSwitchFamily = document.getElementById('btnSwitchFamily');
+    const btnMainLogout = document.getElementById('btnMainLogout');
+
+    // Login modal views (new flow)
+    const viewLogin = document.getElementById('viewLogin');
+    const viewRegister = document.getElementById('viewRegister');
+    const viewAdminLogin = document.getElementById('viewAdminLogin');
+    const loginNameInput = document.getElementById('loginNameInput');
+    const loginPasswordInput = document.getElementById('loginPasswordInput');
+    const btnLogin = document.getElementById('btnLogin');
+    const btnSwitchToRegister = document.getElementById('btnSwitchToRegister');
+    const btnAlreadyRegistered = document.getElementById('btnAlreadyRegistered');
+
+    const regStep1FamilyChoice = document.getElementById('regStep1FamilyChoice');
+    const regStep2NamePass = document.getElementById('regStep2NamePass');
+    const regInviteCodeInput = document.getElementById('regInviteCodeInput');
+    const btnRegJoinFamily = document.getElementById('btnRegJoinFamily');
+    const regNewFamilyNameInput = document.getElementById('regNewFamilyNameInput');
+    const btnRegCreateFamily = document.getElementById('btnRegCreateFamily');
+    const regUserNameInput = document.getElementById('regUserNameInput');
+    const regPasswordInput = document.getElementById('regPasswordInput');
+    const regPasswordConfirmInput = document.getElementById('regPasswordConfirmInput');
+    const btnRegSubmit = document.getElementById('btnRegSubmit');
+    const btnRegBackToStep1 = document.getElementById('btnRegBackToStep1');
+
+    // Admin login elements
+    const adminLoginNameInput = document.getElementById('adminLoginNameInput');
+    const adminLoginPasswordInput = document.getElementById('adminLoginPasswordInput');
+    const btnAdminLogin = document.getElementById('btnAdminLogin');
+
+    // Admin elements
+    const adminPanel = document.getElementById('adminPanel');
+    const btnAdmin = document.getElementById('btnAdmin');
+    const btnAdminBack = document.getElementById('btnAdminBack');
+    const btnAdminLogout = document.getElementById('btnAdminLogout');
+    const btnAdminCleanTest = document.getElementById('btnAdminCleanTest');
+    const adminFamiliesList = document.getElementById('adminFamiliesList');
+    const adminFamiliesCount = document.getElementById('adminFamiliesCount');
+    const adminMembersList = document.getElementById('adminMembersList');
+    const adminMembersCount = document.getElementById('adminMembersCount');
+
+    // Admin mode detection
+    const isAdminUrl = new URLSearchParams(window.location.search).get('admin') === '1';
+
+    // Dev mode detection
+    let devMode = false;
+    try {
+      devMode = new URLSearchParams(window.location.search).get('dev') === '1';
+    } catch (e) {
+      console.error('Dev mode detection error:', e);
+    }
+    const devBadge = document.getElementById('devBadge');
+    if (devMode && devBadge) {
+      try {
+        devBadge.classList.remove('hidden');
+        currentUser = { displayName: 'Bálint (Dev)', role: 'admin', uid: 'dev-uid' };
+        currentFamilyMember = { id: 'dev-1', name: 'Bálint (Dev)', role: 'admin', uid: 'dev-uid', familyId: 'dev-family' };
+        currentFamily = { id: 'dev-family', name: 'Dev Család', inviteCode: 'DEV-001' };
+        localStorage.setItem('familyMemberName', 'Bálint (Dev)');
+        localStorage.setItem('familyId', 'dev-family');
+        hideLogin();
+        showMainApp();
+      } catch (err) {
+        console.error('Dev mode login error:', err);
+        showToast('Dev mód hibája: ' + err.message, 'error');
+      }
+    }
+
+    // Admin mode logic
+    if (isAdminUrl) {
+      // Show admin button in header
+      if (btnAdmin) btnAdmin.classList.remove('hidden');
+      
+      // If already logged in and has family, show admin panel directly
+      const checkAndShowAdmin = () => {
+        if (currentFamilyMember && currentFamily) {
+          showAdminPanel();
+        }
+      };
+      
+      // Check immediately if already logged in
+      if (currentFamilyMember && currentFamily) {
+        checkAndShowAdmin();
+      }
+    }
+
+    function showAdminPanel() {
+      mainApp.classList.add('hidden');
+      adminPanel.classList.remove('hidden');
+      loadAdminFamilies();
+      loadAdminMembers();
+    }
+
+    function hideAdminPanel() {
+      adminPanel.classList.add('hidden');
+      mainApp.classList.remove('hidden');
+    }
+
+    async function loadAdminFamilies() {
+      try {
+        const familiesRef = collection(db, 'families');
+        const snapshot = await getDocs(familiesRef);
+        adminFamiliesList.innerHTML = '';
+        adminFamiliesCount.textContent = `${snapshot.size} család`;
+        
+        snapshot.docs.forEach(docSnap => {
+          const data = docSnap.data();
+          const div = document.createElement('div');
+          div.className = 'login-card p-4 flex items-center justify-between gap-4';
+          div.innerHTML = `
+            <div>
+              <div class="font-semibold text-white">${data.name}</div>
+              <div class="text-xs text-[var(--text-muted)]">Kód: <code class="font-mono">${data.inviteCode}</code> • Létrehozva: ${data.createdAt?.toDate ? data.createdAt.toDate().toLocaleString('hu-HU') : '–'}</div>
+            </div>
+            <button class="btn-bw px-4 py-2 rounded-lg text-sm" data-family-id="${docSnap.id}" data-action="deleteFamily">🗑️ Törlés</button>
+          `;
+          adminFamiliesList.appendChild(div);
+        });
+        
+        // Add delete listeners
+        adminFamiliesList.querySelectorAll('button[data-action="deleteFamily"]').forEach(btn => {
+          btn.onclick = async () => {
+            const ok = await showConfirm('Család törlése', 'Biztosan törlöd ezt a családot? Minden tagja is törlődik!', { danger: true });
+            if (ok) {
+              await deleteDoc(doc(db, 'families', btn.dataset.familyId));
+              loadAdminFamilies();
+              loadAdminMembers();
+            }
+          };
+        });
+      } catch (err) {
+        console.error('Admin families load error:', err);
+        adminFamiliesList.innerHTML = '<div class="text-red-400">Hiba a betöltéskor: ' + err.message + '</div>';
+      }
+    }
+
+    async function loadAdminMembers() {
+      try {
+        const membersRef = collection(db, 'family_members');
+        const snapshot = await getDocs(membersRef);
+        adminMembersList.innerHTML = '';
+        adminMembersCount.textContent = `${snapshot.size} tag`;
+        
+        snapshot.docs.forEach(docSnap => {
+          const data = docSnap.data();
+          const div = document.createElement('div');
+          div.className = 'login-card p-4 flex items-center justify-between gap-4 flex-wrap';
+          div.innerHTML = `
+            <div>
+              <div class="font-semibold text-white">${data.name}</div>
+              <div class="text-xs text-[var(--text-muted)]">UID: <code class="font-mono">${docSnap.id}</code> • Család: ${data.familyId || '–'} • Email: ${data.email || '–'}</div>
+            </div>
+            <button class="btn-bw px-4 py-2 rounded-lg text-sm" data-member-id="${docSnap.id}" data-action="deleteMember">🗑️ Törlés</button>
+          `;
+          adminMembersList.appendChild(div);
+        });
+        
+        // Add delete listeners
+        adminMembersList.querySelectorAll('button[data-action="deleteMember"]').forEach(btn => {
+          btn.onclick = async () => {
+            const ok = await showConfirm('Családtag törlése', 'Biztosan törlöd ezt a családtagot?', { danger: true });
+            if (ok) {
+              await deleteDoc(doc(db, 'family_members', btn.dataset.memberId));
+              loadAdminMembers();
+            }
+          };
+        });
+      } catch (err) {
+        console.error('Admin members load error:', err);
+        adminMembersList.innerHTML = '<div class="text-red-400">Hiba a betöltéskor: ' + err.message + '</div>';
+      }
+    }
+
+    // Admin event listeners
+    if (btnAdmin) {
+      btnAdmin.onclick = showAdminPanel;
+    }
+    if (btnAdminBack) {
+      btnAdminBack.onclick = hideAdminPanel;
+    }
+    if (btnAdminLogout) {
+      btnAdminLogout.onclick = async () => {
+        await signOut(auth);
+        currentUser = null;
+        currentFamilyMember = null;
+        currentFamily = null;
+        localStorage.removeItem('familyMemberName');
+        localStorage.removeItem('familyId');
+        hideAdminPanel();
+        showLogin();
+      };
+    }
+    if (btnAdminCleanTest) {
+      btnAdminCleanTest.onclick = async () => {
+        const ok = await showConfirm('Teszt adatok törlése', 'Biztosan törlöd az összes TESZT-1 próbafamíliát és a hozzájuk tartozó tagokat?', { danger: true });
+        if (!ok) return;
+        try {
+          // Delete test families
+          const familiesRef = collection(db, 'families');
+          const familiesSnap = await getDocs(query(familiesRef, where('inviteCode', '==', 'TESZT-1')));
+          for (const docSnap of familiesSnap.docs) {
+            await deleteDoc(doc(db, 'families', docSnap.id));
+          }
+          // Delete test members (familyId = test-family-1)
+          const membersRef = collection(db, 'family_members');
+          const membersSnap = await getDocs(query(membersRef, where('familyId', '==', 'test-family-1')));
+          for (const docSnap of membersSnap.docs) {
+            await deleteDoc(doc(db, 'family_members', docSnap.id));
+          }
+          showToast('Teszt adatok törölve!', 'success');
+          loadAdminFamilies();
+          loadAdminMembers();
+        } catch (err) {
+          console.error('Test data cleanup error:', err);
+          showToast('Hiba a törléskor: ' + err.message, 'error');
+        }
+      };
+    }
+
+    // --- Helper Functions ---
+    function generateInviteCode() {
+      const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789';
+      let code = 'FAM-';
+      for (let i = 0; i < 3; i++) {
+        code += chars.charAt(Math.floor(Math.random() * chars.length));
+      }
+      return code;
+    }
+
+    function showLogin() {
+      loginModal.style.display = 'flex';
+      // Check if admin URL parameter is present
+      const isAdminUrl = new URLSearchParams(window.location.search).get('admin') === '1';
+      if (isAdminUrl) {
+        showViewAdminLogin();
+        return;
+      }
+      // Default: show registration (family choice) first unless vk_has_registered is true
+      const hasRegistered = localStorage.getItem('vk_has_registered') === 'true';
+      if (hasRegistered) {
+        showViewLogin();
+      } else {
+        showViewRegister();
+      }
+    }
+
+    function hideLogin() {
+      loginModal.style.display = 'none';
+    }
+
+    function showViewLogin() {
+      viewLogin.classList.remove('hidden');
+      viewRegister.classList.add('hidden');
+      viewAdminLogin.classList.add('hidden');
+      loginNameInput.value = '';
+      loginPasswordInput.value = '';
+    }
+
+    function showViewRegister() {
+      viewLogin.classList.add('hidden');
+      viewRegister.classList.remove('hidden');
+      viewAdminLogin.classList.add('hidden');
+      // Reset to step 1
+      regStep1FamilyChoice.classList.remove('hidden');
+      regStep2NamePass.classList.add('hidden');
+      regInviteCodeInput.value = '';
+      regNewFamilyNameInput.value = '';
+      regUserNameInput.value = '';
+      regPasswordInput.value = '';
+      regPasswordConfirmInput.value = '';
+    }
+
+    function showViewAdminLogin() {
+      viewLogin.classList.add('hidden');
+      viewRegister.classList.add('hidden');
+      viewAdminLogin.classList.remove('hidden');
+      adminLoginNameInput.value = '';
+      adminLoginPasswordInput.value = '';
+    }
+
+    function showRegStep2() {
+      regStep1FamilyChoice.classList.add('hidden');
+      regStep2NamePass.classList.remove('hidden');
+      regUserNameInput.focus();
+    }
+
+    function showMainApp() {
+      mainApp.classList.remove('hidden');
+      // Update header
+      if (currentFamilyMember) {
+        mainUserName.textContent = currentFamilyMember.name;
+        mainUserName.classList.remove('hidden');
+      }
+      if (currentFamily) {
+        mainFamilyName.textContent = currentFamily.name;
+        mainFamilyName.classList.remove('hidden');
+        mainInviteCode.textContent = currentFamily.inviteCode;
+        inviteCodeContainer.classList.remove('hidden');
+      }
+    }
+
+    function hideMainApp() {
+      mainApp.classList.add('hidden');
+      mainUserName.classList.add('hidden');
+      mainFamilyName.classList.add('hidden');
+      inviteCodeContainer.classList.add('hidden');
+    }
+
+    async function saveFamilyMemberProfile(uid, name, email, familyId) {
+      const memberDocRef = doc(db, 'family_members', uid);
+      await setDoc(memberDocRef, {
+        name,
+        uid,
+        email,
+        familyId,
+        createdAt: new Date()
+      }, { merge: true });
+      currentFamilyMember = { id: uid, name, uid, email, familyId };
+      localStorage.setItem('familyMemberName', name);
+      localStorage.setItem('familyId', familyId);
+    }
+
+    async function loadFamilyData(familyId) {
+      const familyDocRef = doc(db, 'families', familyId);
+      try {
+        const familySnap = await getDoc(familyDocRef);
+        if (familySnap.exists()) {
+          currentFamily = { id: familySnap.id, ...familySnap.data() };
+          return true;
+        }
+      } catch (err) {
+        console.error('loadFamilyData hiba:', err);
+      }
+      return false;
+    }
+
+    // --- Event Listeners ---
+
+    // Copy invite code
+    btnCopyInviteCode.addEventListener('click', () => {
+      if (currentFamily?.inviteCode) {
+        navigator.clipboard.writeText(currentFamily.inviteCode).then(() => {
+          const originalText = btnCopyInviteCode.textContent;
+          btnCopyInviteCode.textContent = '✅ Másolva!';
+          setTimeout(() => { btnCopyInviteCode.textContent = originalText; }, 1500);
+        });
+      }
+    });
+
+    // Switch family - goes back to family choice step
+    btnSwitchFamily.addEventListener('click', async () => {
+      await signOut(auth);
+      currentUser = null;
+      currentFamilyMember = null;
+      currentFamily = null;
+      localStorage.removeItem('familyMemberName');
+      localStorage.removeItem('familyId');
+      hideMainApp();
+      showLogin();
+    });
+
+    // Main logout
+    btnMainLogout.addEventListener('click', async () => {
+      await signOut(auth);
+      currentUser = null;
+      currentFamilyMember = null;
+      currentFamily = null;
+      localStorage.removeItem('familyMemberName');
+      localStorage.removeItem('familyId');
+      hideMainApp();
+      showLogin();
+    });
+
+    // View Login: Login with name + password
+    btnLogin.addEventListener('click', async () => {
+      const name = loginNameInput.value.trim();
+      const password = loginPasswordInput.value;
+      if (!name || !password) {
+        showToast('Kérlek, add meg a neved és a jelszavad!', 'warning');
+        return;
+      }
+
+      try {
+        const membersRef = collection(db, 'family_members');
+        const q = query(membersRef, where('name', '==', name));
+        const snapshot = await getDocs(q);
+        
+        if (snapshot.empty) {
+          showToast('Hibás név vagy jelszó!', 'error');
+          return;
+        }
+        
+        const memberDoc = snapshot.docs[0];
+        const memberData = memberDoc.data();
+        
+        if (memberData.password !== password) {
+          showToast('Hibás név vagy jelszó!', 'error');
+          return;
+        }
+        
+        currentFamilyMember = { id: memberDoc.id, ...memberData };
+        currentUser = { uid: memberDoc.id, displayName: name, isLocal: true };
+        
+        if (memberData.familyId) {
+          await loadFamilyData(memberData.familyId);
+          localStorage.setItem('familyId', memberData.familyId);
+        }
+        localStorage.setItem('familyMemberName', name);
+        localStorage.setItem('vk_has_registered', 'true');
+        
+        hideLogin();
+        showMainApp();
+        showToast(`Üdvözlünk, ${name}!`, 'success');
+      } catch (err) {
+        console.error('Belépési hiba:', err);
+        showToast('Hiba a belépéskor: ' + err.message, 'error');
+      }
+    });
+
+    // View Register: Join family with invite code (with TEST-1 support)
+    btnRegJoinFamily.addEventListener('click', async () => {
+      const code = regInviteCodeInput.value.trim().toUpperCase();
+      if (!code || code.length < 4) return;
+
+      // TEST-1 built-in test code
+      if (code === 'TESZT-1') {
+        currentFamily = { id: 'test-family-1', name: 'Teszt Család', inviteCode: 'TESZT-1' };
+        localStorage.setItem('familyId', 'test-family-1');
+        showRegStep2();
+        return;
+      }
+
+      try {
+        const familiesRef = collection(db, 'families');
+        const q = query(familiesRef, where('inviteCode', '==', code));
+        const snapshot = await getDocs(q);
+        
+        if (snapshot.empty) {
+          showToast('Érvénytelen meghívókód!', 'error');
+          return;
+        }
+        
+        const familyDoc = snapshot.docs[0];
+        const familyId = familyDoc.id;
+        const familyData = familyDoc.data();
+        
+        currentFamily = { id: familyId, ...familyData };
+        localStorage.setItem('familyId', familyId);
+        
+        showRegStep2();
+      } catch (err) {
+        console.error('Csatlakozási hiba:', err);
+        showToast('Hiba a csatlakozáskor: ' + err.message, 'error');
+      }
+    });
+
+    // View Register: Create new family
+    btnRegCreateFamily.addEventListener('click', async () => {
+      const familyName = regNewFamilyNameInput.value.trim();
+      if (!familyName) {
+        showToast('Kérlek, add meg a család nevét!', 'warning');
+        return;
+      }
+
+      const inviteCode = generateInviteCode();
+      const familyData = {
+        name: familyName,
+        inviteCode,
+        createdAt: new Date()
+      };
+
+      try {
+        const familyDocRef = await addDoc(collection(db, 'families'), familyData);
+        const familyId = familyDocRef.id;
+        
+        currentFamily = { id: familyId, ...familyData };
+        localStorage.setItem('familyId', familyId);
+        
+        showToast(`Család létrehozva! A meghívókódod: ${inviteCode}`, 'success');
+        showRegStep2();
+      } catch (err) {
+        console.error('Család létrehozási hiba:', err);
+        showToast('Hiba a család létrehozásakor: ' + err.message, 'error');
+      }
+    });
+
+    // View Register Step 2: Submit registration with name + password
+    btnRegSubmit.addEventListener('click', async () => {
+      const name = regUserNameInput.value.trim();
+      const password = regPasswordInput.value;
+      const passwordConfirm = regPasswordConfirmInput.value;
+      
+      if (!name || !password || !passwordConfirm) {
+        showToast('Kérlek, töltsd ki az összes mezőt!', 'warning');
+        return;
+      }
+      if (password !== passwordConfirm) {
+        showToast('A két jelszó nem egyezik!', 'error');
+        return;
+      }
+      if (password.length < 4) {
+        showToast('A jelszónak legalább 4 karakter hosszúnak kell lennie!', 'warning');
+        return;
+      }
+      if (!currentFamily?.id) {
+        showToast('Nincs kiválasztva család!', 'error');
+        return;
+      }
+
+      try {
+        const uid = 'local-' + Date.now() + '-' + Math.random().toString(36).substr(2, 9);
+        
+        currentUser = { uid, displayName: name, isLocal: true };
+        
+        await saveFamilyMemberProfile(uid, name, '', currentFamily.id);
+        
+        // Update the member with password
+        const memberDocRef = doc(db, 'family_members', uid);
+        await setDoc(memberDocRef, { password }, { merge: true });
+        
+        await loadFamilyData(currentFamily.id);
+        
+        localStorage.setItem('vk_has_registered', 'true');
+        
+        hideLogin();
+        showMainApp();
+        showToast(`Üdvözlünk, ${name}! Regisztráció sikeres.`, 'success');
+      } catch (err) {
+        console.error('Regisztrációs hiba:', err);
+        showToast('Hiba a regisztrációkor: ' + err.message, 'error');
+      }
+    });
+
+    // Switch between Login and Register views
+    btnSwitchToRegister.addEventListener('click', () => {
+      showViewRegister();
+    });
+
+    // Already registered button - switch to login view
+    if (btnAlreadyRegistered) {
+      btnAlreadyRegistered.addEventListener('click', () => {
+        showViewLogin();
+      });
+    }
+
+    // Admin login
+    if (btnAdminLogin) {
+      btnAdminLogin.addEventListener('click', async () => {
+        const name = adminLoginNameInput.value.trim();
+        const password = adminLoginPasswordInput.value;
+        if (!name || !password) {
+          showToast('Kérlek, add meg az admin nevet és jelszót!', 'warning');
+          return;
+        }
+        if (name === 'admin' && password === 'balint06') {
+          // Admin login successful
+          currentUser = { uid: 'admin-uid', displayName: 'Admin', role: 'admin', isLocal: true };
+          currentFamilyMember = { id: 'admin-uid', name: 'Admin', role: 'admin', uid: 'admin-uid', familyId: null };
+          currentFamily = null;
+          hideLogin();
+          showAdminPanel();
+          showToast('Admin belépés sikeres!', 'success');
+        } else {
+          showToast('Hibás admin név vagy jelszó!', 'error');
+        }
+      });
+    }
+
+    // Back to registration step 1
+    btnRegBackToStep1.addEventListener('click', () => {
+      regStep2NamePass.classList.add('hidden');
+      regStep1FamilyChoice.classList.remove('hidden');
+      currentFamily = null;
+      localStorage.removeItem('familyId');
+    });
+
+    // Back to family choice (old flow - kept for compatibility)
+    btnBackToFamilyChoice.addEventListener('click', () => {
+      step2NameLogin.classList.add('hidden');
+      step1FamilyChoice.classList.remove('hidden');
+      currentFamily = null;
+      localStorage.removeItem('familyId');
+    });
+
+    // Initial session check (localStorage-based auth)
+    async function checkSession() {
+      const hasRegistered = localStorage.getItem('vk_has_registered') === 'true';
+      const savedName = localStorage.getItem('familyMemberName');
+      const savedFamilyId = localStorage.getItem('familyId');
+      
+      // If admin URL, don't auto-restore session, show admin login instead
+      const isAdminUrl = new URLSearchParams(window.location.search).get('admin') === '1';
+      if (isAdminUrl) {
+        showLogin();
+        return;
+      }
+      
+      if (hasRegistered && savedName && savedFamilyId) {
+        // Try to restore session from localStorage
+        try {
+          const membersRef = collection(db, 'family_members');
+          const q = query(membersRef, where('name', '==', savedName));
+          const snapshot = await getDocs(q);
+          
+          if (!snapshot.empty) {
+            const memberDoc = snapshot.docs[0];
+            const memberData = memberDoc.data();
+            
+            if (memberData.familyId === savedFamilyId) {
+              currentFamilyMember = { id: memberDoc.id, ...memberData };
+              currentUser = { uid: memberDoc.id, displayName: savedName, isLocal: true };
+              await loadFamilyData(savedFamilyId);
+              showMainApp();
+              return;
+            }
+          }
+        } catch (err) {
+          console.error('Session restore error:', err);
+        }
+      }
+      // No valid session, show login
+      showLogin();
+    }
+    
+    checkSession();
+  </script>
+
+  <!-- Toast Container -->
+  <div id="vkToastContainer"></div>
+
+  <!-- Confirm Modal -->
+  <div id="vkConfirmModal">
+    <div class="vk-confirm-box">
+      <div class="vk-confirm-title" id="vkConfirmTitle">Megerősítés</div>
+      <div class="vk-confirm-message" id="vkConfirmMessage">Biztosan törlöd?</div>
+      <div class="vk-confirm-actions">
+        <button class="vk-confirm-btn cancel" id="vkConfirmCancel">Mégse</button>
+        <button class="vk-confirm-btn confirm" id="vkConfirmOk">Igen</button>
+      </div>
+    </div>
+  </div>
+
+</body>
+</html>

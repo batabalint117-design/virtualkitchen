@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400" width="400" height="400">
+  <defs>
+    <!-- Prémium színátmenet a logó fő vonalaihoz -->
+    <linearGradient id="vkGradMain" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#38bdf8" />
+      <stop offset="50%" stop-color="#818cf8" />
+      <stop offset="100%" stop-color="#e879f9" />
+    </linearGradient>
+
+    <!-- Kiegészítő fémes/világos átmenet a K száraihoz -->
+    <linearGradient id="vkGradAccent" x1="0%" y1="100%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#6366f1" />
+      <stop offset="100%" stop-color="#f472b6" />
+    </linearGradient>
+
+    <!-- Lágy ragyogás (glow) effekt -->
+    <filter id="softGlow" x="-20%" y="-20%" width="140%" height="140%">
+      <feGaussianBlur stdDeviation="6" result="blur" />
+      <feComposite in="SourceGraphic" in2="blur" operator="over" />
+    </filter>
+  </defs>
+
+  <!-- Sötét, lekerekített háttérkártya -->
+  <rect x="20" y="20" width="360" height="360" rx="80" fill="#0b0d12" stroke="url(#vkGradMain)" stroke-width="3" stroke-opacity="0.35" />
+
+  <!-- Finom belső díszítő keret -->
+  <rect x="36" y="36" width="328" height="328" rx="66" fill="none" stroke="#ffffff" stroke-width="1" stroke-opacity="0.06" />
+
+  <!-- VK Monogram csoport -->
+  <g filter="url(#softGlow)">
+    <!-- "V" betű bal és jobb szára (a jobb szár egyben a "K" függőleges gerince) -->
+    <path d="M 105 115 L 178 285 L 210 285 L 210 115 L 180 115 L 180 222 L 136 115 Z" fill="url(#vkGradMain)" />
+
+    <!-- "K" betű felső és alsó átlós szára, modern geometrikus metszéssel -->
+    <path d="M 218 195 L 285 115 L 318 115 L 252 194 L 322 285 L 286 285 L 218 195 Z" fill="url(#vkGradAccent)" />
+  </g>
+</svg>

@@ -1,0 +1,427 @@
+:root {
+  --fg: #0f172a;
+  --muted: #64748b;
+  --accent-orange: #f97316;
+  --accent-orange-dark: #ea580c;
+  --accent-green: #22c55e;
+  --accent-green-dark: #16a34a;
+  --card-bg: #ffffff;
+  --card-border: #e2e8f0;
+  --chip-bg: #f1f5f9;
+  --shadow: 0 4px 14px rgba(0, 0, 0, 0.08);
+}
+
+/* Body & conténer */
+body {
+  margin: 0;
+  padding: 0;
+  background: linear-gradient(135deg, #fef3c7 0%, #fdba74 40%, #fb923c 100%);
+  background-attachment: fixed;
+  color: var(--fg);
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+  min-height: 100vh;
+}
+
+/* Fehér konténer a tartalomhoz */
+#app {
+  max-width: 720px;
+  margin: 0 auto;
+  padding: 20px;
+  min-height: 100vh;
+  box-sizing: border-box;
+}
+
+#app.hidden {
+  display: none;
+}
+
+/* Header */
+header {
+  margin-bottom: 24px;
+  padding: 16px 0;
+}
+
+header .flex {
+  gap: 8px;
+}
+
+header h1,
+header span {
+  font-size: 1.25rem;
+  font-weight: 700;
+  color: var(--fg);
+}
+
+header i {
+  color: var(--accent-orange);
+}
+
+/* Sekciók - fehér kártyák */
+section {
+  margin-bottom: 16px;
+}
+
+section h2 {
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--muted);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  margin-bottom: 12px;
+  margin-top: 0;
+}
+
+/* Szekciókártyák - fehér, lekerekítve, árnyékkal */
+#sectionFamily,
+#sectionPantry,
+#sectionShopping,
+#sectionMeal {
+  background: var(--card-bg);
+  border-radius: 16px;
+  padding: 20px;
+  box-shadow: var(--shadow);
+  border: 1px solid var(--card-border);
+}
+
+/* Beviteli mezők */
+input[type="text"],
+select {
+  width: 100%;
+  padding: 10px 14px;
+  border: 1px solid var(--card-border);
+  border-radius: 10px;
+  background: #ffffff;
+  color: var(--fg);
+  font-size: 0.95rem;
+  box-sizing: border-box;
+  outline: none;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+input[type="text"]:focus,
+select:focus {
+  border-color: var(--accent-orange);
+  box-shadow: 0 0 0 3px rgba(249, 115, 22, 0.15);
+}
+
+input::placeholder {
+  color: #94a3b8;
+}
+
+/* Gombok */
+.btn-primary {
+  background: var(--accent-orange);
+  color: white;
+  border: none;
+  border-radius: 10px;
+  padding: 10px 18px;
+  font-size: 0.95rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.2s ease, transform 0.1s ease;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.btn-primary:hover {
+  background: var(--accent-orange-dark);
+}
+
+.btn-primary:active {
+  transform: scale(0.98);
+}
+
+.btn-green {
+  background: var(--accent-green);
+  color: white;
+  border: none;
+  border-radius: 10px;
+  padding: 8px 16px;
+  font-size: 0.9rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.2s ease, transform 0.1s ease;
+}
+
+.btn-green:hover {
+  background: var(--accent-green-dark);
+}
+
+.btn-red {
+  background: transparent;
+  color: #ef4444;
+  border: 1px solid rgba(239, 68, 68, 0.3);
+  border-radius: 10px;
+  padding: 8px 16px;
+  font-size: 0.9rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.btn-red:hover {
+  background: rgba(239, 68, 68, 0.1);
+  border-color: #ef4444;
+}
+
+/* Törlés gomb */
+button[data-action="delete"] {
+  background: rgba(239, 68, 68, 0.15);
+  color: #ef4444;
+  border: 1px solid rgba(239, 68, 68, 0.3);
+  border-radius: 8px;
+  padding: 6px 10px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+button[data-action="delete"]:hover {
+  background: rgba(239, 68, 68, 0.25);
+  border-color: #ef4444;
+}
+
+/* Toggle gomb (Van otthon / Elfogyott) */
+button[data-field="available"] {
+  width: 110px;
+  border-radius: 8px;
+  padding: 6px 8px;
+  font-size: 0.75rem;
+  font-weight: 700;
+  cursor: pointer;
+  border: none;
+  transition: all 0.2s ease;
+}
+
+button.toggle-on {
+  background: var(--accent-green);
+  color: white;
+}
+
+button.toggle-off {
+  background: #cbd5e1;
+  color: white;
+}
+
+/* Listaelemek - egyeznek a dinamikusan generált HTML-osztályokkal */
+div.flex.items-center.gap-3.rounded-md.border.p-3.fade-in,
+div.rounded-md.border.p-3.fade-in,
+div.flex.items-center.gap-2.rounded-md.border.px-3.py-2 {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  border-radius: 10px;
+  padding: 12px 16px;
+  border: 1px solid var(--card-border);
+  background: #ffffff;
+  margin-bottom: 10px;
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+
+div.flex.items-center.gap-3.rounded-md.border.p-3.fade-in:hover,
+div.rounded-md.border.p-3.fade-in:hover,
+div.flex.items-center.gap-2.rounded-md.border.px-3.py-2:hover {
+  transform: translateY(-1px);
+  box-shadow: var(--shadow);
+}
+
+.line-through {
+  text-decoration: line-through;
+  color: #94a3b8;
+}
+
+.opacity-50 {
+  opacity: 0.5;
+}
+
+/* Checkbox */
+input[type="checkbox"] {
+  width: 20px;
+  height: 20px;
+  accent-color: var(--accent-green);
+  cursor: pointer;
+  margin-top: 2px;
+}
+
+/* Meal idea card specifikus stílusok */
+div.rounded-md.border.p-3.fade-in h3 {
+  font-size: 1rem;
+  font-weight: 600;
+  color: var(--fg);
+  margin: 0 0 6px 0;
+}
+
+div.rounded-md.border.p-3.fade-in span {
+  font-size: 0.75rem;
+  color: var(--muted);
+}
+
+div.rounded-md.border.p-3.fade-in p {
+  font-size: 0.875rem;
+  color: var(--muted);
+  margin: 6px 0 0 0;
+}
+
+div.rounded-md.border.p-3.fade-in .flex.gap-2 {
+  margin-top: 10px;
+}
+
+/* Családtag lista elemek */
+div.flex.items-center.gap-2.rounded-md.border.px-3.py-2 span {
+  font-size: 0.95rem;
+  color: var(--fg);
+}
+
+/* Szív szavazó gomb */
+.like-btn {
+  background: #fef3c7;
+  color: #d97706;
+  border: 1px solid #fcd34d;
+  border-radius: 8px;
+  padding: 6px 10px;
+  font-size: 0.8rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.like-btn:hover {
+  background: #fde68a;
+  border-color: #d97706;
+}
+
+/* Belépési modal - valós felugró ablak */
+#loginModal {
+  position: fixed;
+  inset: 0;
+  background: rgba(15, 23, 42, 0.45);
+  backdrop-filter: blur(8px);
+  z-index: 2000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+}
+
+#loginModal.hidden {
+  display: none !important;
+}
+
+#loginModal > div.bg-white {
+  background: var(--card-bg);
+  border-radius: 20px;
+  padding: 32px;
+  max-width: 400px;
+  width: 100%;
+  box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.15), 0 10px 10px -5px rgba(0, 0, 0, 0.08);
+  border: 1px solid var(--card-border);
+}
+
+#loginModal h2 {
+  font-size: 1.5rem;
+  font-weight: 700;
+  color: var(--fg);
+  margin: 0 0 12px 0;
+  text-align: center;
+}
+
+#loginModal p {
+  font-size: 0.95rem;
+  color: var(--muted);
+  margin: 0 0 20px 0;
+  text-align: center;
+}
+
+#loginModal input {
+  width: 100%;
+  padding: 12px 16px;
+  border: 1px solid var(--card-border);
+  border-radius: 10px;
+  font-size: 0.95rem;
+  margin-bottom: 16px;
+  box-sizing: border-box;
+  background: #ffffff;
+  color: var(--fg);
+}
+
+#loginModal .flex.gap-2 {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+#loginModal .flex.gap-2 > button {
+  flex: 1;
+  min-width: 110px;
+}
+
+/* Animációk */
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.fade-in {
+  animation: fadeIn 0.3s ease forwards;
+}
+
+button.btn-primary[disabled],
+button.btn-green[disabled],
+button.btn-red[disabled] {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+/* Mobil optimalizációk */
+@media (max-width: 640px) {
+  #app {
+    padding: 16px;
+  }
+
+  section {
+    padding: 16px;
+  }
+
+  header {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 12px;
+    margin-bottom: 16px;
+  }
+
+  header .flex {
+    flex-direction: column;
+    gap: 8px;
+    align-items: flex-start;
+  }
+
+  #loginModal {
+    padding: 12px;
+  }
+
+  #loginModal > div.bg-white {
+    padding: 24px;
+  }
+}
+
+/* Figyelmeztetés üzenet */
+.alert-banner {
+  background: #fef3c7;
+  border: 1px solid #fcd34d;
+  color: #92400e;
+  padding: 10px 14px;
+  border-radius: 10px;
+  font-size: 0.875rem;
+  margin-bottom: 14px;
+  display: none;
+}
