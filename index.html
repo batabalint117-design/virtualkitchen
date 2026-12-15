@@ -470,11 +470,11 @@
     .vk-tab-panel { animation: fadeIn 0.25s ease; }
     .vk-tab-panel.hidden { display: none !important; }
     
-    /* Custom Scrollbar for Etrend */
-    #etrendWeek::-webkit-scrollbar { height: 8px; }
-    #etrendWeek::-webkit-scrollbar-track { background: transparent; }
-    #etrendWeek::-webkit-scrollbar-thumb { background: rgba(139,92,246,0.4); border-radius: 4px; }
-    #etrendWeek::-webkit-scrollbar-thumb:hover { background: rgba(139,92,246,0.6); }
+    /* Custom Scrollbar */
+    .vk-calendar ::-webkit-scrollbar { height: 8px; }
+    .vk-calendar ::-webkit-scrollbar-track { background: transparent; }
+    .vk-calendar ::-webkit-scrollbar-thumb { background: rgba(139,92,246,0.4); border-radius: 4px; }
+    .vk-calendar ::-webkit-scrollbar-thumb:hover { background: rgba(139,92,246,0.6); }
     
     /* Empty State Buttons */
     #kamraEmptyAddBtn, #otletekEmptyAddBtn { margin-top: 8px; }
@@ -613,7 +613,7 @@
       pointer-events: none;
     }
     #vkDevNoticeOverlay.visible {
-      display: flex;
+      display: flex !important;
       pointer-events: auto;
     }
     #vkDevNoticeOverlay .dev-logo {
@@ -637,45 +637,50 @@
       font-size: clamp(1rem, 2.5vw, 1.125rem);
       color: #94a3b8;
       max-width: 480px;
-      margin-bottom: 40px;
+      margin-bottom: 0;
       line-height: 1.6;
-    }
-    #vkDevNoticeOverlay .dev-unlock-btn {
-      background: rgba(13, 16, 23, 0.8);
-      color: #fff;
-      border: 1px solid rgba(139, 92, 246, 0.5);
-      padding: 14px 32px;
-      border-radius: 12px;
-      font-size: 0.875rem;
-      font-weight: 600;
-      cursor: pointer;
-      transition: all 0.2s;
-      letter-spacing: 0.02em;
-    }
-    #vkDevNoticeOverlay .dev-unlock-btn:hover {
-      background: rgba(139, 92, 246, 0.3);
-      border-color: rgba(167, 139, 250, 0.8);
-      transform: translateY(-1px);
-    }
-    #vkDevNoticeOverlay .dev-unlock-btn:focus-visible {
-      outline: 2px solid #8b5cf6;
-      outline-offset: 2px;
-    }
-    #vkDevNoticeOverlay .dev-password-container {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-    }
-    #vkDevNoticeOverlay .dev-password-input:focus {
-      border-color: #8b5cf6;
-      box-shadow: 0 0 0 3px rgba(139, 92, 246, 0.2);
-    }
-    #vkDevNoticeOverlay .dev-password-error:not(.hidden) {
-      display: block;
     }
     @keyframes devLogoFloat {
       0%, 100% { transform: translateY(0); }
       50% { transform: translateY(-8px); }
+    }
+    /* Modern monthly calendar */
+    .vk-calendar { background: #0f121b; border: 1px solid rgba(255,255,255,0.08); border-radius: 20px; padding: 18px; }
+    .vk-calendar-header { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 18px; }
+    .vk-calendar-title { flex: 1; text-align: center; font-size: 1.25rem; font-weight: 700; color: #f8fafc; letter-spacing: -0.02em; }
+    .vk-calendar-nav { background: rgba(255,255,255,0.06); color: #cbd5e1; border: 1px solid rgba(255,255,255,0.1); padding: 10px 16px; border-radius: 12px; font-size: 0.875rem; font-weight: 600; cursor: pointer; transition: all 0.2s; white-space: nowrap; }
+    .vk-calendar-nav:hover { background: rgba(139,92,246,0.22); border-color: rgba(167,139,250,0.55); color: #fff; }
+    .vk-calendar-nav:focus-visible { outline: 2px solid #8b5cf6; outline-offset: 2px; }
+    .vk-calendar-weekdays { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 10px; margin-bottom: 10px; }
+    .vk-calendar-weekdays > div { text-align: center; font-size: 0.72rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; color: #64748b; }
+    .vk-calendar-grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 10px; }
+    .vk-calendar-day { background: #131622; color: #f8fafc; border: 1px solid rgba(255,255,255,0.08); border-radius: 14px; padding: 10px; min-height: 96px; display: flex; flex-direction: column; gap: 6px; text-align: left; cursor: pointer; font-family: inherit; transition: transform 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease; }
+    .vk-calendar-day:hover { border-color: rgba(167,139,250,0.7); box-shadow: 0 8px 24px rgba(139,92,246,0.22); transform: translateY(-2px); }
+    .vk-calendar-day.is-outside { opacity: 0.35; }
+    .vk-calendar-day.is-today { border: 2px solid #a855f7; box-shadow: 0 0 0 3px rgba(168,85,247,0.18); }
+    .vk-calendar-day-head { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
+    .vk-calendar-day-num { font-weight: 700; font-size: 0.95rem; }
+    .vk-calendar-today-badge { background: rgba(168,85,247,0.25); color: #e9d5ff; font-size: 0.62rem; font-weight: 700; padding: 2px 8px; border-radius: 999px; letter-spacing: 0.04em; }
+    .vk-calendar-meal { font-size: 0.72rem; line-height: 1.3; color: #cbd5e1; background: rgba(255,255,255,0.05); border-radius: 8px; padding: 4px 6px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .vk-calendar-meal.is-lunch { border-left: 2px solid #38bdf8; }
+    .vk-calendar-meal.is-dinner { border-left: 2px solid #c084fc; }
+    .vk-calendar-empty { color: #475569; font-size: 0.72rem; }
+    /* Naptár nap-megjelenítő űrlapmezők */
+    #mealDayModal .vk-modal-input { background: #0b0d14 !important; color: #f8fafc !important; border: 1px solid rgba(255,255,255,0.14) !important; }
+    #mealDayModal .vk-modal-input:focus { border-color: rgba(167,139,250,0.85) !important; box-shadow: 0 0 18px rgba(139,92,246,0.35) !important; }
+    #mealDayModal .vk-modal-label { color: #cbd5e1; }
+    /* Pantry / shopping list action buttons */
+    .vk-out-btn { background: rgba(139,92,246,0.18); color: #c4b5fd; border: 1px solid rgba(167,139,250,0.45); padding: 6px 12px; border-radius: 10px; font-size: 0.75rem; font-weight: 600; cursor: pointer; transition: all 0.2s; white-space: nowrap; }
+    .vk-out-btn:hover { background: rgba(139,92,246,0.35); color: #fff; border-color: rgba(167,139,250,0.8); }
+    .vk-out-btn:focus-visible { outline: 2px solid #8b5cf6; outline-offset: 2px; }
+    .vk-text-delete-btn { background: rgba(239,68,68,0.14); color: #fca5a5; border: 1px solid rgba(239,68,68,0.35); padding: 6px 12px; border-radius: 10px; font-size: 0.75rem; font-weight: 600; cursor: pointer; transition: all 0.2s; white-space: nowrap; }
+    .vk-text-delete-btn:hover { background: rgba(239,68,68,0.3); color: #fff; border-color: rgba(239,68,68,0.7); }
+    @media (max-width: 640px) {
+      .vk-calendar { padding: 12px; }
+      .vk-calendar-day { min-height: 66px; padding: 8px; }
+      .vk-calendar-weekdays > div { font-size: 0.6rem; letter-spacing: 0.02em; }
+      .vk-calendar-nav { padding: 8px 10px; font-size: 0.72rem; }
+      .vk-calendar-title { font-size: 1rem; }
     }
     :root, html, body, select, option {
       color-scheme: dark !important;
@@ -799,21 +804,13 @@
     </svg>
     <h1 class="dev-title">Jelenleg fejlesztés alatt áll az oldal</h1>
     <p class="dev-subtitle">A családi konyhai asszisztens hamarosan elérhető.</p>
-    <button class="dev-unlock-btn" id="devUnlockBtn">Fejlesztői belépés</button>
-    <div id="devPasswordContainer" class="dev-password-container hidden" style="margin-top: 24px; width: 100%; max-width: 320px;">
-      <input type="password" id="devPasswordInput" class="dev-password-input" placeholder="Fejlesztői jelszó" autocomplete="off" style="width: 100%; padding: 14px 16px; border: 1px solid rgba(139,92,246,0.5); border-radius: 12px; background: rgba(13,16,23,0.8); color: #fff; font-size: 0.875rem; box-sizing: border-box; outline: none; transition: border-color 0.2s;">
-      <p id="devPasswordError" class="dev-password-error hidden" style="color: #ef4444; font-size: 0.8rem; margin-top: 8px; text-align: center; min-height: 1.2em;"></p>
-      <button id="devPasswordSubmit" class="dev-unlock-btn" style="margin-top: 16px; width: 100%;">Belépés</button>
-    </div>
   </div>
 
-  <!-- Dev Notice Overlay: Force-show on production domains, hide splash -->
+  <!-- Dev Notice Overlay: Force-show on every non-development host, hide splash -->
   <script>
     (function() {
       const hostname = window.location.hostname;
-      const isProductionDomain = hostname === 'virtualkitchen.site' || hostname === 'www.virtualkitchen.site';
-      const isDevDomain = hostname === 'dev.virtualkitchen.site' || hostname === 'localhost' || hostname === '127.0.0.1';
-      const isUnlocked = sessionStorage.getItem('vk_dev_unlocked') === 'true';
+      const isDevDomain = ['dev.virtualkitchen.site', 'localhost', '127.0.0.1'].includes(hostname);
 
       const overlay = document.getElementById('vkDevNoticeOverlay');
       const splash = document.getElementById('vkSplashScreen');
@@ -822,16 +819,22 @@
         overlay.style.setProperty('z-index', '999999', 'important');
       }
 
-      if (isProductionDomain && !isUnlocked && !isDevDomain) {
+      if (!isDevDomain) {
         if (splash) {
           splash.style.display = 'none';
         }
         if (overlay) {
           overlay.style.setProperty('display', 'flex', 'important');
+          overlay.style.setProperty('z-index', '999999', 'important');
           overlay.style.pointerEvents = 'auto';
           overlay.classList.add('visible');
           document.body.classList.add('overflow-hidden');
         }
+      } else if (overlay) {
+        overlay.style.setProperty('display', 'none', 'important');
+        overlay.style.pointerEvents = 'none';
+        overlay.classList.remove('visible');
+        document.body.classList.remove('overflow-hidden');
       }
 
       // Safety timeout: always hide splash on localhost/dev after 1.8s
@@ -1156,7 +1159,7 @@
 
         <div id="kamraList" class="hidden space-y-3">
           <!-- Sample item template (will be cloned by JS) -->
-          <article class="vk-item-card" data-item-template style="display: flex; align-items: center; justify-content: space-between; padding: 14px 18px; background: #131622; border: 1px solid rgba(255,255,255,0.1); border-radius: 14px; color: #f8fafc;">
+          <article class="vk-item-card" data-item-template style="display: none; align-items: center; justify-content: space-between; padding: 14px 18px; background: #131622; border: 1px solid rgba(255,255,255,0.1); border-radius: 14px; color: #f8fafc;">
             <div class="flex items-center gap-3 flex-1 min-w-0">
               <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-blue-500/20 to-purple-500/20 flex items-center justify-center flex-shrink-0">
                 <svg class="w-5 h-5 text-blue-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 17v-2a4 4 0 0 1 4-4h12a4 4 0 0 1 4 4v2"></path><path d="M9 7v10"></path><path d="M15 7v10"></path><path d="M2 17h20"></path><path d="M9 7H5a2 2 0 0 1 0-4h14a2 2 0 0 1 0 4h-4"></path></svg>
@@ -1166,13 +1169,12 @@
                 <span class="vk-badge px-2 py-0.5 rounded-full text-xs font-medium bg-blue-500/20 text-blue-300">Hűtő</span>
               </div>
             </div>
-            <div class="flex items-center gap-2">
+            <div class="flex items-center gap-2 flex-wrap justify-end">
               <button class="vk-qty-btn w-8 h-8 rounded-lg bg-white/10 flex items-center justify-center text-[var(--text-muted)] hover:text-white hover:bg-white/20 transition-colors" aria-label="Csökkent">−</button>
-              <span class="vk-qty-value font-mono text-lg font-semibold text-white w-12 text-center">2</span>
+              <span class="vk-qty-value font-mono text-lg font-semibold text-white w-20 text-center">2 db</span>
               <button class="vk-qty-btn w-8 h-8 rounded-lg bg-white/10 flex items-center justify-center text-[var(--text-muted)] hover:text-white hover:bg-white/20 transition-colors" aria-label="Növel">+</button>
-              <button class="vk-delete-btn ml-2 w-8 h-8 rounded-lg bg-white/10 flex items-center justify-center text-[var(--text-muted)] hover:text-red-400 hover:bg-red-500/20 transition-colors" aria-label="Törlés">
-                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path></svg>
-              </button>
+              <button class="vk-out-btn" aria-label="Elfogyott">Elfogyott</button>
+              <button class="vk-delete-btn vk-text-delete-btn" aria-label="Törlés">Törlés</button>
             </div>
           </article>
         </div>
@@ -1184,9 +1186,9 @@
         <div class="login-card p-4 mb-6">
           <div class="flex flex-col sm:flex-row gap-3">
             <input type="text" id="listaQuickAddInput" placeholder="Mit kell venni? (pl. 2 l tej, 5 db tojás)" class="input-bw flex-1 px-4 py-3 rounded-xl text-base">
-            <button id="btnListaQuickAdd" class="btn-bw px-5 py-3 rounded-xl font-semibold whitespace-nowrap">
+            <button id="btnListaQuickAdd" class="btn-bw px-5 py-3 rounded-xl font-semibold whitespace-nowrap flex items-center gap-2">
               <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
-              <span class="hidden sm:inline">Hozzáadás</span>
+              <span>Hozzáadás</span>
             </button>
           </div>
         </div>
@@ -1194,10 +1196,10 @@
         <!-- Sections by store department -->
         <div id="listaSections" class="space-y-6">
           <!-- Template for sections -->
-          <section class="vk-lista-section" data-section-template>
+          <section class="vk-lista-section" data-section-template style="display: none;">
             <div class="flex items-center justify-between mb-3">
               <h3 class="flex items-center gap-2 font-semibold text-white">
-                <svg class="w-5 h-5 text-orange-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"></path><line x1="7" y1="7" x2="7.01" y2="17"></line></svg>
+                <i class="fas fa-carrot text-green-400 vk-section-icon"></i>
                 <span class="vk-section-title">Zöldség</span>
                 <span class="vk-section-count text-sm font-normal text-[var(--text-muted)]">(0)</span>
               </h3>
@@ -1207,7 +1209,7 @@
             </div>
             <ul class="vk-section-items space-y-2" data-section-items>
               <!-- Item template -->
-              <li class="vk-lista-item login-card p-3 flex items-center gap-3 transition-all" data-item-template>
+              <li class="vk-lista-item flex items-center gap-3 transition-all" data-item-template style="display: none; align-items: center; gap: 12px; padding: 12px 16px; background: #131622; color: #f8fafc; border: 1px solid rgba(255,255,255,0.1); border-radius: 14px;">
                 <button class="vk-checkbox w-6 h-6 rounded-lg border-2 border-white/30 flex items-center justify-center flex-shrink-0 transition-all" aria-label="Kipipálás">
                   <svg class="w-4 h-4 text-green-400 hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>
                 </button>
@@ -1215,9 +1217,7 @@
                   <p class="font-medium text-white truncate">Minta tétel</p>
                   <p class="text-[var(--text-muted)] text-sm">2 db</p>
                 </div>
-                <button class="vk-lista-delete w-8 h-8 rounded-lg bg-white/10 flex items-center justify-center text-[var(--text-muted)] hover:text-red-400 hover:bg-red-500/20 transition-colors" aria-label="Törlés">
-                  <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path></svg>
-                </button>
+                <button class="vk-lista-delete vk-text-delete-btn" aria-label="Törlés">Törlés</button>
               </li>
             </ul>
           </section>
@@ -1262,7 +1262,7 @@
 
         <div id="otletekGrid" class="hidden grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
           <!-- Recipe card template -->
-          <article class="vk-recipe-card login-card p-5 flex flex-col transition-all" data-recipe-template>
+          <article class="vk-recipe-card login-card p-5 flex flex-col transition-all" data-recipe-template style="display: none;">
             <div class="aspect-video rounded-xl bg-gradient-to-br from-yellow-500/20 to-orange-500/20 flex items-center justify-center mb-4 relative overflow-hidden">
               <svg class="w-12 h-12 text-yellow-400/50" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2"></path><path d="M7 2v20"></path><path d="M21 15V2a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2h4"></path><path d="M17 2v20"></path></svg>
               <div class="absolute top-3 right-3 flex gap-1.5">
@@ -1272,9 +1272,6 @@
             </div>
             <h3 class="font-semibold text-white mb-2">Minta recept neve</h3>
             <p class="text-[var(--text-muted)] text-sm mb-3 flex-1">Rövid leírás az ételről...</p>
-            <div class="flex items-center gap-2 mb-3">
-              <span class="vk-badge px-2 py-1 rounded-full text-xs font-medium bg-purple-500/20 text-purple-300">8/10 hozzávaló</span>
-            </div>
             <div class="flex items-center justify-between pt-3 border-t border-white/10">
               <div class="flex items-center gap-2">
                 <button class="vk-vote-btn w-9 h-9 rounded-lg bg-white/10 flex items-center justify-center text-[var(--text-muted)] hover:text-red-400 hover:bg-red-500/20 transition-colors" aria-label="Szeretem">
@@ -1292,28 +1289,29 @@
         </div>
       </section>
 
-      <!-- 4. HETI ÉTREND -->
+      <!-- 4. HAVI NAPTÁR -->
       <section id="tab-etrend" class="vk-tab-panel hidden" role="tabpanel" aria-labelledby="tab-etrend-label">
         <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-6">
-          <h2 class="text-2xl font-bold text-white">Heti étrend</h2>
-          <button id="btnGenerateShoppingList" class="btn-bw flex items-center gap-2 px-5 py-3 rounded-xl text-base font-semibold whitespace-nowrap bg-green-600/30 border-green-500/50 hover:bg-green-600/50">
-            <i class="fas fa-list-check text-lg"></i>
-            <span>Hiányzó hozzávalók listára tétele</span>
-          </button>
+          <h2 class="text-2xl font-bold text-white">Havi naptár</h2>
+          <p class="text-sm text-[var(--text-muted)]">Kattints egy napra az ételek beírásához</p>
         </div>
 
-        <div id="etrendEmptyState" class="login-card p-12 text-center">
-          <div class="w-20 h-20 mx-auto mb-4 rounded-2xl bg-gradient-to-br from-pink-500/20 to-purple-500/20 flex items-center justify-center">
-            <svg class="w-10 h-10 text-pink-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line></svg>
+        <div class="vk-calendar">
+          <div class="vk-calendar-header">
+            <button id="vkCalendarPrev" type="button" class="vk-calendar-nav">‹ Előző hónap</button>
+            <div id="vkCalendarTitle" class="vk-calendar-title">2026. December</div>
+            <button id="vkCalendarNext" type="button" class="vk-calendar-nav">Következő hónap ›</button>
           </div>
-          <h3 class="text-xl font-semibold mb-2 text-white">Az étrend még üres</h3>
-          <p class="text-[var(--text-muted)] mb-6 max-w-md mx-auto">Töltsd fel a hét napjait ételekkel! Kattints egy napon az „+ Étel kiválasztása” gombra.</p>
-        </div>
-
-        <div id="etrendWeek" class="hidden overflow-x-auto pb-4">
-          <div class="flex gap-4 min-w-max" id="etrendDays">
-            <!-- Day cards generated by JS -->
+          <div class="vk-calendar-weekdays">
+            <div>Hétfő</div>
+            <div>Kedd</div>
+            <div>Szerda</div>
+            <div>Csütörtök</div>
+            <div>Péntek</div>
+            <div>Szombat</div>
+            <div>Vasárnap</div>
           </div>
+          <div id="vkCalendarGrid" class="vk-calendar-grid"></div>
         </div>
       </section>
     </main>
@@ -1468,87 +1466,37 @@
       const splash = document.getElementById('vkSplashScreen');
       if (splash) {
         splash.classList.add('hidden');
-        document.body.classList.remove('overflow-hidden');
-        document.body.style.overflow = '';
-      }
-    }, 3200);
-    })();
-
-    // Dev Notice Overlay - Force show on production domains unless unlocked
-    (function initDevNotice() {
-      const hostname = window.location.hostname;
-      const isProductionDomain = hostname === 'virtualkitchen.site' || hostname === 'www.virtualkitchen.site';
-      const isDevDomain = hostname === 'dev.virtualkitchen.site' || hostname === 'localhost' || hostname === '127.0.0.1';
-      const isUnlocked = sessionStorage.getItem('vk_dev_unlocked') === 'true';
-
-      const overlay = document.getElementById('vkDevNoticeOverlay');
-      if (overlay) {
-        overlay.style.zIndex = '999999';
-        overlay.style.display = 'flex';
-        overlay.style.pointerEvents = 'auto';
-      }
-
-      if (isProductionDomain && !isUnlocked && !isDevDomain) {
-        if (overlay) {
-          overlay.classList.add('visible');
-          document.body.classList.add('overflow-hidden');
-        }
-      } else {
-        if (overlay) {
-          overlay.classList.remove('visible');
-          overlay.style.display = 'none';
-          overlay.style.pointerEvents = 'none';
+        const isDevDomain = ['dev.virtualkitchen.site', 'localhost', '127.0.0.1'].includes(window.location.hostname);
+        if (isDevDomain) {
           document.body.classList.remove('overflow-hidden');
           document.body.style.overflow = '';
         }
       }
+    }, 3200);
+    })();
 
-      const unlockBtn = document.getElementById('devUnlockBtn');
-      const passwordContainer = document.getElementById('devPasswordContainer');
-      const passwordInput = document.getElementById('devPasswordInput');
-      const passwordError = document.getElementById('devPasswordError');
-      const passwordSubmit = document.getElementById('devPasswordSubmit');
+    // Dev Notice Overlay - minden nem fejlesztői hoston zároló képernyő
+    (function initDevNotice() {
+      const hostname = window.location.hostname;
+      const isDevDomain = ['dev.virtualkitchen.site', 'localhost', '127.0.0.1'].includes(hostname);
 
-      if (unlockBtn) {
-        unlockBtn.addEventListener('click', () => {
-          unlockBtn.classList.add('hidden');
-          passwordContainer.classList.remove('hidden');
-          passwordInput.value = '';
-          passwordError.classList.add('hidden');
-          passwordError.textContent = '';
-          setTimeout(() => passwordInput.focus(), 50);
-        });
-      }
+      const overlay = document.getElementById('vkDevNoticeOverlay');
+      if (!overlay) return;
 
-      const verifyDevPassword = () => {
-        const password = passwordInput.value;
-        if (password === 'dzsekike2010') {
-          sessionStorage.setItem('vk_dev_unlocked', 'true');
-          if (overlay) {
-            overlay.classList.remove('visible');
-            overlay.style.display = 'none';
-            overlay.style.pointerEvents = 'none';
-            document.body.classList.remove('overflow-hidden');
-            document.body.style.overflow = '';
-          }
-        } else {
-          passwordError.textContent = 'Hibás fejlesztői jelszó!';
-          passwordError.classList.remove('hidden');
-          passwordInput.value = '';
-          passwordInput.focus();
-        }
-      };
+      overlay.style.setProperty('z-index', '999999', 'important');
 
-      if (passwordSubmit) {
-        passwordSubmit.addEventListener('click', verifyDevPassword);
-      }
-
-      if (passwordInput) {
-        passwordInput.addEventListener('keydown', (e) => {
-          if (e.key === 'Enter') {
-            verifyDevPassword();
-          }
-        });
+      if (!isDevDomain) {
+        overlay.style.setProperty('display', 'flex', 'important');
+        overlay.style.setProperty('z-index', '999999', 'important');
+        overlay.style.pointerEvents = 'auto';
+        overlay.classList.add('visible');
+        document.body.classList.add('overflow-hidden');
+      } else {
+        overlay.style.setProperty('display', 'none', 'important');
+        overlay.style.pointerEvents = 'none';
+        overlay.classList.remove('visible');
+        document.body.classList.remove('overflow-hidden');
+        document.body.style.overflow = '';
       }
     })();
   </script>
@@ -1996,7 +1944,9 @@
     }
 
     function hideLogin() {
-      loginModal.style.display = 'none';
+      loginModal.classList.add('hidden');
+      loginModal.style.setProperty('display', 'none', 'important');
+      loginModal.style.pointerEvents = 'none';
     }
 
     function showAuthStep1() {
@@ -2126,6 +2076,8 @@
 
     function hideSwitchFamilyModal() {
       switchFamilyModal.classList.remove('visible');
+      switchFamilyModal.style.setProperty('display', 'none', 'important');
+      switchFamilyModal.style.pointerEvents = 'none';
       document.body.classList.remove('overflow-hidden');
       document.body.style.overflow = '';
     }
@@ -2265,17 +2217,22 @@
     }
 
     function showMainApp() {
-      // Force-hide login/switch-family modals on refresh/re-entry
+      // Force-hide login/switch-family/leave-family modals on refresh/re-entry
       if (loginModal) {
         loginModal.classList.add('hidden');
-        loginModal.style.display = 'none';
+        loginModal.style.setProperty('display', 'none', 'important');
         loginModal.style.pointerEvents = 'none';
       }
       const switchModal = document.getElementById('vkSwitchFamilyModal');
       if (switchModal) {
         switchModal.classList.remove('visible');
-        switchModal.style.display = 'none';
+        switchModal.style.setProperty('display', 'none', 'important');
         switchModal.style.pointerEvents = 'none';
+      }
+      if (leaveFamilyModal) {
+        leaveFamilyModal.classList.remove('visible');
+        leaveFamilyModal.style.setProperty('display', 'none', 'important');
+        leaveFamilyModal.style.pointerEvents = 'none';
       }
       document.body.classList.remove('overflow-hidden');
       document.body.style.overflow = '';
@@ -2356,99 +2313,8 @@
       }
     });
  
-    // Leave Family - shows confirmation modal with password verification
-    btnLeaveFamily?.addEventListener('click', () => {
-      if (!currentFamily) return;
-      leaveFamilyName.textContent = currentFamily.name;
-      leaveFamilyPassword.value = '';
-      leaveFamilyError.classList.add('hidden');
-      leaveFamilyError.textContent = '';
-      leaveFamilyModal.classList.add('visible');
-      leaveFamilyModal.style.setProperty('display', 'flex', 'important');
-      leaveFamilyModal.style.pointerEvents = 'auto';
-      setTimeout(() => leaveFamilyPassword.focus(), 100);
-    });
-
-    // Switch Family - shows family switch modal
-    btnSwitchFamily?.addEventListener('click', () => {
-      showSwitchFamilyModal();
-      const switchModal = document.getElementById('vkSwitchFamilyModal');
-      if (switchModal) {
-        switchModal.style.setProperty('display', 'flex', 'important');
-        switchModal.style.pointerEvents = 'auto';
-      }
-    });
-
-    // Leave Family modal handlers
-    leaveFamilyCancel?.addEventListener('click', () => {
-      leaveFamilyModal.classList.remove('visible');
-    });
-
-    leaveFamilyModal?.addEventListener('click', (e) => {
-      if (e.target === leaveFamilyModal) leaveFamilyModal.classList.remove('visible');
-    });
-
-    leaveFamilyConfirm?.addEventListener('click', async () => {
-      const password = leaveFamilyPassword.value;
-      if (!password) {
-        leaveFamilyError.textContent = 'Kérlek, add meg a jelszavad!';
-        leaveFamilyError.classList.remove('hidden');
-        return;
-      }
-
-      leaveFamilyConfirm.disabled = true;
-      leaveFamilyConfirm.textContent = 'Ellenőrzés...';
-
-      try {
-        // Get current user from Firebase Auth
-        const user = auth.currentUser;
-        if (!user) {
-          throw new Error('Nincs bejelentkezett felhasználó');
-        }
-
-        // Re-authenticate with password
-        const { EmailAuthProvider, reauthenticateWithCredential } = await import('https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js');
-        const credential = EmailAuthProvider.credential(user.email, password);
-        await reauthenticateWithCredential(user, credential);
-
-        // Password verified - remove familyId from Firestore
-        const memberDocRef = doc(db, 'family_members', currentFamilyMember.id);
-        await updateDoc(memberDocRef, { familyId: null });
-
-        // Clear local state
-        currentFamily = null;
-        currentFamilyMember.familyId = null;
-        localStorage.removeItem('familyId');
-
-        // Close modal and show success
-        leaveFamilyModal.classList.remove('visible');
-        showToast('Sikeresen elhagytad a családot', 'success');
-
-        // Update UI - show switch family button, hide leave family button
-        if (btnSwitchFamily) btnSwitchFamily.classList.remove('hidden');
-        if (btnLeaveFamily) btnLeaveFamily.classList.add('hidden');
-        if (mainFamilyName) mainFamilyName.classList.add('hidden');
-        if (inviteCodeContainer) inviteCodeContainer.classList.add('hidden');
-        // Reset hero stats
-        updateHeroStats();
-
-      } catch (err) {
-        console.error('Leave family error:', err);
-        let errorMsg = 'Hiba a család elhagyásakor: ';
-        if (err.code === 'auth/wrong-password') {
-          errorMsg = 'Hibás jelszó!';
-        } else if (err.code === 'auth/user-mismatch') {
-          errorMsg = 'A jelszó nem egyezik a bejelentkezett fiókkal!';
-        } else {
-          errorMsg += err.message;
-        }
-        leaveFamilyError.textContent = errorMsg;
-        leaveFamilyError.classList.remove('hidden');
-      } finally {
-        leaveFamilyConfirm.disabled = false;
-        leaveFamilyConfirm.textContent = 'Elhagyás';
-      }
-    });
+    // Családváltás és család elhagyása: delegált dokumentumkezelők lentebb.
+    // Így minden kattintás csak egyszer fut le.
 
     // Main logout
     btnMainLogout.addEventListener('click', async () => {
@@ -2805,15 +2671,9 @@
     let kamraItems = [];
     let listaItems = [];
     let otletekRecipes = [];
-    let etrendWeek = {
-      'Hétfő': { ebéd: null, vacsora: null },
-      'Kedd': { ebéd: null, vacsora: null },
-      'Szerda': { ebéd: null, vacsora: null },
-      'Csütörtök': { ebéd: null, vacsora: null },
-      'Péntek': { ebéd: null, vacsora: null },
-      'Szombat': { ebéd: null, vacsora: null },
-      'Vasárnap': { ebéd: null, vacsora: null }
-    };
+    // Havi naptár (meal plan) - kulcs: YYYY-MM-DD, érték: { ebéd, vacsora, megjegyzés }
+    let mealPlan = {};
+    let calendarCursor = new Date();
     
     // Category mapping for kamra
     const kamraCategories = {
@@ -2836,8 +2696,9 @@
       { key: 'egyeb', title: 'Egyéb', icon: 'fa-box', color: 'text-gray-400' }
     ];
     
-    // Day names for etrend
-    const dayNames = ['Hétfő', 'Kedd', 'Szerda', 'Csütörtök', 'Péntek', 'Szombat', 'Vasárnap'];
+    // Hónap- és napnevek a naptárhoz
+    const HUNGARIAN_MONTHS = ['január', 'február', 'március', 'április', 'május', 'június', 'július', 'augusztus', 'szeptember', 'október', 'november', 'december'];
+    const HUNGARIAN_DAY_NAMES = ['Hétfő', 'Kedd', 'Szerda', 'Csütörtök', 'Péntek', 'Szombat', 'Vasárnap'];
     
     // ---- Tab Switching Logic ----
     function switchTab(tabId, updateHash = true) {
@@ -2898,6 +2759,9 @@
     
     // Delegated click handler for all interactive elements
     function setupDelegatedClickHandlers() {
+      if (document.body.dataset.vkDelegatedReady === 'true') return;
+      document.body.dataset.vkDelegatedReady = 'true';
+      
       document.addEventListener('click', (e) => {
         // Tab switching - bottom nav, desktop tabs, stat cards
         const tabBtn = e.target.closest('[data-tab]');
@@ -2941,64 +2805,116 @@
           return;
         }
         
-        // Leave family
+        // Leave family - megerősítő modál megnyitása (jelszó bekéréssel)
         if (e.target.closest('#btnLeaveFamily')) {
           if (!currentFamily) return;
-          leaveFamilyName.textContent = currentFamily.name;
-          leaveFamilyPassword.value = '';
-          leaveFamilyError.classList.add('hidden');
-          leaveFamilyError.textContent = '';
-          leaveFamilyModal.classList.add('visible');
-          setTimeout(() => leaveFamilyPassword.focus(), 100);
+          if (leaveFamilyName) leaveFamilyName.textContent = currentFamily.name || '';
+          if (leaveFamilyPassword) leaveFamilyPassword.value = '';
+          if (leaveFamilyError) {
+            leaveFamilyError.classList.add('hidden');
+            leaveFamilyError.textContent = '';
+          }
+          if (leaveFamilyModal) {
+            leaveFamilyModal.classList.add('visible');
+            leaveFamilyModal.style.setProperty('display', 'flex', 'important');
+            leaveFamilyModal.style.pointerEvents = 'auto';
+          }
+          if (leaveFamilyPassword) setTimeout(() => leaveFamilyPassword.focus(), 100);
           return;
         }
         
         // Leave family modal cancel
-        if (e.target.closest('#leaveFamilyCancel') || (e.target === leaveFamilyModal)) {
-          leaveFamilyModal.classList.remove('visible');
+        if (e.target.closest('#leaveFamilyCancel') || (leaveFamilyModal && e.target === leaveFamilyModal)) {
+          if (leaveFamilyModal) {
+            leaveFamilyModal.classList.remove('visible');
+            leaveFamilyModal.style.setProperty('display', 'none', 'important');
+            leaveFamilyModal.style.pointerEvents = 'none';
+          }
           return;
         }
         
-        // Leave family modal confirm
+        // Leave family modal confirm - helyes jelszó után a familyId törlése
         if (e.target.closest('#leaveFamilyConfirm')) {
-          const password = leaveFamilyPassword.value;
+          const password = leaveFamilyPassword ? leaveFamilyPassword.value : '';
           if (!password) {
-            leaveFamilyError.textContent = 'Kérlek, add meg a jelszavad!';
-            leaveFamilyError.classList.remove('hidden');
+            if (leaveFamilyError) {
+              leaveFamilyError.textContent = 'Kérlek, add meg a jelszavad!';
+              leaveFamilyError.classList.remove('hidden');
+            }
             return;
           }
-          leaveFamilyConfirm.disabled = true;
-          leaveFamilyConfirm.textContent = 'Ellenőrzés...';
+          if (leaveFamilyConfirm) {
+            leaveFamilyConfirm.disabled = true;
+            leaveFamilyConfirm.textContent = 'Ellenőrzés...';
+          }
           (async () => {
             try {
+              const memberId = currentFamilyMember?.id;
+              if (!memberId) throw new Error('Nincs bejelentkezett családtag');
+              const memberDocRef = doc(db, 'family_members', memberId);
+              
+              // Jelszó ellenőrzése: Firebase Auth (ha van) vagy a mentett családtag jelszava
+              let passwordOk = false;
               const user = auth.currentUser;
-              if (!user) throw new Error('Nincs bejelentkezett felhasználó');
-              const { EmailAuthProvider, reauthenticateWithCredential } = await import('https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js');
-              const credential = EmailAuthProvider.credential(user.email, password);
-              await reauthenticateWithCredential(user, credential);
-              const memberDocRef = doc(db, 'family_members', currentFamilyMember.id);
+              if (user && user.email) {
+                try {
+                  const { EmailAuthProvider, reauthenticateWithCredential } = await import('https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js');
+                  const credential = EmailAuthProvider.credential(user.email, password);
+                  await reauthenticateWithCredential(user, credential);
+                  passwordOk = true;
+                } catch (authErr) {
+                  if (authErr.code !== 'auth/wrong-password' && authErr.code !== 'auth/user-mismatch') throw authErr;
+                  passwordOk = false;
+                }
+              }
+              if (!passwordOk) {
+                const memberSnap = await getDoc(memberDocRef);
+                const storedPassword = memberSnap.exists() ? memberSnap.data()?.password : null;
+                passwordOk = !!storedPassword && storedPassword === password;
+              }
+              if (!passwordOk) {
+                const wrongPassword = new Error('Hibás jelszó!');
+                wrongPassword.code = 'auth/wrong-password';
+                throw wrongPassword;
+              }
+              
+              // familyId eltávolítása a Firestore-ból és a helyi tárból
               await updateDoc(memberDocRef, { familyId: null });
               currentFamily = null;
-              currentFamilyMember.familyId = null;
+              if (currentFamilyMember) currentFamilyMember.familyId = null;
               localStorage.removeItem('familyId');
-              leaveFamilyModal.classList.remove('visible');
+              if (leaveFamilyModal) {
+                leaveFamilyModal.classList.remove('visible');
+                leaveFamilyModal.style.setProperty('display', 'none', 'important');
+                leaveFamilyModal.style.pointerEvents = 'none';
+              }
               showToast('Sikeresen elhagytad a családot', 'success');
-              if (btnSwitchFamily) btnSwitchFamily.classList.remove('hidden');
+              if (btnSwitchFamily) btnSwitchFamily.classList.add('hidden');
               if (btnLeaveFamily) btnLeaveFamily.classList.add('hidden');
               if (mainFamilyName) mainFamilyName.classList.add('hidden');
               if (inviteCodeContainer) inviteCodeContainer.classList.add('hidden');
               updateHeroStats();
+              // Vissza a családválasztó képernyőre
+              hideMainApp();
+              loginModal.classList.remove('hidden');
+              loginModal.style.setProperty('display', 'flex', 'important');
+              loginModal.style.pointerEvents = 'auto';
+              showAuthStep1();
             } catch (err) {
               console.error('Leave family error:', err);
               let errorMsg = 'Hiba a család elhagyásakor: ';
               if (err.code === 'auth/wrong-password') errorMsg = 'Hibás jelszó!';
               else if (err.code === 'auth/user-mismatch') errorMsg = 'A jelszó nem egyezik a bejelentkezett fiókkal!';
               else errorMsg += err.message;
-              leaveFamilyError.textContent = errorMsg;
-              leaveFamilyError.classList.remove('hidden');
+              if (leaveFamilyError) {
+                leaveFamilyError.textContent = errorMsg;
+                leaveFamilyError.classList.remove('hidden');
+              }
             } finally {
-              leaveFamilyConfirm.disabled = false;
-              leaveFamilyConfirm.textContent = 'Elhagyás';
+              if (leaveFamilyConfirm) {
+                leaveFamilyConfirm.disabled = false;
+                leaveFamilyConfirm.textContent = 'Elhagyás';
+              }
             }
           })();
           return;
@@ -3015,14 +2931,16 @@
           const checked = listaItems.filter(i => i.checked);
           if (checked.length > 0) {
             checked.forEach(item => {
-              const existing = kamraItems.find(k => k.name.toLowerCase() === item.name.toLowerCase());
-              if (existing) existing.qty += item.qty;
+              const existing = kamraItems.find(k => (k.name || '').toLowerCase() === (item.name || '').toLowerCase());
+              if (existing) existing.qty = (Number(existing.qty) || 0) + (Number(item.qty) || 0);
               else kamraItems.push({ id: 'kamra-' + Date.now() + '-' + Math.random().toString(36).substr(2, 9), name: item.name, category: guessKamraCategory(item.name), qty: item.qty, unit: item.unit, expiry: null });
             });
             listaItems = listaItems.filter(i => !i.checked);
             renderLista();
             renderKamra();
             updateHeroStats();
+            persistLista();
+            persistKamra();
             showToast(`${checked.length} tétel áthelyezve a kamrába`, 'success');
           }
           return;
@@ -3031,32 +2949,6 @@
         // Add recipe
         if (e.target.closest('#btnAddRecipe') || e.target.closest('#otletekEmptyAddBtn')) {
           openRecipeModal();
-          return;
-        }
-        
-        // Generate shopping list from etrend
-        if (e.target.closest('#btnGenerateShoppingList')) {
-          const allIngredients = [];
-          Object.values(etrendWeek).forEach(day => {
-            ['ebéd', 'vacsora'].forEach(meal => {
-              if (day[meal]?.ingredients) day[meal].ingredients.forEach(ing => allIngredients.push(ing.trim()));
-            });
-          });
-          if (allIngredients.length > 0) {
-            const counts = {};
-            allIngredients.forEach(ing => { const key = ing.toLowerCase(); counts[key] = (counts[key] || 0) + 1; });
-            Object.entries(counts).forEach(([ing, count]) => {
-              const existing = listaItems.find(i => i.name.toLowerCase() === ing && !i.checked);
-              if (existing) existing.qty += count;
-              else listaItems.push({ id: 'lista-' + Date.now() + '-' + Math.random().toString(36).substr(2, 9), name: ing.charAt(0).toUpperCase() + ing.slice(1), qty: count, unit: 'db', section: guessListaSection(ing), checked: false });
-            });
-            renderLista();
-            updateHeroStats();
-            switchTab('lista');
-            showToast('Hiányzó hozzávalók hozzáadva a bevásárlólistához', 'success');
-          } else {
-            showToast('Nincsenek hozzávalók az étrendben', 'warning');
-          }
           return;
         }
         
@@ -3072,15 +2964,13 @@
           return;
         }
         if (e.target.closest('#recipeModalSave')) {
-          const name = document.getElementById('recipeModalName').value.trim();
+          const nameInput = document.getElementById('recipeModalName');
+          const descInput = document.getElementById('recipeModalDesc');
+          const timeInput = document.getElementById('recipeModalTime');
+          const diffInput = document.getElementById('recipeModalDifficulty');
+          const name = nameInput ? nameInput.value.trim() : '';
           if (name) {
-            const ingredients = document.getElementById('recipeModalIngredients').value.trim().split('\n').filter(l => l.trim());
-            let matchingCount = 0;
-            ingredients.forEach(ing => {
-              const kamraMatch = kamraItems.find(k => ing.toLowerCase().includes(k.name.toLowerCase()) || k.name.toLowerCase().includes(ing.toLowerCase()));
-              if (kamraMatch) matchingCount++;
-            });
-            otletekRecipes.push({ id: 'recipe-' + Date.now() + '-' + Math.random().toString(36).substr(2, 9), name, description: document.getElementById('recipeModalDesc').value.trim(), prepTime: parseInt(document.getElementById('recipeModalTime').value) || 30, difficulty: document.getElementById('recipeModalDifficulty').value, ingredients, totalIngredients: ingredients.length, matchingIngredients: matchingCount, likes: 0, fires: 0, userLiked: false, userFired: false, author: currentFamilyMember?.name || 'Ismeretlen', createdAt: new Date().toISOString() });
+            otletekRecipes.push({ id: 'recipe-' + Date.now() + '-' + Math.random().toString(36).substr(2, 9), name, description: descInput ? descInput.value.trim() : '', prepTime: parseInt(timeInput ? timeInput.value : '30', 10) || 30, difficulty: diffInput ? diffInput.value : 'easy', likes: 0, fires: 0, userLiked: false, userFired: false, author: currentFamilyMember?.name || 'Ismeretlen', createdAt: new Date().toISOString() });
             closeRecipeModal();
             renderOtletek();
             showToast('Recept beküldve!', 'success');
@@ -3095,12 +2985,6 @@
           closeKamraModal();
           return;
         }
-        
-        // Meal selection modal handlers
-        if (e.target.closest('#mealModalCancel') || (e.target.closest('#mealSelectModal') && e.target === document.getElementById('mealSelectModal'))) {
-          document.getElementById('mealSelectModal')?.remove();
-          return;
-        }
       });
     }
     
@@ -3110,34 +2994,43 @@
         case 'kamra': renderKamra(); break;
         case 'lista': renderLista(); break;
         case 'otletek': renderOtletek(); break;
-        case 'etrend': renderEtrend(); break;
+        case 'etrend': renderCalendar(); break;
       }
       updateHeroStats();
     }
     
     function updateHeroStats() {
       // Kamra count
-      const kamraCount = kamraItems.filter(item => item.qty > 0).length;
+      const kamraCount = kamraItems.filter(item => (item.qty ?? item.quantity ?? item.mennyiseg ?? 0) > 0).length;
       const expiringSoon = kamraItems.filter(item => {
-        if (!item.expiry) return false;
-        const days = Math.ceil((new Date(item.expiry) - new Date()) / (1000 * 60 * 60 * 24));
+        const expiry = item.expiry || item.lejarat;
+        if (!expiry) return false;
+        const days = Math.ceil((new Date(expiry) - new Date()) / (1000 * 60 * 60 * 24));
         return days <= 3 && days >= 0;
       }).length;
       
-      document.getElementById('statKamraCount').textContent = 
-        kamraCount === 0 ? 'Üres' : `${kamraCount} tétel${expiringSoon ? ` (${expiringSoon} lejár)` : ''}`;
+      const statKamraEl = document.getElementById('statKamraCount');
+      if (statKamraEl) {
+        statKamraEl.textContent = kamraCount === 0 ? 'Üres' : `${kamraCount} tétel${expiringSoon ? ` (${expiringSoon} lejár)` : ''}`;
+      }
       
       // Lista count
       const listaCount = listaItems.filter(item => !item.checked).length;
       const checkedCount = listaItems.filter(item => item.checked).length;
-      document.getElementById('statListaCount').textContent = 
-        listaCount === 0 ? 'Üres' : `${listaCount} tétel${checkedCount ? ` + ${checkedCount} kipipálva` : ''}`;
+      const statListaEl = document.getElementById('statListaCount');
+      if (statListaEl) {
+        statListaEl.textContent = listaCount === 0 ? 'Üres' : `${listaCount} tétel${checkedCount ? ` + ${checkedCount} kipipálva` : ''}`;
+      }
       
-      // Etrend - today's dinner
-      const today = dayNames[new Date().getDay() === 0 ? 6 : new Date().getDay() - 1];
-      const todayDinner = etrendWeek[today]?.vacsora;
-      document.getElementById('statEtrendCount').textContent = 
-        todayDinner ? todayDinner.name : 'Nincs kiválasztva';
+      // Havi naptár - mai vacsora
+      const todayKey = formatDateKey(new Date());
+      const todayDinner = mealPlan[todayKey]?.vacsora;
+      const statEtrendEl = document.getElementById('statEtrendCount');
+      if (statEtrendEl) {
+        statEtrendEl.textContent = todayDinner
+          ? (typeof todayDinner === 'string' ? todayDinner : todayDinner.name)
+          : 'Nincs kiválasztva';
+      }
       
       // Update greeting based on time
       const hour = new Date().getHours();
@@ -3145,17 +3038,20 @@
       if (hour >= 10 && hour < 14) greeting = 'Jó napot';
       else if (hour >= 14 && hour < 18) greeting = 'Jó délutánt';
       else if (hour >= 18) greeting = 'Jó estét';
-      document.getElementById('heroGreeting').textContent = `${greeting}, mit főzzünk ma?`;
+      const heroGreetingEl = document.getElementById('heroGreeting');
+      if (heroGreetingEl) heroGreetingEl.textContent = `${greeting}, mit főzzünk ma?`;
     }
     
     // Kamra rendering
     function renderKamra() {
       const listEl = document.getElementById('kamraList');
       const emptyEl = document.getElementById('kamraEmptyState');
+      if (!listEl || !emptyEl) return;
       const template = listEl.querySelector('[data-item-template]');
+      if (!template) return;
       
       // Filter items - use fallback keys
-      let filtered = kamraItems.filter(item => (item.qty ?? item.mennyiseg ?? 0) > 0);
+      let filtered = kamraItems.filter(item => (item.qty ?? item.quantity ?? item.mennyiseg ?? 0) > 0);
       if (currentKamraFilter !== 'all') {
         filtered = filtered.filter(item => (item.category || item.kategoria) === currentKamraFilter);
       }
@@ -3173,18 +3069,26 @@
       emptyEl.classList.add('hidden');
       listEl.classList.remove('hidden');
       
-      // Clear existing (except template)
-      listEl.querySelectorAll(':not([data-item-template])').forEach(el => el.remove());
+      // Csak a legenerált kártyákat töröljük (a sablon érintetlen marad)
+      Array.from(listEl.children).forEach(child => {
+        if (!child.hasAttribute('data-item-template')) child.remove();
+      });
       
       filtered.forEach(item => {
         const clone = template.cloneNode(true);
         clone.removeAttribute('data-item-template');
         clone.dataset.itemId = item.id;
+        clone.style.display = 'flex';
+        clone.style.flexWrap = 'wrap';
+        clone.style.gap = '12px';
+        clone.style.background = '#131622';
+        clone.style.color = '#f8fafc';
+        clone.style.borderRadius = '14px';
         
         // Use fallback keys for safety
         const name = item.name || item.nev || 'Névtelen alapanyag';
         const category = item.category || item.kategoria || 'szarazaru';
-        const qty = item.qty ?? item.mennyiseg ?? 0;
+        const qty = item.qty ?? item.quantity ?? item.mennyiseg ?? 0;
         const unit = item.unit || item.mertekegyseg || 'db';
         
         // Icon based on category - update SVG color
@@ -3199,7 +3103,7 @@
         
         const badgeEl = clone.querySelector('.vk-badge');
         if (badgeEl) {
-          badgeEl.textContent = kamraCategories[category];
+          badgeEl.textContent = kamraCategories[category] || 'Egyéb';
           badgeEl.className = `vk-badge px-2 py-0.5 rounded-full text-xs font-medium ${getCategoryBadgeClass(category)}`;
         }
         
@@ -3210,6 +3114,11 @@
         const qtyBtns = clone.querySelectorAll('.vk-qty-btn');
         if (qtyBtns[0]) qtyBtns[0].addEventListener('click', () => updateKamraQty(item.id, -1));
         if (qtyBtns[1]) qtyBtns[1].addEventListener('click', () => updateKamraQty(item.id, 1));
+        
+        // Elfogyott -> átkerül a bevásárlólistára
+        const outBtn = clone.querySelector('.vk-out-btn');
+        if (outBtn) outBtn.addEventListener('click', () => moveKamraItemToLista(item.id));
+        
         const deleteBtn = clone.querySelector('.vk-delete-btn');
         if (deleteBtn) deleteBtn.addEventListener('click', () => deleteKamraItem(item.id));
         
@@ -3235,20 +3144,140 @@
     function updateKamraQty(id, delta) {
       const item = kamraItems.find(i => i.id === id);
       if (!item) return;
-      item.qty = Math.max(0, item.qty + delta);
+      const currentQty = Number(item.qty ?? item.quantity ?? item.mennyiseg ?? 0) || 0;
+      item.qty = Math.max(0, currentQty + delta);
       if (item.qty === 0) {
-        // Move to shopping list suggestion
-        showToast(`${item.name} elfogyott - hozzáadom a bevásárlólistához?`, 'info', 5000);
+        showToast(`${item.name || item.nev || 'Az alapanyag'} elfogyott - az „Elfogyott” gombbal a bevásárlólistára kerülhet`, 'info', 5000);
       }
       renderKamra();
       updateHeroStats();
+      persistKamra();
     }
     
     function deleteKamraItem(id) {
       kamraItems = kamraItems.filter(i => i.id !== id);
       renderKamra();
       updateHeroStats();
+      persistKamra();
       showToast('Alapanyag törölve', 'success');
+    }
+    
+    // "Elfogyott": a tétel átkerül a bevásárlólistára és kikerül a kamrából
+    function moveKamraItemToLista(id) {
+      const item = kamraItems.find(i => i.id === id);
+      if (!item) return;
+      
+      const name = item.name || item.nev || 'Alapanyag';
+      const qty = Number(item.qty ?? item.quantity ?? item.mennyiseg ?? 0) || 1;
+      const unit = item.unit || item.mertekegyseg || 'db';
+      
+      const existing = listaItems.find(i => (i.name || '').toLowerCase() === name.toLowerCase() && !i.checked);
+      if (existing) {
+        existing.qty = (Number(existing.qty) || 0) + qty;
+        existing.unit = existing.unit || unit;
+      } else {
+        listaItems.push({
+          id: 'lista-' + Date.now() + '-' + Math.random().toString(36).substr(2, 9),
+          name,
+          qty,
+          unit,
+          section: guessListaSection(name),
+          checked: false
+        });
+      }
+      
+      kamraItems = kamraItems.filter(i => i.id !== id);
+      
+      renderKamra();
+      renderLista();
+      updateHeroStats();
+      persistKamra();
+      persistLista();
+      showToast('Átkerült a bevásárlólistára', 'success');
+    }
+    
+    // ---- Mentés (Firestore + localStorage) ----
+    function getActiveFamilyId() {
+      return currentFamily?.id || localStorage.getItem('familyId') || null;
+    }
+    
+    function persistKamra() {
+      const familyId = getActiveFamilyId();
+      if (familyId) {
+        localStorage.setItem(`vk_kamra_${familyId}`, JSON.stringify(kamraItems));
+      }
+      if (!familyId || typeof db === 'undefined' || typeof doc === 'undefined' || typeof setDoc === 'undefined') return;
+      try {
+        setDoc(doc(db, 'families', familyId, 'pantry', 'current'), { items: kamraItems, updatedAt: new Date().toISOString() }, { merge: true })
+          .catch(err => console.error('Kamra mentési hiba:', err));
+      } catch (err) {
+        console.error('Kamra mentési hiba:', err);
+      }
+    }
+    
+    function persistLista() {
+      const familyId = getActiveFamilyId();
+      if (familyId) {
+        localStorage.setItem(`vk_lista_${familyId}`, JSON.stringify(listaItems));
+      }
+      if (!familyId || typeof db === 'undefined' || typeof doc === 'undefined' || typeof setDoc === 'undefined') return;
+      try {
+        setDoc(doc(db, 'families', familyId, 'shoppingList', 'current'), { items: listaItems, updatedAt: new Date().toISOString() }, { merge: true })
+          .catch(err => console.error('Bevásárlólista mentési hiba:', err));
+      } catch (err) {
+        console.error('Bevásárlólista mentési hiba:', err);
+      }
+    }
+    
+    async function loadKamraAndLista(familyId) {
+      if (!familyId) return;
+      
+      try {
+        const savedKamra = localStorage.getItem(`vk_kamra_${familyId}`);
+        if (savedKamra) {
+          const parsed = JSON.parse(savedKamra);
+          if (Array.isArray(parsed)) kamraItems = parsed;
+        }
+        const savedLista = localStorage.getItem(`vk_lista_${familyId}`);
+        if (savedLista) {
+          const parsed = JSON.parse(savedLista);
+          if (Array.isArray(parsed)) listaItems = parsed;
+        }
+      } catch (err) {
+        console.error('Helyi tár betöltési hiba:', err);
+      }
+      
+      if (typeof db === 'undefined' || typeof doc === 'undefined' || typeof getDoc === 'undefined') return;
+      
+      try {
+        const pantrySnap = await getDoc(doc(db, 'families', familyId, 'pantry', 'current'));
+        if (pantrySnap.exists()) {
+          const data = pantrySnap.data();
+          if (Array.isArray(data?.items)) {
+            kamraItems = data.items;
+            localStorage.setItem(`vk_kamra_${familyId}`, JSON.stringify(kamraItems));
+          }
+        }
+      } catch (err) {
+        console.error('Kamra Firestore betöltési hiba:', err);
+      }
+      
+      try {
+        const listSnap = await getDoc(doc(db, 'families', familyId, 'shoppingList', 'current'));
+        if (listSnap.exists()) {
+          const data = listSnap.data();
+          if (Array.isArray(data?.items)) {
+            listaItems = data.items;
+            localStorage.setItem(`vk_lista_${familyId}`, JSON.stringify(listaItems));
+          }
+        }
+      } catch (err) {
+        console.error('Bevásárlólista Firestore betöltési hiba:', err);
+      }
+      
+      renderKamra();
+      renderLista();
+      updateHeroStats();
     }
     
     // Kamra search
@@ -3445,6 +3474,7 @@
       closeKamraModal();
       renderKamra();
       updateHeroStats();
+      persistKamra();
     });
     
     // ---- Lista (Shopping List) Logic ----
@@ -3452,14 +3482,19 @@
       const container = document.getElementById('listaSections');
       const emptyEl = document.getElementById('listaEmptyState');
       const moveCheckedEl = document.getElementById('listaMoveChecked');
-      const sectionTemplate = container.querySelector('[data-section-template]');
+      if (!container) return;
       
       const hasItems = listaItems.length > 0;
-      emptyEl.classList.toggle('hidden', hasItems);
-      moveCheckedEl.classList.toggle('hidden', listaItems.filter(i => i.checked).length === 0);
+      if (emptyEl) emptyEl.classList.toggle('hidden', hasItems);
+      if (moveCheckedEl) moveCheckedEl.classList.toggle('hidden', listaItems.filter(i => i.checked).length === 0);
       
-      // Clear existing sections
-      container.querySelectorAll(':not([data-section-template])').forEach(el => el.remove());
+      // Csak a legenerált szekciókat töröljük (a sablon érintetlen marad)
+      Array.from(container.children).forEach(child => {
+        if (!child.hasAttribute('data-section-template')) child.remove();
+      });
+      
+      const sectionTemplate = container.querySelector('[data-section-template]');
+      if (!sectionTemplate) return;
       
       if (!hasItems) return;
       
@@ -3473,51 +3508,77 @@
         const clone = sectionTemplate.cloneNode(true);
         clone.removeAttribute('data-section-template');
         clone.dataset.section = section.key;
+        clone.style.display = 'block';
         
-        clone.querySelector('.vk-section-title').textContent = section.title;
-        clone.querySelector('.vk-section-title i').className = `fas ${section.icon} ${section.color}`;
-        clone.querySelector('.vk-section-count').textContent = `(${sectionItems.length})`;
+        const titleEl = clone.querySelector('.vk-section-title');
+        if (titleEl) titleEl.textContent = section.title;
+        const titleIcon = clone.querySelector('.vk-section-icon');
+        if (titleIcon) titleIcon.className = `fas ${section.icon} ${section.color} vk-section-icon`;
+        const countEl = clone.querySelector('.vk-section-count');
+        if (countEl) countEl.textContent = `(${sectionItems.length})`;
         
         const itemsContainer = clone.querySelector('[data-section-items]');
+        if (!itemsContainer) return;
         const itemTemplate = itemsContainer.querySelector('[data-item-template]');
+        if (!itemTemplate) return;
         
         // Render unchecked items first
         sectionItems.forEach(item => {
           const itemClone = createListaItemElement(item, itemTemplate);
-          itemsContainer.appendChild(itemClone);
+          if (itemClone) itemsContainer.appendChild(itemClone);
         });
         
         // Then checked items
         checkedItems.forEach(item => {
           const itemClone = createListaItemElement(item, itemTemplate);
-          itemsContainer.appendChild(itemClone);
+          if (itemClone) itemsContainer.appendChild(itemClone);
         });
+        
+        // A sablon eltávolítása, hogy ne maradjon üres keretes csík
+        itemTemplate.remove();
         
         // Collapse/expand
         const collapseBtn = clone.querySelector('.vk-section-collapse');
-        collapseBtn.addEventListener('click', () => {
-          itemsContainer.classList.toggle('collapsed');
-          collapseBtn.querySelector('svg').style.transform = itemsContainer.classList.contains('collapsed') ? 'rotate(-180deg)' : 'rotate(0deg)';
-        });
+        if (collapseBtn) {
+          collapseBtn.addEventListener('click', () => {
+            itemsContainer.classList.toggle('collapsed');
+            const svgEl = collapseBtn.querySelector('svg');
+            if (svgEl) svgEl.style.transform = itemsContainer.classList.contains('collapsed') ? 'rotate(-180deg)' : 'rotate(0deg)';
+          });
+        }
         
         container.appendChild(clone);
       });
     }
     
     function createListaItemElement(item, template) {
+      if (!template) return null;
       const clone = template.cloneNode(true);
       clone.removeAttribute('data-item-template');
       clone.dataset.itemId = item.id;
-      if (item.checked) clone.classList.add('checked');
+      clone.style.display = 'flex';
+      clone.style.alignItems = 'center';
+      clone.style.gap = '12px';
+      clone.style.background = '#131622';
+      clone.style.color = '#f8fafc';
+      clone.style.borderRadius = '14px';
+      clone.classList.toggle('checked', !!item.checked);
       
-      clone.querySelector('p.font-medium').textContent = item.name;
-      clone.querySelector('p.text-sm').textContent = `${item.qty} ${item.unit || 'db'}`;
+      const nameEl = clone.querySelector('p.font-medium');
+      if (nameEl) nameEl.textContent = item.name || '';
+      const qtyEl = clone.querySelector('p.text-sm');
+      if (qtyEl) qtyEl.textContent = `${item.qty ?? 0} ${item.unit || 'db'}`;
       
       const checkbox = clone.querySelector('.vk-checkbox');
-      if (item.checked) checkbox.classList.add('checked');
-      checkbox.addEventListener('click', () => toggleListaItem(item.id));
+      if (checkbox) {
+        checkbox.classList.toggle('checked', !!item.checked);
+        const checkSvg = checkbox.querySelector('svg');
+        if (checkSvg) checkSvg.classList.toggle('hidden', !item.checked);
+        checkbox.addEventListener('click', () => toggleListaItem(item.id));
+      }
       
-      clone.querySelector('.vk-lista-delete').addEventListener('click', () => deleteListaItem(item.id));
+      const deleteBtn = clone.querySelector('.vk-lista-delete');
+      if (deleteBtn) deleteBtn.addEventListener('click', () => deleteListaItem(item.id));
       
       return clone;
     }
@@ -3528,12 +3589,14 @@
       item.checked = !item.checked;
       renderLista();
       updateHeroStats();
+      persistLista();
     }
     
     function deleteListaItem(id) {
       listaItems = listaItems.filter(i => i.id !== id);
       renderLista();
       updateHeroStats();
+      persistLista();
       showToast('Tétel törölve', 'success');
     }
     
@@ -3544,6 +3607,7 @@
     
     function addQuickListaItem() {
       const input = document.getElementById('listaQuickAddInput');
+      if (!input) return;
       const text = input.value.trim();
       if (!text) return;
       
@@ -3572,6 +3636,7 @@
       input.value = '';
       renderLista();
       updateHeroStats();
+      persistLista();
       showToast('Hozzáadva a listához', 'success');
     }
     
@@ -3584,36 +3649,7 @@
       return 'egyeb';
     }
     
-    // Move checked to pantry
-    document.getElementById('btnMoveCheckedToPantry')?.addEventListener('click', () => {
-      const checked = listaItems.filter(i => i.checked);
-      if (checked.length === 0) return;
-      
-      checked.forEach(item => {
-        // Check if already in pantry
-        const existing = kamraItems.find(k => k.name.toLowerCase() === item.name.toLowerCase());
-        if (existing) {
-          existing.qty += item.qty;
-        } else {
-          kamraItems.push({
-            id: 'kamra-' + Date.now() + '-' + Math.random().toString(36).substr(2, 9),
-            name: item.name,
-            category: guessKamraCategory(item.name),
-            qty: item.qty,
-            unit: item.unit,
-            expiry: null
-          });
-        }
-      });
-      
-      // Remove checked from lista
-      listaItems = listaItems.filter(i => !i.checked);
-      
-      renderLista();
-      renderKamra();
-      updateHeroStats();
-      showToast(`${checked.length} tétel áthelyezve a kamrába`, 'success');
-    });
+    // Move checked to pantry - a delegált kattintáskezelő foglalja el
     
     function guessKamraCategory(name) {
       const lower = name.toLowerCase();
@@ -3628,7 +3664,9 @@
     function renderOtletek() {
       const grid = document.getElementById('otletekGrid');
       const emptyEl = document.getElementById('otletekEmptyState');
+      if (!grid || !emptyEl) return;
       const template = grid.querySelector('[data-recipe-template]');
+      if (!template) return;
       
       if (otletekRecipes.length === 0) {
         grid.classList.add('hidden');
@@ -3645,38 +3683,48 @@
         const clone = template.cloneNode(true);
         clone.removeAttribute('data-recipe-template');
         clone.dataset.recipeId = recipe.id;
+        clone.style.display = 'flex';
         
-        clone.querySelector('h3').textContent = recipe.name;
-        clone.querySelector('p.text-sm').textContent = recipe.description || 'Nincs leírás';
-        clone.querySelector('.vk-badge').textContent = `${recipe.matchingIngredients || 0}/${recipe.totalIngredients || 0} hozzávaló`;
+        const h3El = clone.querySelector('h3');
+        if (h3El) h3El.textContent = recipe.name;
         
-        // Difficulty badge
+        const descEl = clone.querySelector('p.text-sm');
+        if (descEl) descEl.textContent = recipe.description || 'Nincs leírás';
+        
+        const badgeEls = clone.querySelectorAll('.vk-badge');
+        
+        // Difficulty badge (first badge in the top-right)
         const diffMap = { easy: 'Könnyű', medium: 'Közepes', hard: 'Nehéz' };
         const diffColors = { easy: 'bg-green-500/20 text-green-300', medium: 'bg-yellow-500/20 text-yellow-300', hard: 'bg-red-500/20 text-red-300' };
-        const diffBadge = clone.querySelector('.vk-badge');
-        diffBadge.textContent = diffMap[recipe.difficulty] || 'Könnyű';
-        diffBadge.className = `vk-badge px-2 py-1 rounded-full text-xs font-medium ${diffColors[recipe.difficulty] || 'bg-green-500/20 text-green-300'}`;
+        if (badgeEls[0]) {
+          badgeEls[0].textContent = diffMap[recipe.difficulty] || 'Könnyű';
+          badgeEls[0].className = `vk-badge px-2 py-1 rounded-full text-xs font-medium ${diffColors[recipe.difficulty] || 'bg-green-500/20 text-green-300'}`;
+        }
         
-        // Time badge
-        const timeBadge = clone.querySelectorAll('.vk-badge')[1];
-        timeBadge.textContent = `${recipe.prepTime || 30} min`;
+        // Time badge (second badge in the top-right)
+        if (badgeEls[1]) {
+          badgeEls[1].textContent = `${recipe.prepTime || 30} min`;
+        }
         
         // Votes
-        const heartBtn = clone.querySelector('.vk-vote-btn:first-child');
-        const fireBtn = clone.querySelector('.vk-vote-btn:nth-child(3)');
-        const heartCount = clone.querySelector('.vk-vote-count:first-child');
-        const fireCount = clone.querySelector('.vk-vote-count:nth-child(2)');
+        const voteBtns = clone.querySelectorAll('.vk-vote-btn');
+        const heartBtn = voteBtns[0];
+        const fireBtn = voteBtns[1];
+        const voteCounts = clone.querySelectorAll('.vk-vote-count');
+        const heartCount = voteCounts[0];
+        const fireCount = voteCounts[1];
         
-        heartCount.textContent = recipe.likes || 0;
-        fireCount.textContent = recipe.fires || 0;
+        if (heartCount) heartCount.textContent = recipe.likes || 0;
+        if (fireCount) fireCount.textContent = recipe.fires || 0;
         
-        if (recipe.userLiked) heartBtn.classList.add('voted');
-        if (recipe.userFired) fireBtn.classList.add('voted');
+        if (recipe.userLiked && heartBtn) heartBtn.classList.add('voted');
+        if (recipe.userFired && fireBtn) fireBtn.classList.add('voted');
         
-        heartBtn.addEventListener('click', () => voteRecipe(recipe.id, 'like'));
-        fireBtn.addEventListener('click', () => voteRecipe(recipe.id, 'fire'));
+        if (heartBtn) heartBtn.addEventListener('click', () => voteRecipe(recipe.id, 'like'));
+        if (fireBtn) fireBtn.addEventListener('click', () => voteRecipe(recipe.id, 'fire'));
         
-        clone.querySelector('.text-xs').textContent = `Beküldte: ${recipe.author || 'Ismeretlen'}`;
+        const authorEl = clone.querySelector('.text-xs');
+        if (authorEl) authorEl.textContent = `Beküldte: ${recipe.author || 'Ismeretlen'}`;
         
         grid.appendChild(clone);
       });
@@ -3731,10 +3779,6 @@
               </div>
             </div>
           </div>
-          <div class="vk-modal-field">
-            <label class="vk-modal-label">Hozzávalók (soronként egy, opcionális)</label>
-            <textarea id="recipeModalIngredients" class="vk-modal-input" rows="4" placeholder="2 db csirkemell&#10;200 g rizs&#10;1 db hagyma"></textarea>
-          </div>
           <div class="vk-modal-actions">
             <button class="vk-modal-btn cancel" id="recipeModalCancel">Mégse</button>
             <button class="vk-modal-btn confirm" id="recipeModalSave">Beküldés</button>
@@ -3751,47 +3795,44 @@
     setupCustomSelect('recipeModalDifficultyWrapper', 'recipeModalDifficultyBtn', 'recipeModalDifficultyLabel', 'recipeModalDifficultyOptions', 'recipeModalDifficulty');
     
     function openRecipeModal() {
-      document.getElementById('recipeModalName').value = '';
-      document.getElementById('recipeModalDesc').value = '';
-      document.getElementById('recipeModalTime').value = 30;
-      document.getElementById('recipeModalDifficulty').value = 'easy';
+      const nameInput = document.getElementById('recipeModalName');
+      const descInput = document.getElementById('recipeModalDesc');
+      const timeInput = document.getElementById('recipeModalTime');
+      const diffInput = document.getElementById('recipeModalDifficulty');
+      if (nameInput) nameInput.value = '';
+      if (descInput) descInput.value = '';
+      if (timeInput) timeInput.value = 30;
+      if (diffInput) diffInput.value = 'easy';
       // Update custom dropdown label
       const diffLabel = document.getElementById('recipeModalDifficultyLabel');
       const diffOption = document.querySelector('#recipeModalDifficultyOptions .vk-custom-option[data-value="easy"]');
       if (diffLabel && diffOption) diffLabel.textContent = diffOption.textContent;
       document.querySelectorAll('#recipeModalDifficultyOptions .vk-custom-option').forEach(opt => opt.classList.toggle('selected', opt.dataset.value === 'easy'));
-      document.getElementById('recipeModalIngredients').value = '';
-      recipeModal.classList.add('visible');
-      document.getElementById('recipeModalName').focus();
+      recipeModal?.classList.add('visible');
+      if (nameInput) nameInput.focus();
     }
     
     function closeRecipeModal() {
-      recipeModal.classList.remove('visible');
+      recipeModal?.classList.remove('visible');
     }
     
     document.getElementById('recipeModalCancel')?.addEventListener('click', closeRecipeModal);
     recipeModal?.addEventListener('click', (e) => { if (e.target === recipeModal) closeRecipeModal(); });
     
     document.getElementById('recipeModalSave')?.addEventListener('click', () => {
-      const name = document.getElementById('recipeModalName').value.trim();
+      const nameInput = document.getElementById('recipeModalName');
+      const descInput = document.getElementById('recipeModalDesc');
+      const timeInput = document.getElementById('recipeModalTime');
+      const diffInput = document.getElementById('recipeModalDifficulty');
+      const name = nameInput ? nameInput.value.trim() : '';
       if (!name) { showToast('Kérlek, add meg az étel nevét!', 'warning'); return; }
-      
-      const ingredients = document.getElementById('recipeModalIngredients').value.trim().split('\n').filter(l => l.trim());
-      let matchingCount = 0;
-      ingredients.forEach(ing => {
-        const kamraMatch = kamraItems.find(k => ing.toLowerCase().includes(k.name.toLowerCase()) || k.name.toLowerCase().includes(ing.toLowerCase()));
-        if (kamraMatch) matchingCount++;
-      });
       
       otletekRecipes.push({
         id: 'recipe-' + Date.now() + '-' + Math.random().toString(36).substr(2, 9),
         name,
-        description: document.getElementById('recipeModalDesc').value.trim(),
-        prepTime: parseInt(document.getElementById('recipeModalTime').value) || 30,
-        difficulty: document.getElementById('recipeModalDifficulty').value,
-        ingredients,
-        totalIngredients: ingredients.length,
-        matchingIngredients: matchingCount,
+        description: descInput ? descInput.value.trim() : '',
+        prepTime: parseInt(timeInput ? timeInput.value : '30', 10) || 30,
+        difficulty: diffInput ? diffInput.value : 'easy',
         likes: 0,
         fires: 0,
         userLiked: false,
@@ -3805,210 +3846,286 @@
       showToast('Recept beküldve!', 'success');
     });
     
-    // ---- Etrend (Weekly Menu) Logic ----
-    function renderEtrend() {
-      const container = document.getElementById('etrendDays');
-      const emptyEl = document.getElementById('etrendEmptyState');
-      const weekEl = document.getElementById('etrendWeek');
+    // ---- Havi naptár (Meal Plan) Logic ----
+    function formatDateKey(date) {
+      const y = date.getFullYear();
+      const m = String(date.getMonth() + 1).padStart(2, '0');
+      const d = String(date.getDate()).padStart(2, '0');
+      return `${y}-${m}-${d}`;
+    }
+    
+    function parseDateKey(key) {
+      const parts = String(key || '').split('-').map(Number);
+      if (parts.length !== 3 || parts.some(n => Number.isNaN(n))) return null;
+      return new Date(parts[0], parts[1] - 1, parts[2]);
+    }
+    
+    function formatMonthTitle(date) {
+      const monthName = HUNGARIAN_MONTHS[date.getMonth()] || '';
+      return `${date.getFullYear()}. ${monthName.charAt(0).toUpperCase()}${monthName.slice(1)}`;
+    }
+    
+    function formatLongDate(date) {
+      const monthName = HUNGARIAN_MONTHS[date.getMonth()] || '';
+      return `${date.getFullYear()}. ${monthName} ${date.getDate()}.`;
+    }
+    
+    function getWeekdayName(date) {
+      const idx = date.getDay() === 0 ? 6 : date.getDay() - 1;
+      return HUNGARIAN_DAY_NAMES[idx] || '';
+    }
+    
+    function escapeHtml(value) {
+      const amp = String.fromCharCode(38);
+      return String(value ?? '')
+        .replace(/&/g, amp + 'amp;')
+        .replace(/</g, amp + 'lt;')
+        .replace(/>/g, amp + 'gt;')
+        .replace(/"/g, amp + 'quot;')
+        .replace(/'/g, amp + '#39;');
+    }
+    
+    function renderCalendar() {
+      const grid = document.getElementById('vkCalendarGrid');
+      const titleEl = document.getElementById('vkCalendarTitle');
+      if (!grid) return;
       
-      const hasAnyMeal = Object.values(etrendWeek).some(day => day.ebéd || day.vacsora);
+      if (titleEl) titleEl.textContent = formatMonthTitle(calendarCursor);
       
-      emptyEl.classList.toggle('hidden', hasAnyMeal);
-      weekEl.classList.toggle('hidden', !hasAnyMeal);
+      grid.innerHTML = '';
       
-      if (!hasAnyMeal) return;
+      const year = calendarCursor.getFullYear();
+      const month = calendarCursor.getMonth();
+      const firstDay = new Date(year, month, 1);
+      const daysInMonth = new Date(year, month + 1, 0).getDate();
+      const leadingDays = firstDay.getDay() === 0 ? 6 : firstDay.getDay() - 1;
+      const todayKey = formatDateKey(new Date());
       
-      container.innerHTML = '';
+      const cells = [];
+      for (let i = leadingDays; i > 0; i--) {
+        cells.push({ date: new Date(year, month, 1 - i), outside: true });
+      }
+      for (let day = 1; day <= daysInMonth; day++) {
+        cells.push({ date: new Date(year, month, day), outside: false });
+      }
+      while (cells.length % 7 !== 0) {
+        const last = cells[cells.length - 1].date;
+        cells.push({ date: new Date(last.getFullYear(), last.getMonth(), last.getDate() + 1), outside: true });
+      }
       
-      dayNames.forEach((day, idx) => {
-        const dayData = etrendWeek[day];
-        const isToday = idx === (new Date().getDay() === 0 ? 6 : new Date().getDay() - 1);
+      cells.forEach(cellInfo => {
+        const date = cellInfo.date;
+        const key = formatDateKey(date);
+        const data = mealPlan[key] || {};
+        const isToday = key === todayKey;
         
-        const dayCard = document.createElement('div');
-        dayCard.className = `vk-day-card login-card flex flex-col ${isToday ? 'ring-2 ring-purple-500/50' : ''}`;
-        dayCard.innerHTML = `
-          <div class="vk-day-header p-3 bg-gradient-to-r from-purple-600/30 to-pink-600/30 border-b border-white/10 flex items-center justify-between">
-            <h3 class="font-semibold text-white">${day}${isToday ? ' <span class="text-xs font-normal text-purple-300 ml-2">(Ma)</span>' : ''}</h3>
-            <span class="text-xs text-[var(--text-muted)]">${formatShortDate(new Date(Date.now() + (idx - (new Date().getDay() === 0 ? 6 : new Date().getDay() - 1)) * 86400000))}</span>
-          </div>
-          <div class="p-3 space-y-3 flex-1">
-            <div class="vk-meal-slot p-3 rounded-xl border border-white/10 ${dayData.ebéd ? 'has-meal' : 'empty'}" data-meal="ebéd" data-day="${day}">
-              <div class="flex items-center justify-between mb-1">
-                <span class="text-xs font-medium text-[var(--text-muted)] uppercase tracking-wide">Ebéd</span>
-                ${dayData.ebéd ? `<button class="vk-meal-remove w-6 h-6 rounded-lg bg-white/10 flex items-center justify-center text-[var(--text-muted)] hover:text-red-400 hover:bg-red-500/20" aria-label="Ebéd eltávolítása"><svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg></button>` : ''}
-              </div>
-              ${dayData.ebéd ? `
-                <p class="vk-meal-name font-medium text-white">${dayData.ebéd.name}</p>
-                <p class="vk-meal-meta text-[var(--text-muted)]">${dayData.ebéd.prepTime} min • ${dayData.ebéd.difficulty}</p>
-              ` : `
-                <button class="vk-meal-add w-full py-3 text-center text-[var(--text-muted)] hover:text-white transition-colors" aria-label="Ebéd hozzáadása">
-                  <svg class="w-6 h-6 mx-auto mb-1" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
-                  <span>+ Étel kiválasztása</span>
-                </button>
-              `}
-            </div>
-            <div class="vk-meal-slot p-3 rounded-xl border border-white/10 ${dayData.vacsora ? 'has-meal' : 'empty'}" data-meal="vacsora" data-day="${day}">
-              <div class="flex items-center justify-between mb-1">
-                <span class="text-xs font-medium text-[var(--text-muted)] uppercase tracking-wide">Vacsora</span>
-                ${dayData.vacsora ? `<button class="vk-meal-remove w-6 h-6 rounded-lg bg-white/10 flex items-center justify-center text-[var(--text-muted)] hover:text-red-400 hover:bg-red-500/20" aria-label="Vacsora eltávolítása"><svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg></button>` : ''}
-              </div>
-              ${dayData.vacsora ? `
-                <p class="vk-meal-name font-medium text-white">${dayData.vacsora.name}</p>
-                <p class="vk-meal-meta text-[var(--text-muted)]">${dayData.vacsora.prepTime} min • ${dayData.vacsora.difficulty}</p>
-              ` : `
-                <button class="vk-meal-add w-full py-3 text-center text-[var(--text-muted)] hover:text-white transition-colors" aria-label="Vacsora hozzáadása">
-                  <svg class="w-6 h-6 mx-auto mb-1" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
-                  <span>+ Étel kiválasztása</span>
-                </button>
-              `}
-            </div>
-          </div>
-        `;
+        const cell = document.createElement('button');
+        cell.type = 'button';
+        cell.className = 'vk-calendar-day';
+        if (cellInfo.outside) cell.classList.add('is-outside');
+        if (isToday) cell.classList.add('is-today');
+        cell.dataset.date = key;
         
-        container.appendChild(dayCard);
-      });
-      
-      // Add event listeners for meal slots
-      container.querySelectorAll('.vk-meal-add').forEach(btn => {
-        btn.addEventListener('click', (e) => {
-          const slot = e.target.closest('.vk-meal-slot');
-          openMealModal(slot.dataset.day, slot.dataset.meal);
-        });
-      });
-      
-      container.querySelectorAll('.vk-meal-remove').forEach(btn => {
-        btn.addEventListener('click', (e) => {
-          e.stopPropagation();
-          const slot = e.target.closest('.vk-meal-slot');
-          removeMeal(slot.dataset.day, slot.dataset.meal);
-        });
+        const head = document.createElement('div');
+        head.className = 'vk-calendar-day-head';
+        
+        const numEl = document.createElement('span');
+        numEl.className = 'vk-calendar-day-num';
+        numEl.textContent = String(date.getDate());
+        head.appendChild(numEl);
+        
+        if (isToday) {
+          const badge = document.createElement('span');
+          badge.className = 'vk-calendar-today-badge';
+          badge.textContent = 'Ma';
+          head.appendChild(badge);
+        }
+        cell.appendChild(head);
+        
+        const lunch = typeof data.ebéd === 'string' ? data.ebéd : (data.ebéd?.name || '');
+        const dinner = typeof data.vacsora === 'string' ? data.vacsora : (data.vacsora?.name || '');
+        
+        if (lunch) {
+          const mealEl = document.createElement('div');
+          mealEl.className = 'vk-calendar-meal is-lunch';
+          mealEl.textContent = `Ebéd: ${lunch}`;
+          mealEl.title = `Ebéd: ${lunch}`;
+          cell.appendChild(mealEl);
+        }
+        if (dinner) {
+          const mealEl = document.createElement('div');
+          mealEl.className = 'vk-calendar-meal is-dinner';
+          mealEl.textContent = `Vacsora: ${dinner}`;
+          mealEl.title = `Vacsora: ${dinner}`;
+          cell.appendChild(mealEl);
+        }
+        if (!lunch && !dinner) {
+          const emptyEl = document.createElement('div');
+          emptyEl.className = 'vk-calendar-empty';
+          emptyEl.textContent = '—';
+          cell.appendChild(emptyEl);
+        }
+        
+        cell.addEventListener('click', () => openMealDayModal(key));
+        grid.appendChild(cell);
       });
     }
     
-    function formatShortDate(date) {
-      return date.toLocaleDateString('hu-HU', { month: 'short', day: 'numeric' });
+    function persistMealPlan(dateKey) {
+      const familyId = getActiveFamilyId();
+      if (familyId) {
+        localStorage.setItem(`vk_mealplan_${familyId}`, JSON.stringify(mealPlan));
+      }
+      if (!familyId || typeof db === 'undefined' || typeof doc === 'undefined' || typeof setDoc === 'undefined') return;
+      
+      const entries = dateKey && mealPlan[dateKey] ? [[dateKey, mealPlan[dateKey]]] : Object.entries(mealPlan);
+      entries.forEach(([key, data]) => {
+        try {
+          setDoc(doc(db, 'families', familyId, 'mealPlan', key), data, { merge: true })
+            .catch(err => console.error('Naptár mentési hiba:', err));
+        } catch (err) {
+          console.error('Naptár mentési hiba:', err);
+        }
+      });
     }
     
-    function openMealModal(day, meal) {
-      // Filter recipes that have ingredients
-      const availableRecipes = otletekRecipes.filter(r => r.totalIngredients > 0);
+    async function loadMealPlan() {
+      const familyId = getActiveFamilyId();
+      if (!familyId) return;
       
-      const mealModalHtml = `
-        <div id="mealSelectModal" class="vk-modal-overlay">
+      const storageKey = `vk_mealplan_${familyId}`;
+      
+      try {
+        const saved = localStorage.getItem(storageKey);
+        if (saved) {
+          const parsed = JSON.parse(saved);
+          if (parsed && typeof parsed === 'object') mealPlan = parsed;
+        }
+      } catch (err) {
+        console.error('Naptár localStorage betöltési hiba:', err);
+      }
+      
+      if (typeof db !== 'undefined' && typeof collection !== 'undefined' && typeof getDocs !== 'undefined') {
+        try {
+          const snapshot = await getDocs(collection(db, 'families', familyId, 'mealPlan'));
+          const loaded = {};
+          snapshot.forEach(docSnap => {
+            if (/^\d{4}-\d{2}-\d{2}$/.test(docSnap.id)) loaded[docSnap.id] = docSnap.data();
+          });
+          if (Object.keys(loaded).length > 0) {
+            mealPlan = { ...mealPlan, ...loaded };
+            localStorage.setItem(storageKey, JSON.stringify(mealPlan));
+          }
+        } catch (err) {
+          console.error('Naptár Firestore betöltési hiba:', err);
+        }
+      }
+      
+      renderCalendar();
+      updateHeroStats();
+    }
+    
+    function openMealDayModal(dateKey) {
+      const date = parseDateKey(dateKey);
+      if (!date) return;
+      
+      const existing = document.getElementById('mealDayModal');
+      if (existing) existing.remove();
+      
+      const data = mealPlan[dateKey] || {};
+      const lunch = typeof data.ebéd === 'string' ? data.ebéd : (data.ebéd?.name || '');
+      const dinner = typeof data.vacsora === 'string' ? data.vacsora : (data.vacsora?.name || '');
+      const note = data.megjegyzés || data.megjegyzes || '';
+      
+      const modalHtml = `
+        <div id="mealDayModal" class="vk-modal-overlay">
           <div class="vk-modal-box max-w-md">
-            <h3 class="vk-modal-title">${meal === 'ebéd' ? 'Ebéd' : 'Vacsora'} kiválasztása - ${day}</h3>
-            <p class="vk-modal-subtitle">Válassz egy receptet az étrendbe</p>
-            ${availableRecipes.length === 0 ? `
-              <div class="text-center py-8 text-[var(--text-muted)]">
-                <i class="fas fa-lightbulb text-3xl mb-3 text-yellow-400/50"></i>
-                <p>Még nincsenek receptjeid. Menj a <strong>Kajaötletek</strong> fülre és adj hozzá egyet!</p>
-              </div>
-            ` : `
-              <div class="space-y-2 max-h-60 overflow-y-auto">
-                ${availableRecipes.map(r => `
-                  <button class="vk-meal-option w-full text-left p-3 rounded-xl border border-white/10 bg-[var(--card-bg)]/50 hover:border-purple-500/50 hover:bg-purple-500/10 transition-all flex items-center gap-3" data-recipe-id="${r.id}">
-                    <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-yellow-500/20 to-orange-500/20 flex items-center justify-center flex-shrink-0">
-                      <i class="fas fa-utensils text-yellow-400"></i>
-                    </div>
-                    <div class="flex-1 min-w-0">
-                      <p class="font-medium text-white truncate">${r.name}</p>
-                      <p class="text-xs text-[var(--text-muted)]">${r.prepTime} min • ${r.difficulty === 'easy' ? 'Könnyű' : r.difficulty === 'medium' ? 'Közepes' : 'Nehéz'} • ${r.matchingIngredients || 0}/${r.totalIngredients} hozzávaló</p>
-                    </div>
-                    <i class="fas fa-chevron-right text-[var(--text-muted)]"></i>
-                  </button>
-                `).join('')}
-              </div>
-            `}
-            <div class="vk-modal-actions mt-4">
-              <button class="vk-modal-btn cancel" id="mealModalCancel">Mégse</button>
+            <h3 class="vk-modal-title">${formatLongDate(date)} – ${getWeekdayName(date)}</h3>
+            <p class="vk-modal-subtitle">Ebéd, vacsora és egyéb megjegyzések</p>
+            <div class="vk-modal-field">
+              <label class="vk-modal-label">Ebéd</label>
+              <input type="text" id="mealDayLunch" class="vk-modal-input" placeholder="Pl. Töltött káposzta">
+            </div>
+            <div class="vk-modal-field">
+              <label class="vk-modal-label">Vacsora</label>
+              <input type="text" id="mealDayDinner" class="vk-modal-input" placeholder="Pl. Rántott csirke">
+            </div>
+            <div class="vk-modal-field">
+              <label class="vk-modal-label">Megjegyzés / Egyéb</label>
+              <textarea id="mealDayNote" class="vk-modal-input" rows="3" placeholder="Megjegyzés az adott naphoz..."></textarea>
+            </div>
+            <div class="vk-modal-actions">
+              <button class="vk-modal-btn cancel" id="mealDayCancel">Mégse</button>
+              <button class="vk-modal-btn confirm" id="mealDaySave">Mentés</button>
             </div>
           </div>
         </div>
       `;
       
-      document.body.insertAdjacentHTML('beforeend', mealModalHtml);
-      const modal = document.getElementById('mealSelectModal');
+      document.body.insertAdjacentHTML('beforeend', modalHtml);
       
-      modal.querySelectorAll('.vk-meal-option').forEach(btn => {
-        btn.addEventListener('click', () => {
-          const recipe = otletekRecipes.find(r => r.id === btn.dataset.recipeId);
-          if (recipe) {
-            assignMeal(day, meal, recipe);
-            modal.remove();
-          }
+      const modal = document.getElementById('mealDayModal');
+      if (!modal) return;
+      
+      const lunchInput = modal.querySelector('#mealDayLunch');
+      const dinnerInput = modal.querySelector('#mealDayDinner');
+      const noteInput = modal.querySelector('#mealDayNote');
+      if (lunchInput) lunchInput.value = lunch;
+      if (dinnerInput) dinnerInput.value = dinner;
+      if (noteInput) noteInput.value = note;
+      
+      const closeModal = () => modal.remove();
+      
+      modal.querySelector('#mealDayCancel')?.addEventListener('click', closeModal);
+      modal.addEventListener('click', (e) => { if (e.target === modal) closeModal(); });
+      
+      const saveBtn = modal.querySelector('#mealDaySave');
+      if (saveBtn) saveBtn.addEventListener('click', () => saveMealDay(dateKey, modal));
+      
+      if (lunchInput) {
+        lunchInput.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter') saveMealDay(dateKey, modal);
         });
-      });
-      
-      modal.querySelector('#mealModalCancel')?.addEventListener('click', () => modal.remove());
-      modal.addEventListener('click', (e) => { if (e.target === modal) modal.remove(); });
-      modal.classList.add('visible');
-    }
-    
-    function assignMeal(day, meal, recipe) {
-      etrendWeek[day][meal] = {
-        id: recipe.id,
-        name: recipe.name,
-        prepTime: recipe.prepTime,
-        difficulty: recipe.difficulty,
-        ingredients: recipe.ingredients
-      };
-      renderEtrend();
-      updateHeroStats();
-      showToast(`${meal === 'ebéd' ? 'Ebéd' : 'Vacsora'} beállítva: ${recipe.name}`, 'success');
-    }
-    
-    function removeMeal(day, meal) {
-      etrendWeek[day][meal] = null;
-      renderEtrend();
-      updateHeroStats();
-      showToast(`${meal === 'ebéd' ? 'Ebéd' : 'Vacsora'} eltávolítva`, 'info');
-    }
-    
-    // Generate shopping list from etrend
-    document.getElementById('btnGenerateShoppingList')?.addEventListener('click', () => {
-      const allIngredients = [];
-      
-      Object.values(etrendWeek).forEach(day => {
-        ['ebéd', 'vacsora'].forEach(meal => {
-          if (day[meal]?.ingredients) {
-            day[meal].ingredients.forEach(ing => allIngredients.push(ing.trim()));
-          }
-        });
-      });
-      
-      if (allIngredients.length === 0) {
-        showToast('Nincsenek hozzávalók az étrendben', 'warning');
-        return;
       }
       
-      // Count occurrences
-      const counts = {};
-      allIngredients.forEach(ing => {
-        const key = ing.toLowerCase();
-        counts[key] = (counts[key] || 0) + 1;
-      });
+      modal.classList.add('visible');
+      if (lunchInput) lunchInput.focus();
+    }
+    
+    function saveMealDay(dateKey, modal) {
+      const lunchInput = modal?.querySelector('#mealDayLunch');
+      const dinnerInput = modal?.querySelector('#mealDayDinner');
+      const noteInput = modal?.querySelector('#mealDayNote');
       
-      // Add to lista
-      Object.entries(counts).forEach(([ing, count]) => {
-        const existing = listaItems.find(i => i.name.toLowerCase() === ing && !i.checked);
-        if (existing) {
-          existing.qty += count;
-        } else {
-          listaItems.push({
-            id: 'lista-' + Date.now() + '-' + Math.random().toString(36).substr(2, 9),
-            name: ing.charAt(0).toUpperCase() + ing.slice(1),
-            qty: count,
-            unit: 'db',
-            section: guessListaSection(ing),
-            checked: false
-          });
-        }
-      });
+      const lunch = lunchInput ? lunchInput.value.trim() : '';
+      const dinner = dinnerInput ? dinnerInput.value.trim() : '';
+      const note = noteInput ? noteInput.value.trim() : '';
       
-      renderLista();
-      updateHeroStats();
-      switchTab('lista');
-      showToast('Hiányzó hozzávalók hozzáadva a bevásárlólistához', 'success');
+      mealPlan[dateKey] = {
+        ebéd: lunch,
+        vacsora: dinner,
+        megjegyzés: note,
+        updatedAt: new Date().toISOString()
+      };
+      
+      persistMealPlan(dateKey);
+      renderCalendar();
+      
+      if (dateKey === formatDateKey(new Date())) updateHeroStats();
+      
+      modal?.remove();
+      showToast('Naptár mentve', 'success');
+    }
+    
+    // Naptár hónapváltó gombok
+    document.getElementById('vkCalendarPrev')?.addEventListener('click', () => {
+      calendarCursor = new Date(calendarCursor.getFullYear(), calendarCursor.getMonth() - 1, 1);
+      renderCalendar();
+    });
+    
+    document.getElementById('vkCalendarNext')?.addEventListener('click', () => {
+      calendarCursor = new Date(calendarCursor.getFullYear(), calendarCursor.getMonth() + 1, 1);
+      renderCalendar();
     });
     
     // ---- Initialize Main App ----
@@ -4022,12 +4139,16 @@
         if (avatar) avatar.textContent = currentFamilyMember.name.charAt(0).toUpperCase();
       }
       
+      // Load saved data from storage
+      loadMealPlan();
+      loadKamraAndLista(getActiveFamilyId());
+      
       // Initial render
       updateHeroStats();
       renderKamra();
       renderLista();
       renderOtletek();
-      renderEtrend();
+      renderCalendar();
     }
     
     // ===== END VK MAIN APP =====

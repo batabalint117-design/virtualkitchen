@@ -506,6 +506,21 @@ select:focus {
   color-scheme: dark;
 }
 
+/* Globális sötét színséma a natív legördülő listákhoz */
+:root,
+html,
+body,
+select,
+option {
+  color-scheme: dark !important;
+}
+
+select,
+option {
+  background-color: #131622 !important;
+  color: #f8fafc !important;
+}
+
 /* Autofill fix for dark theme */
 input:-webkit-autofill,
 input:-webkit-autofill:hover,
