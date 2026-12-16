@@ -2944,8 +2944,25 @@
           return;
         }
 
-        const exactDoc = matchingDocs.find((d) => String(d.data()?.name || '').trim() === name);
-        const memberDoc = exactDoc || matchingDocs[0];
+        const targetFamilyId = authStep1FamilyId || null;
+        const sameFamilyDocs = matchingDocs.filter((d) => {
+          const fid = d.data()?.familyId;
+          return !targetFamilyId || !fid || fid === targetFamilyId;
+        });
+        const otherFamilyDoc = matchingDocs.find((d) => {
+          const fid = d.data()?.familyId;
+          return targetFamilyId && fid && fid !== targetFamilyId;
+        });
+
+        if (!sameFamilyDocs.length && otherFamilyDoc) {
+          loginError.textContent = await getOtherFamilyAccountMessage(otherFamilyDoc.data().familyId);
+          loginError.classList.remove('hidden');
+          return;
+        }
+
+        const candidateDocs = sameFamilyDocs.length ? sameFamilyDocs : matchingDocs;
+        const exactDoc = candidateDocs.find((d) => normalizeMemberName(d.data()?.name) === normalizeMemberName(name));
+        const memberDoc = exactDoc || candidateDocs[0];
         const memberData = memberDoc.data();
 
         if (memberData.password !== password) {
