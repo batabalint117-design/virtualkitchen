@@ -2911,11 +2911,10 @@
           return;
         }
         
-        // Check if user belongs to the selected family (from Step 1)
+        // Ha a felhasználó családkóddal csatlakozik, a meglévő fiók familyId-jét frissítjük
         if (authStep1FamilyId && memberData.familyId !== authStep1FamilyId) {
-          loginError.textContent = 'Ez a fiók nem tartozik a kiválasztott családdal!';
-          loginError.classList.remove('hidden');
-          return;
+          await updateDoc(doc(db, 'family_members', memberDoc.id), { familyId: authStep1FamilyId });
+          memberData.familyId = authStep1FamilyId;
         }
         
         currentFamilyMember = { id: memberDoc.id, ...memberData };
