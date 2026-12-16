@@ -1143,6 +1143,10 @@
               <span>Család:</span>
               <span id="mainFamilyName" class="font-medium text-white truncate text-right hidden"></span>
             </div>
+            <button id="btnPushToggle" type="button" role="menuitem" class="vk-menu-item" style="justify-content: space-between; gap: 8px;">
+              <span>Push értesítések</span>
+              <span id="pushToggleStatus" class="text-xs font-semibold px-2 py-0.5 rounded-full bg-white/10 text-[var(--text-muted)]">Ki</span>
+            </button>
             <div class="vk-menu-divider"></div>
             <button id="btnSwitchFamily" type="button" role="menuitem" class="hidden vk-menu-item">Családok Kezelése</button>
             <button id="btnLeaveFamily" type="button" role="menuitem" class="hidden vk-menu-item vk-menu-danger">Család elhagyása</button>
@@ -1680,8 +1684,11 @@
       where,
       serverTimestamp,
       updateDoc,
-      deleteDoc
+      deleteDoc,
+      arrayUnion,
+      arrayRemove
     } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js';
+    import { getMessaging, getToken, onMessage } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-messaging.js';
 
     const firebaseConfig = {
       apiKey: "AIzaSyDvmgSzU3BZ8L45wNy-b8L96EEcTfK4vRk",
@@ -1774,6 +1781,132 @@
     function hideToast(toast) {
       toast.classList.add('hiding');
       setTimeout(() => toast.remove(), 300);
+    }
+
+    // --- Push értesítések (Firebase Cloud Messaging) ---
+    const PUSH_VAPID_KEY = 'BMioxDoMCN_hp-07J04_SVSRwjWlL54iHBvwwyHpzOzwBbErGXmBExGO53tb4_T3io9XTepTYJsJ6zoX5FSjdBc';
+    const PUSH_NOTIFY_URL = 'https://vk-ai-proxy.batabalint117.workers.dev/notify';
+    let pushMessaging = null;
+    let pushToggleBusy = false;
+
+    try {
+      if ('Notification' in window && 'serviceWorker' in navigator) {
+        pushMessaging = getMessaging(firebaseApp);
+      }
+    } catch (err) {
+      console.warn('Firebase Messaging nem elérhető:', err);
+    }
+
+    if (pushMessaging) {
+      onMessage(pushMessaging, (payload) => {
+        const notification = payload?.notification || {};
+        const data = payload?.data || {};
+        const title = notification.title || data.title || 'Virtual Kitchen';
+        const body = notification.body || data.body || '';
+        showToast(body ? `${title}: ${body}` : title, 'info', 5000);
+      });
+    }
+
+    function getPushTokenStorageKey() {
+      return `vk_fcm_token_${currentFamilyMember?.id || 'anon'}`;
+    }
+
+    function updatePushToggleUI() {
+      const statusEl = document.getElementById('pushToggleStatus');
+      if (!statusEl) return;
+      let label = 'Ki';
+      if (typeof Notification === 'undefined' || Notification.permission === 'denied') {
+        label = 'Tiltva';
+      } else if (Notification.permission === 'granted' && localStorage.getItem(getPushTokenStorageKey())) {
+        label = 'Be';
+      }
+      statusEl.textContent = label;
+      statusEl.style.color = label === 'Be' ? '#22c55e' : label === 'Tiltva' ? '#f87171' : '#94a3b8';
+      statusEl.style.background = label === 'Be' ? 'rgba(34,197,94,0.18)' : label === 'Tiltva' ? 'rgba(239,68,68,0.15)' : 'rgba(255,255,255,0.1)';
+    }
+
+    async function enableFamilyPush() {
+      if (!('Notification' in window) || !('serviceWorker' in navigator)) {
+        showToast('A böngésző nem támogatja a push értesítéseket', 'warning');
+        updatePushToggleUI();
+        return;
+      }
+      if (!currentFamilyMember?.id) {
+        showToast('Nincs bejelentkezett családtag', 'warning');
+        return;
+      }
+      try {
+        const permission = await Notification.requestPermission();
+        if (permission !== 'granted') {
+          updatePushToggleUI();
+          showToast('A push értesítések tiltva vannak', 'warning');
+          return;
+        }
+        const registration = await navigator.serviceWorker.register('/firebase-messaging-sw.js', { scope: '/firebase-messaging-scope' });
+        if (!pushMessaging) pushMessaging = getMessaging(firebaseApp);
+        const token = await getToken(pushMessaging, {
+          vapidKey: PUSH_VAPID_KEY,
+          serviceWorkerRegistration: registration
+        });
+        if (!token) throw new Error('Nem sikerült FCM tokent szerezni');
+        await updateDoc(doc(db, 'family_members', currentFamilyMember.id), {
+          fcmTokens: arrayUnion(token)
+        });
+        localStorage.setItem(getPushTokenStorageKey(), token);
+        updatePushToggleUI();
+        showToast('Push értesítések bekapcsolva', 'success');
+      } catch (err) {
+        console.error('Push bekapcsolási hiba:', err);
+        updatePushToggleUI();
+        showToast('Nem sikerült bekapcsolni a push értesítéseket', 'error');
+      }
+    }
+
+    async function disableFamilyPush() {
+      try {
+        const token = localStorage.getItem(getPushTokenStorageKey());
+        if (token && currentFamilyMember?.id) {
+          await updateDoc(doc(db, 'family_members', currentFamilyMember.id), {
+            fcmTokens: arrayRemove(token)
+          });
+        }
+        localStorage.removeItem(getPushTokenStorageKey());
+        updatePushToggleUI();
+        showToast('Push értesítések kikapcsolva', 'success');
+      } catch (err) {
+        console.error('Push kikapcsolási hiba:', err);
+        showToast('Nem sikerült kikapcsolni a push értesítéseket', 'error');
+      }
+    }
+
+    async function toggleFamilyPush() {
+      if (pushToggleBusy) return;
+      pushToggleBusy = true;
+      try {
+        const status = document.getElementById('pushToggleStatus')?.textContent?.trim();
+        if (status === 'Be') {
+          await disableFamilyPush();
+        } else {
+          await enableFamilyPush();
+        }
+      } finally {
+        pushToggleBusy = false;
+      }
+    }
+
+    async function triggerFamilyPush(title, body) {
+      try {
+        const familyId = getActiveFamilyId();
+        if (!familyId) return;
+        const senderId = currentFamilyMember?.id || null;
+        await fetch(PUSH_NOTIFY_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ familyId, senderId, title, body })
+        });
+      } catch (err) {
+        console.warn('Push értesítés küldése sikertelen:', err);
+      }
     }
 
     function showConfirm(title, message, options = {}) {
@@ -2705,6 +2838,7 @@
     // Header dropdown menu
     function openMainMenu() {
       if (!mainMenuDropdown) return;
+      updatePushToggleUI();
       mainMenuDropdown.classList.remove('hidden');
       if (btnMainMenu) btnMainMenu.setAttribute('aria-expanded', 'true');
     }
@@ -2726,6 +2860,10 @@
       });
 
       mainMenuDropdown.addEventListener('click', (e) => {
+        if (e.target.closest('#btnPushToggle')) {
+          toggleFamilyPush();
+          return;
+        }
         if (e.target.closest('button')) closeMainMenu();
       });
 
@@ -3698,6 +3836,7 @@
       persistKamra();
       persistLista();
       showToast('Átkerült a bevásárlólistára', 'success');
+      triggerFamilyPush('Bevásárlólista frissült', `Hozzáadva: ${name}`);
     }
     
     // ---- Mentés (Firestore + localStorage) ----
@@ -4333,6 +4472,7 @@
       updateHeroStats();
       persistLista();
       showToast('Hozzáadva a listához', 'success');
+      triggerFamilyPush('Bevásárlólista frissült', `Hozzáadva: ${name}`);
     }
     
     function guessListaSection(name) {
@@ -4548,6 +4688,7 @@
       closeRecipeModal();
       renderOtletek();
       showToast('Recept beküldve!', 'success');
+      triggerFamilyPush('Új kajaötlet!', `${currentFamilyMember?.name || 'Ismeretlen'}: ${name}`);
     });
     
     // ---- Havi naptár (Meal Plan) Logic ----
@@ -5030,6 +5171,7 @@ Válaszolj KIZÁRÓLAG érvényes JSON-ban, semmi más szöveg nélkül:
       renderLista();
       renderOtletek();
       renderCalendar();
+      updatePushToggleUI();
     }
     
     // ===== END VK MAIN APP =====
