@@ -37,6 +37,7 @@
       --input-focus-glow: rgba(139, 92, 246, 0.55);
     }
     body { background: transparent !important; color: var(--fg); }
+    html, body { overflow-x: hidden; overflow-y: auto; height: auto; min-height: 100vh; }
     
     /* Plus Jakarta Sans font family */
     body, input, button, select, textarea {
@@ -502,6 +503,68 @@
     /* Select styling */
     .vk-modal-select { cursor: pointer; appearance: none; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%2394a3b8' stroke-width='2'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 12px center; padding-right: 40px !important; }
     
+    /* Dark native date & select controls */
+    input[type="date"], select, input[type="date"].vk-modal-input, select.vk-modal-input {
+      color-scheme: dark !important;
+      background-color: #131622 !important;
+      color: #f3f4f6 !important;
+      border: 1px solid rgba(168, 85, 247, 0.35) !important;
+      border-radius: 10px !important;
+      padding: 8px 12px !important;
+    }
+    input[type="date"]:focus, select:focus {
+      outline: none;
+      border-color: rgba(168, 85, 247, 0.75);
+      box-shadow: 0 0 0 3px rgba(139, 92, 246, 0.18);
+    }
+    input[type="date"]::-webkit-calendar-picker-indicator {
+      filter: invert(0.9);
+      cursor: pointer;
+    }
+    select option, select optgroup {
+      background-color: #131622;
+      color: #f3f4f6;
+    }
+    
+    /* Family management button */
+    .vk-family-manage-btn {
+      border-radius: 12px;
+      padding: 10px 18px;
+      background: rgba(139, 92, 246, 0.12);
+      border: 1px solid rgba(139, 92, 246, 0.35);
+      color: #e9d5ff;
+      transition: all 0.2s;
+      cursor: pointer;
+      font-weight: 600;
+    }
+    .vk-family-manage-btn:hover {
+      background: rgba(139, 92, 246, 0.22);
+      border-color: rgba(168, 85, 247, 0.55);
+      color: #fff;
+    }
+    
+    /* Invite code pill */
+    #inviteCodeContainer {
+      gap: 8px;
+      padding: 4px 12px;
+      background: rgba(139, 92, 246, 0.15);
+      border: 1px solid rgba(139, 92, 246, 0.35);
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+    #mainInviteCode {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: #f3f4f6;
+      white-space: nowrap;
+      letter-spacing: 0.03em;
+    }
+    #btnCopyInviteCode {
+      color: #e9d5ff;
+      white-space: nowrap;
+    }
+    
     /* ===== END VK MAIN APP STYLES ===== */
     
     /* Custom Toast Notifications */
@@ -705,7 +768,7 @@
     .vk-custom-option:last-child { border-radius: 0 0 10px 10px; }
   </style>
 </head>
-  <body class="min-h-screen overflow-hidden">
+  <body class="min-h-screen">
 
   <!-- VK Splash Screen - Full screen animation -->
   <div id="vkSplashScreen" class="ambient-bg">
@@ -920,6 +983,13 @@
           </div>
         </div>
 
+        <!-- Existing account login -->
+        <div class="pt-2 text-center">
+          <button id="btnStep1Login" type="button" class="w-full px-4 py-3 rounded-xl text-sm font-semibold text-white bg-white/5 border border-white/15 hover:bg-white/10 hover:border-purple-400/50 transition-colors">
+            Már van fiókod? <span class="text-purple-400 underline underline-offset-4">Bejelentkezés</span>
+          </button>
+        </div>
+
         <!-- Admin link (only for ?admin=1) -->
         <div id="adminLinkContainer" class="hidden mt-4">
           <button id="btnAdminAccess" class="w-full px-4 py-2 text-sm text-[var(--text-muted)] hover:text-white transition-colors">Admin felület →</button>
@@ -944,8 +1014,8 @@
         </div>
 
         <!-- Back button -->
-        <button id="btnBackToStep1" class="w-full px-4 py-2 text-sm text-[var(--text-muted)] hover:text-white transition-colors mb-4" style="border: 1px solid rgba(255,255,255,0.1);" type="button">
-          ← Vissza a családválasztáshoz
+        <button id="btnBackToStep1" class="vk-family-manage-btn w-full text-sm mb-4" type="button">
+          Családok Kezelése
         </button>
 
         <!-- Tab Panel: Login -->
@@ -994,7 +1064,7 @@
   </div>
 
   <!-- Main App Page (shown after login + family selection) -->
-  <div id="mainApp" class="hidden fixed inset-0 z-20 bg-[var(--bg)]">
+  <div id="mainApp" class="hidden relative z-20 bg-[var(--bg)] min-h-screen">
     <!-- Top App Bar -->
     <header id="vkTopBar" class="fixed top-0 left-0 right-0 h-16 bg-[var(--card-bg)]/95 backdrop-blur-md border-b border-white/20 z-30 flex items-center justify-between px-4 md:px-8">
       <div class="flex items-center gap-3">
@@ -1029,7 +1099,7 @@
           <span id="mainInviteCode" class="font-mono text-sm font-semibold text-white"></span>
           <button id="btnCopyInviteCode" class="px-2 py-1 text-xs text-[var(--text-muted)] hover:text-white transition-colors">📋 Másolás</button>
         </div>
-        <button id="btnSwitchFamily" class="hidden md:inline-flex px-3 py-1.5 rounded-lg text-sm font-medium text-[var(--text-muted)] hover:bg-white/10 transition-colors">Család váltása</button>
+        <button id="btnSwitchFamily" class="hidden md:inline-flex px-3 py-1.5 rounded-lg text-sm font-medium text-[var(--text-muted)] hover:bg-white/10 transition-colors">Családok Kezelése</button>
         <button id="btnLeaveFamily" class="hidden md:inline-flex px-3 py-1.5 rounded-lg text-sm font-medium text-red-400 hover:bg-red-500/10 hover:text-red-300 transition-colors">Család elhagyása</button>
         <button id="btnAdmin" class="hidden btn-bw px-3 py-1.5 rounded-lg text-sm font-medium">⚙️ Admin</button>
         <button id="btnMainLogout" class="btn-bw px-3 py-1.5 rounded-lg text-sm font-medium">Kijelentkezés</button>
@@ -1059,7 +1129,7 @@
     </nav>
 
     <!-- Main Content Area -->
-    <main class="pt-16 pb-16 md:pb-0 px-4 md:px-8 max-w-6xl mx-auto min-h-screen">
+    <main class="pt-16 pb-16 md:pb-0 px-4 md:px-8 max-w-6xl mx-auto min-h-screen" style="padding-bottom: 48px;">
       <!-- Desktop Tab Bar (hidden on mobile) -->
       <div id="vkDesktopTabs" class="hidden md:flex items-center gap-1 mb-6 p-1 bg-[var(--card-bg)]/80 backdrop-blur-md rounded-xl border border-white/20">
         <button data-tab="kamra" class="vk-desktop-tab flex items-center gap-2 px-4 py-2.5 rounded-lg text-[var(--text-muted)] font-medium transition-all active" aria-label="Kamra">
@@ -1128,9 +1198,9 @@
         <!-- Toolbar -->
         <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-6">
           <div class="flex flex-col sm:flex-row gap-3 w-full sm:w-auto">
-            <div class="relative flex-1 min-w-[200px]">
-              <svg class="w-5 h-5 absolute left-3 top-1/2 -translate-y-1/2 text-[var(--text-muted)]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
-              <input type="text" id="kamraSearch" placeholder="Keresés a kamrában..." class="input-bw w-full pl-10 pr-4 py-3 rounded-xl text-base">
+            <div style="position: relative; display: flex; align-items: center; flex: 1; min-width: 200px;">
+              <svg style="position: absolute; left: 14px; top: 50%; transform: translateY(-50%); pointer-events: none; width: 20px; height: 20px; z-index: 1;" class="text-[var(--text-muted)]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+              <input type="text" id="kamraSearch" placeholder="Keresés a kamrában..." class="input-bw rounded-xl text-base" style="padding: 10px 16px 10px 42px; width: 100%; box-sizing: border-box; min-width: 0;">
             </div>
             <div class="flex flex-wrap gap-2" id="kamraCategoryChips">
               <button class="vk-chip active px-3 py-1.5 rounded-full text-sm font-medium" data-category="all">Összes</button>
@@ -1141,10 +1211,16 @@
               <button class="vk-chip px-3 py-1.5 rounded-full text-sm font-medium" data-category="fuszer">Fűszerek</button>
             </div>
           </div>
-          <button id="btnAddIngredient" class="btn-bw flex items-center gap-2 px-5 py-3 rounded-xl text-base font-semibold whitespace-nowrap">
-            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
-            <span>Új alapanyag</span>
-          </button>
+          <div style="display: flex; gap: 10px; flex-wrap: wrap;">
+            <button id="btnQuickList" class="btn-bw flex items-center gap-2 px-5 py-3 rounded-xl text-base font-semibold whitespace-nowrap" style="background: rgba(139,92,246,0.15); border: 1px solid rgba(139,92,246,0.45);">
+              <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 11 12 14 22 4"></polyline><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"></path></svg>
+              <span>Gyorslista</span>
+            </button>
+            <button id="btnAddIngredient" class="btn-bw flex items-center gap-2 px-5 py-3 rounded-xl text-base font-semibold whitespace-nowrap">
+              <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+              <span>Új alapanyag</span>
+            </button>
+          </div>
         </div>
 
         <!-- Empty State / List Container -->
@@ -1251,6 +1327,27 @@
           </button>
         </div>
 
+        <!-- AI receptajánló -->
+        <div class="login-card p-5 mb-6" id="aiRecipePanel" style="border: 1px solid rgba(139,92,246,0.35);">
+          <div class="flex items-center justify-between gap-3">
+            <h3 class="font-semibold text-white flex items-center gap-2">
+              <svg class="w-5 h-5 text-purple-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2l2.4 7.6L22 12l-7.6 2.4L12 22l-2.4-7.6L2 12l7.6-2.4z"></path></svg>
+              Mit főzzek a kamrából?
+            </h3>
+            <button id="btnCloseAiRecipes" type="button" class="btn-bw hidden px-3 py-1.5 rounded-lg text-sm" aria-label="AI receptajánlatok bezárása">× Bezárás</button>
+          </div>
+          <div class="mt-4 flex flex-col sm:flex-row gap-3">
+            <input type="text" id="aiPromptExtra" class="input-bw flex-1 px-4 py-3 rounded-xl text-base" placeholder="Gyors kívánság (pl. gyors vacsora, 20 perc)">
+            <button id="btnAiRecipes" class="btn-bw px-5 py-3 rounded-xl font-semibold whitespace-nowrap" style="background: rgba(139,92,246,0.2); border: 1px solid rgba(139,92,246,0.5);">Receptötletek kérése</button>
+          </div>
+          <div id="aiRecipeLoading" class="hidden mt-4 text-center text-[var(--text-muted)]">
+            <div class="inline-block animate-spin w-6 h-6 border-2 border-purple-400 border-t-transparent rounded-full mb-2"></div>
+            <p>Receptötletek készülnek a kamrád alapján...</p>
+          </div>
+          <div id="aiRecipeError" class="hidden mt-4 p-3 rounded-xl text-sm" style="background: rgba(239,68,68,0.1); border: 1px solid rgba(239,68,68,0.4); color: #f87171;"></div>
+          <div id="aiRecipeResults" class="mt-4 grid grid-cols-1 sm:grid-cols-2 gap-4"></div>
+        </div>
+
         <div id="otletekEmptyState" class="login-card p-12 text-center">
           <div class="w-20 h-20 mx-auto mb-4 rounded-2xl bg-gradient-to-br from-yellow-500/20 to-orange-500/20 flex items-center justify-center">
             <svg class="w-10 h-10 text-yellow-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M18 13h-7a2 2 0 0 1 0-4h7"></path><path d="M2 8h16a2 2 0 0 1 0 4H2"></path><path d="M22 8h-16a2 2 0 0 1 0-4h9"></path><path d="M14 22v-4"></path><path d="M8 22v-4"></path></svg>
@@ -1275,15 +1372,15 @@
             <div class="flex items-center justify-between pt-3 border-t border-white/10">
               <div class="flex items-center gap-2">
                 <button class="vk-vote-btn w-9 h-9 rounded-lg bg-white/10 flex items-center justify-center text-[var(--text-muted)] hover:text-red-400 hover:bg-red-500/20 transition-colors" aria-label="Szeretem">
-                  <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path></svg>
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="shrink-0"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path></svg>
                 </button>
-                <span class="vk-vote-count text-sm font-medium text-white">0</span>
-                <button class="vk-vote-btn w-9 h-9 rounded-lg bg-white/10 flex items-center justify-center text-[var(--text-muted)] hover:text-orange-400 hover:bg-orange-500/20 transition-colors" aria-label="Tűz">
-                  <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.07-1.59-4-2.59-4-4.5a3 3 0 0 1 5.296-1.72A3 3 0 0 1 22 8c0 1.99-2.92 3-4 4.5-.5 1-.5 2.5-1 3a2.5 2.5 0 0 0-2.5 2.5z"></path></svg>
+                <span class="vk-vote-count text-sm font-medium text-white leading-none inline-flex items-center">0</span>
+                <button class="vk-vote-btn w-9 h-9 rounded-lg bg-white/10 flex items-center justify-center text-[var(--text-muted)] hover:text-orange-400 hover:bg-orange-500/20 transition-colors" aria-label="Nem tetszik">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="shrink-0"><path d="M17 14V2"></path><path d="M9 18.12 10 14H4.17a2 2 0 0 1-1.92-2.56l2.33-8A2 2 0 0 1 6.5 2H20a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-2.76a2 2 0 0 0-1.79 1.11L12 22a3.13 3.13 0 0 1-3-3.88Z"></path></svg>
                 </button>
-                <span class="vk-vote-count text-sm font-medium text-white">0</span>
+                <span class="vk-vote-count text-sm font-medium text-white leading-none inline-flex items-center">0</span>
               </div>
-              <span class="text-xs text-[var(--text-muted)]">Beküldte: Minta</span>
+              <span class="text-xs text-[var(--text-muted)] vk-recipe-author">Beküldte: Minta</span>
             </div>
           </article>
         </div>
@@ -1314,6 +1411,11 @@
           <div id="vkCalendarGrid" class="vk-calendar-grid"></div>
         </div>
       </section>
+
+      <!-- Family management footer -->
+      <div id="familyManageFooter" class="hidden mt-10 mb-8 flex justify-center">
+        <button id="btnManageFamilies" type="button" class="vk-family-manage-btn">Családok Kezelése</button>
+      </div>
     </main>
   </div>
 
@@ -1598,9 +1700,17 @@
     });
 
     // --- Toast & Confirm Functions ---
+    const recentToasts = new Map();
     function showToast(message, type = 'info', duration = 3000) {
       const container = document.getElementById('vkToastContainer');
       if (!container) return;
+      const now = Date.now();
+      const key = String(message);
+      if (recentToasts.has(key) && now - recentToasts.get(key) < 1500) return;
+      recentToasts.set(key, now);
+      for (const [k, t] of recentToasts) {
+        if (now - t > 5000) recentToasts.delete(k);
+      }
       const toast = document.createElement('div');
       toast.className = `vk-toast ${type}`;
       const icons = {
@@ -1675,6 +1785,7 @@
     const step1InviteCodeInput = document.getElementById('step1InviteCodeInput');
     const btnStep1CreateNext = document.getElementById('btnStep1CreateNext');
     const btnStep1JoinNext = document.getElementById('btnStep1JoinNext');
+    const btnStep1Login = document.getElementById('btnStep1Login');
     const step1CreateError = document.getElementById('step1CreateError');
     const step1JoinError = document.getElementById('step1JoinError');
     const adminLinkContainer = document.getElementById('adminLinkContainer');
@@ -1735,6 +1846,8 @@
     const btnSwitchFamilyCancel = document.getElementById('btnSwitchFamilyCancel');
     const switchCreateError = document.getElementById('switchCreateError');
     const switchJoinError = document.getElementById('switchJoinError');
+    const switchFamilyPassword = document.getElementById('switchFamilyPassword');
+    const switchPasswordError = document.getElementById('switchPasswordError');
 
     // Admin mode detection
     const isAdminUrl = new URLSearchParams(window.location.search).get('admin') === '1';
@@ -1939,8 +2052,16 @@
         showViewAdminLogin();
         return;
       }
-      // Always show Step 1 (Family Choice) first
-      showAuthStep1();
+      // Returning users go straight to login; their family loads from Firestore
+      const hasRegistered = localStorage.getItem('vk_has_registered') === 'true';
+      if (hasRegistered) {
+        authStep1Choice = null;
+        authStep1FamilyId = null;
+        authStep1FamilyData = null;
+        showAuthStep2({ directLogin: true });
+      } else {
+        showAuthStep1();
+      }
     }
 
     function hideLogin() {
@@ -1998,14 +2119,17 @@
       }
     }
 
-    function showAuthStep2() {
+    function showAuthStep2(options = {}) {
       // Show Step 2, hide Step 1 and Admin
       authStep1.classList.add('hidden');
       authStep2.classList.remove('hidden');
       viewAdminLogin.classList.add('hidden');
+      const directLogin = options.directLogin === true;
       
       // Update subtext based on Step 1 choice
-      if (authStep1Choice === 'create') {
+      if (directLogin) {
+        step2Subtext.textContent = 'Jelentkezz be a fiókodba';
+      } else if (authStep1Choice === 'create') {
         step2Subtext.textContent = `Új család: ${authStep1FamilyData?.name || '—'}`;
       } else {
         step2Subtext.textContent = `Csatlakozás: ${authStep1FamilyData?.inviteCode || authStep1FamilyData?.name || '—'}`;
@@ -2013,7 +2137,7 @@
       
       // Default to Register tab for new users, Login for returning
       const hasRegistered = localStorage.getItem('vk_has_registered') === 'true';
-      setAuthStep2Tab(hasRegistered ? 'login' : 'register');
+      setAuthStep2Tab(directLogin || hasRegistered ? 'login' : 'register');
       
       // Clear inputs
       loginNameInput.value = '';
@@ -2064,6 +2188,11 @@
       // Clear inputs
       switchFamilyNameInput.value = '';
       switchInviteCodeInput.value = '';
+      if (switchFamilyPassword) switchFamilyPassword.value = '';
+      if (switchPasswordError) {
+        switchPasswordError.classList.add('hidden');
+        switchPasswordError.textContent = '';
+      }
       switchCreateError.classList.add('hidden');
       switchJoinError.classList.add('hidden');
       switchCreateError.textContent = '';
@@ -2099,11 +2228,73 @@
       }
     }
 
+    function showSwitchPasswordError(message) {
+      if (!switchPasswordError) return;
+      switchPasswordError.textContent = message;
+      switchPasswordError.classList.remove('hidden');
+    }
+
+    async function verifyAccountPassword(password) {
+      if (!password) {
+        const missing = new Error('Kérlek, add meg a jelszavad!');
+        missing.code = 'auth/missing-password';
+        throw missing;
+      }
+      let passwordOk = false;
+      const user = auth.currentUser;
+      if (user && user.email) {
+        try {
+          const { EmailAuthProvider, reauthenticateWithCredential } = await import('https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js');
+          const credential = EmailAuthProvider.credential(user.email, password);
+          await reauthenticateWithCredential(user, credential);
+          passwordOk = true;
+        } catch (authErr) {
+          if (authErr.code !== 'auth/wrong-password' && authErr.code !== 'auth/user-mismatch' && authErr.code !== 'auth/invalid-credential') throw authErr;
+          passwordOk = false;
+        }
+      }
+      if (!passwordOk) {
+        const memberId = currentFamilyMember?.id;
+        let storedPassword = null;
+        if (memberId) {
+          try {
+            const memberSnap = await getDoc(doc(db, 'family_members', memberId));
+            if (memberSnap.exists()) storedPassword = memberSnap.data()?.password ?? null;
+          } catch (err) {
+            console.error('Jelszó ellenőrzési hiba:', err);
+          }
+        }
+        if (!storedPassword && currentFamilyMember?.password) storedPassword = currentFamilyMember.password;
+        passwordOk = !!storedPassword && storedPassword === password;
+      }
+      if (!passwordOk) {
+        const wrong = new Error('Hibás jelszó!');
+        wrong.code = 'auth/wrong-password';
+        throw wrong;
+      }
+      return true;
+    }
+
     async function handleSwitchFamilyCreate() {
       const familyName = switchFamilyNameInput.value.trim();
       if (!familyName) {
         switchCreateError.textContent = 'Kérlek, add meg a család nevét!';
         switchCreateError.classList.remove('hidden');
+        return;
+      }
+      if (switchPasswordError) {
+        switchPasswordError.classList.add('hidden');
+        switchPasswordError.textContent = '';
+      }
+      const password = switchFamilyPassword ? switchFamilyPassword.value : '';
+      if (!password) {
+        showSwitchPasswordError('Kérlek, add meg a jelszavad a családváltáshoz!');
+        return;
+      }
+      try {
+        await verifyAccountPassword(password);
+      } catch (err) {
+        showSwitchPasswordError(err.code === 'auth/wrong-password' ? 'Hibás jelszó! A család nem változott.' : 'Hiba a jelszó ellenőrzésekor: ' + err.message);
         return;
       }
 
@@ -2121,6 +2312,7 @@
         const familyData = {
           name: familyName,
           inviteCode,
+          createdBy: currentUser?.uid || null,
           createdAt: new Date()
         };
 
@@ -2153,6 +2345,21 @@
     async function handleSwitchFamilyJoin() {
       const code = switchInviteCodeInput.value.trim().toUpperCase();
       if (!code || code.length < 4) return;
+      if (switchPasswordError) {
+        switchPasswordError.classList.add('hidden');
+        switchPasswordError.textContent = '';
+      }
+      const password = switchFamilyPassword ? switchFamilyPassword.value : '';
+      if (!password) {
+        showSwitchPasswordError('Kérlek, add meg a jelszavad a családváltáshoz!');
+        return;
+      }
+      try {
+        await verifyAccountPassword(password);
+      } catch (err) {
+        showSwitchPasswordError(err.code === 'auth/wrong-password' ? 'Hibás jelszó! A család nem változott.' : 'Hiba a jelszó ellenőrzésekor: ' + err.message);
+        return;
+      }
 
       btnSwitchJoinConfirm.disabled = true;
       btnSwitchJoinConfirm.textContent = 'Ellenőrzés...';
@@ -2246,18 +2453,34 @@
         const avatar = document.getElementById('userAvatar');
         if (avatar) avatar.textContent = currentFamilyMember.name.charAt(0).toUpperCase();
       }
+      const familyManageFooter = document.getElementById('familyManageFooter');
       if (currentFamily) {
         mainFamilyName.textContent = currentFamily.name;
         mainFamilyName.classList.remove('hidden');
-        mainInviteCode.textContent = currentFamily.inviteCode;
-        inviteCodeContainer.classList.remove('hidden');
+        const isOwner = !currentFamily.createdBy || currentFamily.createdBy === currentUser?.uid;
+        if (isOwner) {
+          mainInviteCode.textContent = currentFamily.inviteCode || '—';
+          mainInviteCode.classList.remove('hidden');
+          inviteCodeContainer.classList.remove('hidden');
+          inviteCodeContainer.style.display = '';
+        } else {
+          mainInviteCode.textContent = '';
+          inviteCodeContainer.classList.add('hidden');
+          inviteCodeContainer.style.display = 'none';
+        }
         // Show "Leave Family" button, hide "Switch Family" when in a family
         if (btnSwitchFamily) btnSwitchFamily.classList.add('hidden');
         if (btnLeaveFamily) btnLeaveFamily.classList.remove('hidden');
+        if (familyManageFooter) familyManageFooter.classList.remove('hidden');
       } else {
         // Not in a family - show "Switch Family", hide "Leave Family"
         if (btnSwitchFamily) btnSwitchFamily.classList.remove('hidden');
         if (btnLeaveFamily) btnLeaveFamily.classList.add('hidden');
+        if (inviteCodeContainer) {
+          inviteCodeContainer.classList.add('hidden');
+          inviteCodeContainer.style.display = 'none';
+        }
+        if (familyManageFooter) familyManageFooter.classList.add('hidden');
       }
       // Initialize main app tabs and content
       initMainApp();
@@ -2268,8 +2491,11 @@
       mainUserName.classList.add('hidden');
       mainFamilyName.classList.add('hidden');
       inviteCodeContainer.classList.add('hidden');
+      if (inviteCodeContainer) inviteCodeContainer.style.display = 'none';
       if (btnSwitchFamily) btnSwitchFamily.classList.add('hidden');
       if (btnLeaveFamily) btnLeaveFamily.classList.add('hidden');
+      const familyManageFooter = document.getElementById('familyManageFooter');
+      if (familyManageFooter) familyManageFooter.classList.add('hidden');
     }
 
     async function saveFamilyMemberProfile(uid, name, email, familyId) {
@@ -2324,7 +2550,7 @@
       currentFamily = null;
       localStorage.removeItem('familyMemberName');
       localStorage.removeItem('familyId');
-      localStorage.removeItem('vk_has_registered');
+      localStorage.setItem('vk_has_registered', 'true');
       // Clear all auth modal inputs
       step1FamilyNameInput.value = '';
       step1InviteCodeInput.value = '';
@@ -2343,7 +2569,7 @@
       loginModal.classList.remove('hidden');
       loginModal.style.setProperty('display', 'flex', 'important');
       loginModal.style.pointerEvents = 'auto';
-      showAuthStep1();
+      showLogin();
     });
 
     // --- Auth Step 1: Family Choice Tab Switching ---
@@ -2382,6 +2608,7 @@
         const familyData = {
           name: familyName,
           inviteCode,
+          createdBy: currentUser?.uid || null,
           createdAt: new Date()
         };
 
@@ -2451,6 +2678,16 @@
       }
     });
 
+    // Step 1: Existing account login (no family code needed)
+    btnStep1Login.addEventListener('click', () => {
+      authStep1Choice = null;
+      authStep1FamilyId = null;
+      authStep1FamilyData = null;
+      localStorage.removeItem('familyId');
+      showAuthStep2({ directLogin: true });
+      setTimeout(() => loginNameInput.focus(), 100);
+    });
+
     // --- Auth Step 2: Login / Register Tab Switching ---
     tabLogin.addEventListener('click', () => setAuthStep2Tab('login'));
     tabRegister.addEventListener('click', () => setAuthStep2Tab('register'));
@@ -2513,13 +2750,26 @@
         const familyIdToLoad = authStep1FamilyId || memberData.familyId;
         if (familyIdToLoad) {
           await loadFamilyData(familyIdToLoad);
+          if (!currentFamily && familyIdToLoad === 'test-family-1') {
+            currentFamily = { id: 'test-family-1', name: 'Teszt Család', inviteCode: 'TESZT-1' };
+          }
           localStorage.setItem('familyId', familyIdToLoad);
+        } else {
+          currentFamily = null;
+          authStep1Choice = null;
+          authStep1FamilyId = null;
+          authStep1FamilyData = null;
         }
         localStorage.setItem('familyMemberName', name);
         localStorage.setItem('vk_has_registered', 'true');
         
         hideLogin();
         showMainApp();
+        if (!familyIdToLoad) {
+          showSwitchFamilyModal();
+          showToast('Válassz vagy hozz létre egy családot!', 'info');
+          return;
+        }
         showToast(`Üdvözlünk, ${name}!`, 'success');
       } catch (err) {
         console.error('Belépési hiba:', err);
@@ -2572,6 +2822,16 @@
         // Update the member with password
         const memberDocRef = doc(db, 'family_members', uid);
         await setDoc(memberDocRef, { password }, { merge: true });
+        
+        // Mark the creator of a newly created family
+        try {
+          if (authStep1FamilyId && !authStep1FamilyData?.createdBy) {
+            await setDoc(doc(db, 'families', authStep1FamilyId), { createdBy: uid }, { merge: true });
+            if (authStep1FamilyData) authStep1FamilyData.createdBy = uid;
+          }
+        } catch (creatorErr) {
+          console.error('Család létrehozó mentési hiba:', creatorErr);
+        }
         
         await loadFamilyData(authStep1FamilyId);
         
@@ -2635,6 +2895,13 @@
       switchInviteCodeInput.value = val;
       btnSwitchJoinConfirm.disabled = !val || val.length < 4;
       if (val.length >= 4) switchJoinError.classList.add('hidden');
+    });
+
+    switchFamilyPassword?.addEventListener('input', () => {
+      if (switchPasswordError) {
+        switchPasswordError.classList.add('hidden');
+        switchPasswordError.textContent = '';
+      }
     });
 
     btnSwitchCreateConfirm.addEventListener('click', handleSwitchFamilyCreate);
@@ -2800,7 +3067,7 @@
         }
         
         // Switch family - show switch family modal (keep user logged in)
-        if (e.target.closest('#btnSwitchFamily')) {
+        if (e.target.closest('#btnSwitchFamily') || e.target.closest('#btnManageFamilies')) {
           showSwitchFamilyModal();
           return;
         }
@@ -2961,22 +3228,6 @@
         // Recipe modal handlers
         if (e.target.closest('#recipeModalCancel') || (e.target.closest('#recipeAddModal') && e.target === document.getElementById('recipeAddModal'))) {
           closeRecipeModal();
-          return;
-        }
-        if (e.target.closest('#recipeModalSave')) {
-          const nameInput = document.getElementById('recipeModalName');
-          const descInput = document.getElementById('recipeModalDesc');
-          const timeInput = document.getElementById('recipeModalTime');
-          const diffInput = document.getElementById('recipeModalDifficulty');
-          const name = nameInput ? nameInput.value.trim() : '';
-          if (name) {
-            otletekRecipes.push({ id: 'recipe-' + Date.now() + '-' + Math.random().toString(36).substr(2, 9), name, description: descInput ? descInput.value.trim() : '', prepTime: parseInt(timeInput ? timeInput.value : '30', 10) || 30, difficulty: diffInput ? diffInput.value : 'easy', likes: 0, fires: 0, userLiked: false, userFired: false, author: currentFamilyMember?.name || 'Ismeretlen', createdAt: new Date().toISOString() });
-            closeRecipeModal();
-            renderOtletek();
-            showToast('Recept beküldve!', 'success');
-          } else {
-            showToast('Kérlek, add meg az étel nevét!', 'warning');
-          }
           return;
         }
         
@@ -3477,6 +3728,196 @@
       persistKamra();
     });
     
+    // ---- Gyorslista (katalógus) + Manuális hozzáadás ----
+    const QUICKLIST_CATALOG = [
+      { cat: 'huto', title: 'Tejtermékek & Tojás', items: ['tej','vaj','tojás','sajt','tejföl','joghurt','túró','tejszín'] },
+      { cat: 'huto', title: 'Hűtő & Húsok', items: ['csirkemell','darált hús','sonka','szalámi','kolbász','virsli','bacon'] },
+      { cat: 'zoldseg', title: 'Zöldség & Gyümölcs', items: ['burgonya','hagyma','fokhagyma','paradicsom','paprika','uborka','répa','alma','banán','citrom'] },
+      { cat: 'szarazaru', title: 'Szárazáru & Pékáru', items: ['liszt','cukor','rizs','spagetti','tészta','kenyér','zsemle','zsemlemorzsa','étolaj','paradicsomszósz'] },
+      { cat: 'fuszer', title: 'Fűszerek', items: ['só','bors','pirospaprika','fokhagymapor','oregánó','bazsalikom','kömény','babérlevél','ételízesítő'] },
+      { cat: 'fagyaszto', title: 'Fagyasztó & Konzerv', items: ['kukorica konzerv','borsó konzerv','bab konzerv','tonhal','fagyasztott zöldségmix','hasábburgonya'] }
+    ];
+    const QUICKLIST_UNITS = { tej: 'l', vaj: 'dkg', sajt: 'dkg', tejföl: 'doboz', joghurt: 'db', túró: 'dkg', tejszín: 'dl', csirkemell: 'kg', 'darált hús': 'kg', sonka: 'dkg', szalámi: 'dkg', kolbász: 'db', virsli: 'db', bacon: 'dkg', burgonya: 'kg', hagyma: 'kg', fokhagyma: 'dkg', paradicsom: 'kg', paprika: 'kg', uborka: 'kg', répa: 'kg', alma: 'kg', banán: 'kg', citrom: 'db', liszt: 'kg', cukor: 'kg', rizs: 'kg', spagetti: 'csomag', tészta: 'csomag', kenyér: 'db', zsemle: 'db', zsemlemorzsa: 'csomag', étolaj: 'l', 'paradicsomszósz': 'doboz', 'kukorica konzerv': 'doboz', 'borsó konzerv': 'doboz', 'bab konzerv': 'doboz', tonhal: 'doboz', 'fagyasztott zöldségmix': 'csomag', hasábburgonya: 'csomag' };
+    
+    function getFamilyCustomQuickItems() {
+      const familyId = getActiveFamilyId();
+      if (!familyId) return [];
+      try {
+        const parsed = JSON.parse(localStorage.getItem(`vk_quicklist_${familyId}`) || '[]');
+        return Array.isArray(parsed) ? parsed : [];
+      } catch { return []; }
+    }
+    
+    function persistFamilyQuickItem(name, category, unit) {
+      const familyId = getActiveFamilyId();
+      if (!familyId) return;
+      const items = getFamilyCustomQuickItems();
+      items.push({ name, category, unit });
+      localStorage.setItem(`vk_quicklist_${familyId}`, JSON.stringify(items));
+      if (typeof db !== 'undefined' && typeof doc !== 'undefined' && typeof setDoc !== 'undefined') {
+        try {
+          setDoc(doc(db, 'families', familyId), { customQuickList: items, updatedAt: new Date().toISOString() }, { merge: true })
+            .catch(err => console.error('Gyorslista mentési hiba:', err));
+        } catch (err) { console.error('Gyorslista mentési hiba:', err); }
+      }
+    }
+    
+    function isInKamra(name) {
+      const lower = name.toLowerCase();
+      return kamraItems.some(i => (i.name || i.nev || '').toLowerCase() === lower && (i.qty ?? i.quantity ?? i.mennyiseg ?? 0) > 0);
+    }
+    
+    function addCatalogItemToKamra(name, category, unit) {
+      kamraItems.push({
+        id: 'kamra-' + Date.now() + '-' + Math.random().toString(36).substr(2, 9),
+        name,
+        category,
+        qty: 1,
+        unit
+      });
+      renderKamra();
+      updateHeroStats();
+      persistKamra();
+    }
+    
+    function openQuickListModal() {
+      const existing = document.getElementById('quickListModal');
+      if (existing) existing.remove();
+      
+      const catOptions = Object.entries(kamraCategories).filter(([k]) => k !== 'all')
+        .map(([k, v]) => `<option value="${k}">${v}</option>`).join('');
+      
+      const modalHtml = `
+        <div id="quickListModal" class="vk-modal-overlay">
+          <div class="vk-modal-box max-w-2xl" style="max-height: 85vh; display: flex; flex-direction: column;">
+            <h3 class="vk-modal-title">Gyorslista</h3>
+            <p class="vk-modal-subtitle">Pipáld fel, mi van otthon – a pipadobbal pedig a bevásárlólistára kerül</p>
+            <div style="display: flex; gap: 8px; margin-bottom: 14px;">
+              <button class="vk-chip active px-3 py-1.5 rounded-full text-sm font-medium" data-ql-tab="catalog">Gyorslista</button>
+              <button class="vk-chip px-3 py-1.5 rounded-full text-sm font-medium" data-ql-tab="manual">Manuális hozzáadás</button>
+            </div>
+            <div id="qlCatalogPane" style="overflow-y: auto; padding-right: 4px;">
+              <input type="text" id="qlSearch" class="vk-modal-input" placeholder="Szűrés a katalógusban..." style="margin-bottom: 12px;">
+              <div id="qlCatalogList"></div>
+            </div>
+            <div id="qlManualPane" style="display: none; overflow-y: auto;">
+              <div class="vk-modal-field"><label class="vk-modal-label">Név</label><input type="text" id="qlManualName" class="vk-modal-input" placeholder="Pl. füstölt tofu"></div>
+              <div class="vk-modal-field"><label class="vk-modal-label">Kategória</label>
+                <select id="qlManualCategory" class="vk-modal-input" style="color-scheme: dark; background-color: #131622; color: #f8fafc;">${catOptions}</select>
+              </div>
+              <div style="display: flex; gap: 10px;">
+                <div class="vk-modal-field" style="flex:1;"><label class="vk-modal-label">Mennyiség</label><input type="number" id="qlManualQty" class="vk-modal-input" min="0" step="0.5" value="1"></div>
+                <div class="vk-modal-field" style="flex:1;"><label class="vk-modal-label">Mértékegység</label>
+                  <select id="qlManualUnit" class="vk-modal-input" style="color-scheme: dark; background-color: #131622; color: #f8fafc;"><option>db</option><option>kg</option><option>dkg</option><option>g</option><option>l</option><option>dl</option><option>ml</option><option>csomag</option><option>doboz</option></select>
+                </div>
+              </div>
+              <label style="display: flex; align-items: center; gap: 8px; margin-bottom: 16px; color: #f8fafc; font-size: 0.9rem;">
+                <input type="checkbox" id="qlManualAddToQuick" checked> Hozzáadás a család gyorslistájához is
+              </label>
+            </div>
+            <div class="vk-modal-actions" style="justify-content: space-between;">
+              <span></span>
+              <span style="display: inline-flex; gap: 10px;">
+                <button class="vk-modal-btn cancel" id="qlClose">Bezárás</button>
+                <button class="vk-modal-btn confirm" id="qlManualSave" style="display: none;">Hozzáadás a Kamrába</button>
+              </span>
+            </div>
+          </div>
+        </div>
+      `;
+      
+      document.body.insertAdjacentHTML('beforeend', modalHtml);
+      const modal = document.getElementById('quickListModal');
+      if (!modal) return;
+      
+      const renderCatalog = () => {
+        const term = (modal.querySelector('#qlSearch')?.value || '').toLowerCase();
+        const customItems = getFamilyCustomQuickItems();
+        const container = modal.querySelector('#qlCatalogList');
+        if (!container) return;
+        
+        let html = '';
+        const renderGroup = (title, items) => {
+          const filtered = items.filter(n => n.toLowerCase().includes(term));
+          if (!filtered.length) return;
+          html += `<h4 style="color: #a78bfa; font-size: 0.85rem; text-transform: uppercase; letter-spacing: 0.05em; margin: 14px 0 8px;">${title}</h4>
+            <div style="display: flex; flex-wrap: wrap; gap: 8px;">` +
+            filtered.map(name => {
+              const inKamra = isInKamra(name);
+              const cat = QUICKLIST_CATALOG.find(g => g.items.includes(name))?.cat || 'szarazaru';
+              const unit = QUICKLIST_UNITS[name] || 'db';
+              return `<button type="button" data-ql-name="${name}" data-ql-cat="${cat}" data-ql-unit="${unit}" style="display: inline-flex; align-items: center; gap: 7px; padding: 7px 13px; border-radius: 999px; border: 1px solid ${inKamra ? 'rgba(34,197,94,0.5)' : 'rgba(255,255,255,0.15)'}; background: ${inKamra ? 'rgba(34,197,94,0.12)' : '#131622'}; color: ${inKamra ? '#4ade80' : '#f8fafc'}; font-size: 0.875rem; cursor: pointer;">
+                <span data-ql-check style="font-size: 0.9rem;">${inKamra ? '✓' : ''}</span>${name}
+              </button>`;
+            }).join('') + `</div>`;
+        };
+        
+        QUICKLIST_CATALOG.forEach(group => renderGroup(group.title, group.items));
+        if (customItems.length) renderGroup('Családi elemek', customItems.map(i => i.name));
+        if (!html) html = '<p style="color: var(--text-muted);">Nincs találat a szűrésre.</p>';
+        container.innerHTML = html;
+      };
+      
+      modal.addEventListener('click', (e) => {
+        if (e.target === modal) modal.remove();
+        
+        const tabBtn = e.target.closest('[data-ql-tab]');
+        if (tabBtn) {
+          const isCatalog = tabBtn.dataset.qlTab === 'catalog';
+          modal.querySelectorAll('[data-ql-tab]').forEach(b => b.classList.toggle('active', b === tabBtn));
+          modal.querySelector('#qlCatalogPane').style.display = isCatalog ? '' : 'none';
+          modal.querySelector('#qlManualPane').style.display = isCatalog ? 'none' : '';
+          modal.querySelector('#qlManualSave').style.display = isCatalog ? 'none' : '';
+          return;
+        }
+        
+        const chip = e.target.closest('[data-ql-name]');
+        if (chip) {
+          const name = chip.dataset.qlName;
+          const cat = chip.dataset.qlCat;
+          const unit = chip.dataset.qlUnit;
+          const kamraItem = kamraItems.find(i => (i.name || '').toLowerCase() === name.toLowerCase());
+          if (isInKamra(name)) {
+            moveKamraItemToLista(kamraItem.id);
+          } else {
+            addCatalogItemToKamra(name, cat, unit);
+            showToast(`${name} hozzáadva a Kamrához`, 'success');
+          }
+          renderCatalog();
+        }
+      });
+      
+      modal.querySelector('#qlClose')?.addEventListener('click', () => {
+        modal.remove();
+        document.body.classList.remove('overflow-hidden');
+        document.body.style.overflow = '';
+      });
+      modal.querySelector('#qlSearch')?.addEventListener('input', renderCatalog);
+      
+      modal.querySelector('#qlManualSave')?.addEventListener('click', () => {
+        const nameEl = modal.querySelector('#qlManualName');
+        const name = nameEl?.value.trim();
+        if (!name) { showToast('Kérlek, add meg a nevet!', 'warning'); return; }
+        const category = modal.querySelector('#qlManualCategory')?.value || 'szarazaru';
+        const qty = parseFloat(modal.querySelector('#qlManualQty')?.value) || 1;
+        const unit = modal.querySelector('#qlManualUnit')?.value || 'db';
+        
+        addCatalogItemToKamra(name, category, unit);
+        kamraItems[kamraItems.length - 1].qty = qty;
+        persistKamra();
+        
+        if (modal.querySelector('#qlManualAddToQuick')?.checked) persistFamilyQuickItem(name, category, unit);
+        
+        nameEl.value = '';
+        showToast(`${name} hozzáadva a Kamrához`, 'success');
+      });
+      
+      renderCatalog();
+      modal.classList.add('visible');
+    }
+    
+    document.getElementById('btnQuickList')?.addEventListener('click', openQuickListModal);
+    
     // ---- Lista (Shopping List) Logic ----
     function renderLista() {
       const container = document.getElementById('listaSections');
@@ -3677,19 +4118,28 @@
       emptyEl.classList.add('hidden');
       grid.classList.remove('hidden');
       
-      grid.querySelectorAll(':not([data-recipe-template])').forEach(el => el.remove());
+      Array.from(grid.children).forEach(el => {
+        if (!el.hasAttribute('data-recipe-template')) el.remove();
+      });
       
-      otletekRecipes.forEach(recipe => {
+      otletekRecipes.forEach((recipe, idx) => {
+        if (!recipe.id) recipe.id = 'recipe-' + Date.now() + '-' + idx;
         const clone = template.cloneNode(true);
         clone.removeAttribute('data-recipe-template');
         clone.dataset.recipeId = recipe.id;
         clone.style.display = 'flex';
         
+        const title = recipe.name || recipe.title || recipe.foodName || 'Névtelen étel';
+        const description = recipe.description ?? recipe.desc ?? recipe.leiras ?? '';
+        const prepTime = parseInt(recipe.prepTime ?? recipe.time ?? recipe.elkeszitesiIdo ?? 30, 10) || 30;
+        const difficulty = recipe.difficulty || recipe.nehezseg || 'easy';
+        const author = recipe.author || recipe.submittedBy || recipe.createdByName || recipe.creator || 'Ismeretlen';
+        
         const h3El = clone.querySelector('h3');
-        if (h3El) h3El.textContent = recipe.name;
+        if (h3El) h3El.textContent = title;
         
         const descEl = clone.querySelector('p.text-sm');
-        if (descEl) descEl.textContent = recipe.description || 'Nincs leírás';
+        if (descEl) descEl.textContent = description || 'Nincs leírás';
         
         const badgeEls = clone.querySelectorAll('.vk-badge');
         
@@ -3697,13 +4147,13 @@
         const diffMap = { easy: 'Könnyű', medium: 'Közepes', hard: 'Nehéz' };
         const diffColors = { easy: 'bg-green-500/20 text-green-300', medium: 'bg-yellow-500/20 text-yellow-300', hard: 'bg-red-500/20 text-red-300' };
         if (badgeEls[0]) {
-          badgeEls[0].textContent = diffMap[recipe.difficulty] || 'Könnyű';
-          badgeEls[0].className = `vk-badge px-2 py-1 rounded-full text-xs font-medium ${diffColors[recipe.difficulty] || 'bg-green-500/20 text-green-300'}`;
+          badgeEls[0].textContent = diffMap[difficulty] || 'Könnyű';
+          badgeEls[0].className = `vk-badge px-2 py-1 rounded-full text-xs font-medium ${diffColors[difficulty] || 'bg-green-500/20 text-green-300'}`;
         }
         
         // Time badge (second badge in the top-right)
         if (badgeEls[1]) {
-          badgeEls[1].textContent = `${recipe.prepTime || 30} min`;
+          badgeEls[1].textContent = `${prepTime} min`;
         }
         
         // Votes
@@ -3723,8 +4173,8 @@
         if (heartBtn) heartBtn.addEventListener('click', () => voteRecipe(recipe.id, 'like'));
         if (fireBtn) fireBtn.addEventListener('click', () => voteRecipe(recipe.id, 'fire'));
         
-        const authorEl = clone.querySelector('.text-xs');
-        if (authorEl) authorEl.textContent = `Beküldte: ${recipe.author || 'Ismeretlen'}`;
+        const authorEl = clone.querySelector('.vk-recipe-author');
+        if (authorEl) authorEl.textContent = `Beküldte: ${author}`;
         
         grid.appendChild(clone);
       });
@@ -4054,9 +4504,12 @@
               <label class="vk-modal-label">Megjegyzés / Egyéb</label>
               <textarea id="mealDayNote" class="vk-modal-input" rows="3" placeholder="Megjegyzés az adott naphoz..."></textarea>
             </div>
-            <div class="vk-modal-actions">
-              <button class="vk-modal-btn cancel" id="mealDayCancel">Mégse</button>
-              <button class="vk-modal-btn confirm" id="mealDaySave">Mentés</button>
+            <div class="vk-modal-actions" style="justify-content: space-between;">
+              ${(lunch || dinner || note) ? `<button class="vk-modal-btn" id="mealDayDelete" style="border: 1px solid rgba(239,68,68,0.45); color: #f87171; background: rgba(239,68,68,0.08);">Törlés</button>` : '<span></span>'}
+              <span style="display: inline-flex; gap: 10px;">
+                <button class="vk-modal-btn cancel" id="mealDayCancel">Mégse</button>
+                <button class="vk-modal-btn confirm" id="mealDaySave">Mentés</button>
+              </span>
             </div>
           </div>
         </div>
@@ -4074,13 +4527,20 @@
       if (dinnerInput) dinnerInput.value = dinner;
       if (noteInput) noteInput.value = note;
       
-      const closeModal = () => modal.remove();
+      const closeModal = () => {
+        modal.remove();
+        document.body.classList.remove('overflow-hidden');
+        document.body.style.overflow = '';
+      };
       
       modal.querySelector('#mealDayCancel')?.addEventListener('click', closeModal);
       modal.addEventListener('click', (e) => { if (e.target === modal) closeModal(); });
       
       const saveBtn = modal.querySelector('#mealDaySave');
       if (saveBtn) saveBtn.addEventListener('click', () => saveMealDay(dateKey, modal));
+      
+      const deleteBtn = modal.querySelector('#mealDayDelete');
+      if (deleteBtn) deleteBtn.addEventListener('click', () => deleteMealDay(dateKey, modal));
       
       if (lunchInput) {
         lunchInput.addEventListener('keydown', (e) => {
@@ -4117,6 +4577,30 @@
       showToast('Naptár mentve', 'success');
     }
     
+    async function deleteMealDay(dateKey, modal) {
+      if (!mealPlan[dateKey]) { modal?.remove(); return; }
+      
+      delete mealPlan[dateKey];
+      
+      const familyId = getActiveFamilyId();
+      if (familyId) {
+        localStorage.setItem(`vk_mealplan_${familyId}`, JSON.stringify(mealPlan));
+        if (typeof db !== 'undefined' && typeof doc !== 'undefined' && typeof deleteDoc !== 'undefined') {
+          try {
+            await deleteDoc(doc(db, 'families', familyId, 'mealPlan', dateKey));
+          } catch (err) {
+            console.error('Naptár törlési hiba:', err);
+          }
+        }
+      }
+      
+      renderCalendar();
+      if (dateKey === formatDateKey(new Date())) updateHeroStats();
+      
+      modal?.remove();
+      showToast('A nap adatai törölve', 'success');
+    }
+    
     // Naptár hónapváltó gombok
     document.getElementById('vkCalendarPrev')?.addEventListener('click', () => {
       calendarCursor = new Date(calendarCursor.getFullYear(), calendarCursor.getMonth() - 1, 1);
@@ -4127,6 +4611,149 @@
       calendarCursor = new Date(calendarCursor.getFullYear(), calendarCursor.getMonth() + 1, 1);
       renderCalendar();
     });
+    
+    // ---- AI receptajánló (Kajaötletek) ----
+    const AI_PROXY_URL = 'https://vk-ai-proxy.batabalint117.workers.dev';
+    
+    function buildRecipePrompt(extra) {
+      const items = kamraItems.filter(i => (i.qty ?? i.quantity ?? i.mennyiseg ?? 0) > 0)
+        .map(i => `${i.name || i.nev} (${i.qty ?? i.quantity ?? i.mennyiseg} ${i.unit || i.mertekegyseg || 'db'})`);
+      const pantry = items.length ? items.join(', ') : 'üres kamra';
+      return `Kamra: ${pantry}.${extra ? ` Kívánság: ${extra}.` : ''}
+Adj PONTOSAN 3 rövid magyar receptet, főleg a kamra alapanyagokból.
+Válaszolj KIZÁRÓLAG érvényes JSON-ban, semmi más szöveg nélkül:
+{"recipes":[{"name":"...","time":"...","description":"...","uses":["alapanyag"]}]}
+"time" pl. "25 perc", "description" max. 2-3 mondat, "uses" a felhasznált kamra-tételek. Minden magyarul.`;
+    }
+    
+    async function callAIForRecipes(prompt) {
+      let res;
+      try {
+        res = await fetch(AI_PROXY_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            contents: [{ parts: [{ text: prompt }] }],
+            generationConfig: {
+              responseMimeType: 'application/json',
+              thinkingConfig: { thinkingBudget: 0 },
+              maxOutputTokens: 700,
+              temperature: 0.7
+            }
+          })
+        });
+      } catch (netErr) {
+        throw new Error(`Hálózati hiba: ${netErr.message}`);
+      }
+      
+      if (!res.ok) {
+        let detail = '';
+        try {
+          const errData = await res.json();
+          detail = errData?.error?.message || '';
+        } catch {}
+        throw new Error(`AI API hiba (${res.status})${detail ? `: ${detail}` : ''}`);
+      }
+      
+      const data = await res.json();
+      const text = data?.candidates?.[0]?.content?.parts?.[0]?.text || '';
+      if (!text) throw new Error('Az AI üres választ adott.');
+      
+      let parsed;
+      try {
+        const cleaned = text.replace(/^```(?:json)?\s*/i, '').replace(/```\s*$/i, '').trim();
+        parsed = JSON.parse(cleaned);
+      } catch {
+        throw new Error('Az AI válasza nem értelmezhető. Kérlek, próbáld újra!');
+      }
+      const recipes = parsed?.recipes || parsed || [];
+      if (!Array.isArray(recipes) || !recipes.length) throw new Error('Az AI nem adott vissza receptötleteket. Kérlek, próbáld újra!');
+      return recipes.slice(0, 3);
+    }
+    
+    function renderAiRecipes(recipes) {
+      const container = document.getElementById('aiRecipeResults');
+      if (!container) return;
+      container.innerHTML = recipes.map((r, idx) => `
+        <article data-ai-recipe-index="${idx}" style="background: #131622; border: 1px solid rgba(255,255,255,0.1); border-radius: 14px; padding: 18px; display: flex; flex-direction: column; gap: 8px;">
+          <div style="display: flex; justify-content: space-between; align-items: flex-start; gap: 8px;">
+            <h4 style="font-weight: 600; color: #fff; font-size: 1.05rem;">${r.name || 'Névtelen recept'}</h4>
+            <span style="flex-shrink: 0; padding: 3px 10px; border-radius: 999px; font-size: 0.75rem; background: rgba(139,92,246,0.2); color: #c4b5fd;">${r.time || '—'}</span>
+          </div>
+          <p style="color: var(--text-muted); font-size: 0.875rem; flex: 1;">${r.description || ''}</p>
+          ${Array.isArray(r.uses) && r.uses.length ? `<div style="display: flex; flex-wrap: wrap; gap: 6px;">${r.uses.map(u => `<span style="padding: 3px 10px; border-radius: 999px; font-size: 0.75rem; background: rgba(34,197,94,0.12); color: #4ade80; border: 1px solid rgba(34,197,94,0.3);">${u}</span>`).join('')}</div>` : ''}
+          <div class="ai-to-calendar" style="margin-top: 6px; padding-top: 12px; border-top: 1px solid rgba(255,255,255,0.1); display: flex; gap: 8px; align-items: center; flex-wrap: wrap;">
+            <input type="date" class="ai-recipe-date" style="font-size: 0.875rem;" value="${formatDateKey(new Date())}">
+            <select class="ai-recipe-meal" style="font-size: 0.875rem;">
+              <option value="ebéd">Ebéd</option>
+              <option value="vacsora" selected>Vacsora</option>
+            </select>
+            <button class="btn-bw ai-recipe-to-calendar-btn" style="padding: 8px 14px; border-radius: 10px; font-size: 0.85rem;">Naptárba teszem</button>
+          </div>
+        </article>
+      `).join('');
+      
+      container.querySelectorAll('article').forEach((article, idx) => {
+        const recipe = recipes[idx];
+        article.querySelector('.ai-recipe-to-calendar-btn')?.addEventListener('click', () => {
+          const dateKey = article.querySelector('.ai-recipe-date')?.value;
+          const meal = article.querySelector('.ai-recipe-meal')?.value || 'vacsora';
+          if (!dateKey || !/^\d{4}-\d{2}-\d{2}$/.test(dateKey)) { showToast('Válassz érvényes dátumot!', 'warning'); return; }
+          
+          const day = mealPlan[dateKey] || {};
+          const other = meal === 'ebéd' ? (typeof day.vacsora === 'string' ? day.vacsora : '') : (typeof day.ebéd === 'string' ? day.ebéd : '');
+          const note = typeof day.megjegyzés === 'string' ? day.megjegyzés : '';
+          mealPlan[dateKey] = { ...(meal === 'ebéd' ? { vacsora: other } : { ebéd: other }), [meal]: recipe.name, megjegyzés: note, updatedAt: new Date().toISOString() };
+          
+          persistMealPlan(dateKey);
+          renderCalendar();
+          if (dateKey === formatDateKey(new Date())) updateHeroStats();
+          showToast(`„${recipe.name}" bekerült a naptárba`, 'success');
+        });
+      });
+      document.getElementById('btnCloseAiRecipes')?.classList.remove('hidden');
+    }
+    
+    function closeAiRecipes() {
+      const container = document.getElementById('aiRecipeResults');
+      if (container) container.innerHTML = '';
+      const errorEl = document.getElementById('aiRecipeError');
+      if (errorEl) errorEl.classList.add('hidden');
+      document.getElementById('btnCloseAiRecipes')?.classList.add('hidden');
+    }
+    
+    async function requestAiRecipes() {
+      const errorEl = document.getElementById('aiRecipeError');
+      const loadingEl = document.getElementById('aiRecipeLoading');
+      const resultsEl = document.getElementById('aiRecipeResults');
+      const btn = document.getElementById('btnAiRecipes');
+      
+      errorEl?.classList.add('hidden');
+      loadingEl?.classList.remove('hidden');
+      if (btn) { btn.disabled = true; btn.style.opacity = '0.6'; }
+      resultsEl.innerHTML = '';
+      document.getElementById('btnCloseAiRecipes')?.classList.add('hidden');
+      
+      try {
+        const extra = document.getElementById('aiPromptExtra')?.value.trim() || '';
+        const recipes = await callAIForRecipes(buildRecipePrompt(extra));
+        renderAiRecipes(recipes);
+        showToast('Kész! Megjöttek a receptötletek', 'success');
+      } catch (err) {
+        console.error('AI receptajánló hiba:', err);
+        if (errorEl) {
+          errorEl.textContent = `Nem sikerült a receptajánlás: ${err.message}`;
+          errorEl.classList.remove('hidden');
+        }
+      } finally {
+        loadingEl?.classList.add('hidden');
+        if (btn) { btn.disabled = false; btn.style.opacity = ''; }
+      }
+    }
+    
+    document.getElementById('btnAiRecipes')?.addEventListener('click', requestAiRecipes);
+    document.getElementById('aiPromptExtra')?.addEventListener('keydown', (e) => { if (e.key === 'Enter') requestAiRecipes(); });
+    document.getElementById('btnCloseAiRecipes')?.addEventListener('click', closeAiRecipes);
     
     // ---- Initialize Main App ----
     function initMainApp() {
@@ -4238,6 +4865,12 @@
             Csatlakozz egy családhoz
           </span>
         </button>
+      </div>
+
+      <div class="vk-modal-field mb-5">
+        <label class="vk-modal-label" for="switchFamilyPassword">Jelszó megerősítés</label>
+        <input type="password" id="switchFamilyPassword" class="vk-modal-input" placeholder="Add meg a jelszavad a családváltáshoz" autocomplete="current-password">
+        <p id="switchPasswordError" class="hidden text-red-400 text-sm mt-2 text-center"></p>
       </div>
 
       <!-- Tab Panel: Create Family -->
