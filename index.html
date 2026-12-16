@@ -909,7 +909,7 @@
   <script>
     (function() {
       const hostname = window.location.hostname;
-      const isDevDomain = ['dev.virtualkitchen.site', 'localhost', '127.0.0.1'].includes(hostname);
+      const isDevDomain = ['virtualkitchen.site', 'www.virtualkitchen.site', 'dev.virtualkitchen.site', 'localhost', '127.0.0.1'].includes(hostname);
 
       const overlay = document.getElementById('vkDevNoticeOverlay');
       const splash = document.getElementById('vkSplashScreen');
@@ -1618,7 +1618,7 @@
       const splash = document.getElementById('vkSplashScreen');
       if (splash) {
         splash.classList.add('hidden');
-        const isDevDomain = ['dev.virtualkitchen.site', 'localhost', '127.0.0.1'].includes(window.location.hostname);
+        const isDevDomain = ['virtualkitchen.site', 'www.virtualkitchen.site', 'dev.virtualkitchen.site', 'localhost', '127.0.0.1'].includes(window.location.hostname);
         if (isDevDomain) {
           document.body.classList.remove('overflow-hidden');
           document.body.style.overflow = '';
@@ -1630,7 +1630,7 @@
     // Dev Notice Overlay - minden nem fejlesztői hoston zároló képernyő
     (function initDevNotice() {
       const hostname = window.location.hostname;
-      const isDevDomain = ['dev.virtualkitchen.site', 'localhost', '127.0.0.1'].includes(hostname);
+      const isDevDomain = ['virtualkitchen.site', 'www.virtualkitchen.site', 'dev.virtualkitchen.site', 'localhost', '127.0.0.1'].includes(hostname);
 
       const overlay = document.getElementById('vkDevNoticeOverlay');
       if (!overlay) return;
@@ -2775,6 +2775,7 @@
       const memberDocRef = doc(db, 'family_members', uid);
       await setDoc(memberDocRef, {
         name,
+        nameLower: normalizeMemberName(name),
         uid,
         email,
         familyId,
@@ -2808,8 +2809,13 @@
     async function findFamilyMembersByName(name) {
       const nameKey = normalizeMemberName(name);
       if (!nameKey) return [];
-      const snapshot = await getDocs(collection(db, 'family_members'));
-      return snapshot.docs.filter((docSnap) => normalizeMemberName(docSnap.data()?.name) === nameKey);
+      const membersRef = collection(db, 'family_members');
+      const snapshot = await getDocs(query(membersRef, where('nameLower', '==', nameKey)));
+      if (snapshot.docs.length > 0) {
+        return snapshot.docs.filter((docSnap) => normalizeMemberName(docSnap.data()?.name) === nameKey);
+      }
+      const legacySnapshot = await getDocs(query(membersRef, where('name', '==', String(name).trim())));
+      return legacySnapshot.docs.filter((docSnap) => normalizeMemberName(docSnap.data()?.name) === nameKey);
     }
 
     async function getFamilyDisplayNameById(familyId) {
