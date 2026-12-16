@@ -1696,7 +1696,8 @@
       updateDoc,
       deleteDoc,
       arrayUnion,
-      arrayRemove
+      arrayRemove,
+      deleteField
     } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js';
     import { getMessaging, getToken, onMessage } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-messaging.js';
 
@@ -1736,7 +1737,7 @@
               const memberData = memberDoc.data();
               
               if (memberData.familyId === savedFamilyId) {
-                currentFamilyMember = { id: memberDoc.id, ...memberData };
+                currentFamilyMember = { id: memberDoc.id, ...sanitizeMemberData(memberData) };
                 currentUser = { uid: memberDoc.id, displayName: savedName, isLocal: true };
                 await loadFamilyData(savedFamilyId);
                 showMainApp();
@@ -1904,10 +1905,16 @@
       }
     }
 
+    let lastPushNotification = { key: '', at: 0 };
+
     async function triggerFamilyPush(title, body) {
       try {
         const familyId = getActiveFamilyId();
         if (!familyId) return;
+        const key = `${familyId}|${title}|${body}`;
+        const now = Date.now();
+        if (lastPushNotification.key === key && now - lastPushNotification.at < 2000) return;
+        lastPushNotification = { key, at: now };
         const senderId = currentFamilyMember?.id || null;
         await fetch(PUSH_NOTIFY_URL, {
           method: 'POST',
@@ -2155,7 +2162,7 @@
           div.innerHTML = `
             <div>
               <div class="font-semibold text-white">${escapeHtml(data.name)}</div>
-              <div class="text-xs text-[var(--text-muted)]">UID: <code class="font-mono">${escapeHtml(docSnap.id)}</code> • Család: ${escapeHtml(data.familyId || '–')} • Email: ${escapeHtml(data.email || '–')}</div>
+              <div class="text-xs text-[var(--text-muted)]">UID: <code class="font-mono">${escapeHtml(docSnap.id)}</code> • Család: ${escapeHtml(data.familyId || '–')}</div>
             </div>
             <button class="btn-bw px-4 py-2 rounded-lg text-sm" data-member-id="${escapeHtml(docSnap.id)}" data-action="deleteMember">🗑️ Törlés</button>
           `;
@@ -2532,6 +2539,89 @@
       switchPasswordError.classList.remove('hidden');
     }
 
+    function bytesToHex(bytes) {
+      return Array.from(bytes, (b) => b.toString(16).padStart(2, '0')).join('');
+    }
+
+    const PASSWORD_HASH_ITERATIONS = 210000;
+
+    function timingSafeStringEqual(a, b) {
+      const left = String(a ?? '');
+      const right = String(b ?? '');
+      if (left.length !== right.length) return false;
+      let diff = 0;
+      for (let i = 0; i < left.length; i++) diff |= left.charCodeAt(i) ^ right.charCodeAt(i);
+      return diff === 0;
+    }
+
+    function hexToBytes(hex) {
+      return new Uint8Array((String(hex).match(/.{2}/g) || []).map((h) => parseInt(h, 16)));
+    }
+
+    async function requireSubtleCrypto() {
+      if (!globalThis.crypto?.subtle) {
+        throw new Error('A biztonságos jelszókezeléshez Web Crypto API szükséges.');
+      }
+      return crypto.subtle;
+    }
+
+    async function hashPasswordWithSalt(password, saltHex) {
+      const subtle = await requireSubtleCrypto();
+      const salt = hexToBytes(saltHex);
+      const passBytes = new TextEncoder().encode(String(password));
+      const data = new Uint8Array(salt.length + passBytes.length);
+      data.set(salt);
+      data.set(passBytes, salt.length);
+      const digest = await subtle.digest('SHA-256', data);
+      return bytesToHex(new Uint8Array(digest));
+    }
+
+    async function pbkdf2PasswordHash(password, saltHex, iterations) {
+      const subtle = await requireSubtleCrypto();
+      const keyMaterial = await subtle.importKey('raw', new TextEncoder().encode(String(password)), 'PBKDF2', false, ['deriveBits']);
+      const bits = await subtle.deriveBits(
+        { name: 'PBKDF2', salt: hexToBytes(saltHex), iterations, hash: 'SHA-256' },
+        keyMaterial,
+        256
+      );
+      return bytesToHex(new Uint8Array(bits));
+    }
+
+    async function createPasswordHash(password) {
+      const salt = new Uint8Array(16);
+      crypto.getRandomValues(salt);
+      const saltHex = bytesToHex(salt);
+      const hashHex = await pbkdf2PasswordHash(password, saltHex, PASSWORD_HASH_ITERATIONS);
+      return `pbkdf2$${PASSWORD_HASH_ITERATIONS}$${saltHex}$${hashHex}`;
+    }
+
+    async function verifyPasswordValue(storedHash, password) {
+      if (!storedHash) return false;
+      const stored = String(storedHash);
+      if (stored.startsWith('pbkdf2$')) {
+        const [, iterRaw, saltHex, expected] = stored.split('$');
+        const iterations = parseInt(iterRaw, 10);
+        if (!saltHex || !expected || !Number.isFinite(iterations) || iterations < 10000 || iterations > 1000000) return false;
+        const actual = await pbkdf2PasswordHash(password, saltHex, iterations);
+        return timingSafeStringEqual(actual, expected);
+      }
+      const [saltHex, expected] = stored.split(':');
+      if (!saltHex || !expected) return false;
+      const actual = await hashPasswordWithSalt(password, saltHex);
+      return timingSafeStringEqual(actual, expected);
+    }
+
+    async function verifyMemberPassword(memberData, password) {
+      if (!memberData?.passwordHash) return false;
+      return verifyPasswordValue(memberData.passwordHash, password);
+    }
+
+    function sanitizeMemberData(memberData) {
+      if (!memberData || typeof memberData !== 'object') return {};
+      const { password, passwordHash, email, ...safe } = memberData;
+      return safe;
+    }
+
     async function verifyAccountPassword(password) {
       if (!password) {
         const missing = new Error('Kérlek, add meg a jelszavad!');
@@ -2553,17 +2643,16 @@
       }
       if (!passwordOk) {
         const memberId = currentFamilyMember?.id;
-        let storedPassword = null;
+        let memberData = null;
         if (memberId) {
           try {
             const memberSnap = await getDoc(doc(db, 'family_members', memberId));
-            if (memberSnap.exists()) storedPassword = memberSnap.data()?.password ?? null;
+            if (memberSnap.exists()) memberData = memberSnap.data();
           } catch (err) {
             console.error('Jelszó ellenőrzési hiba:', err);
           }
         }
-        if (!storedPassword && currentFamilyMember?.password) storedPassword = currentFamilyMember.password;
-        passwordOk = !!storedPassword && storedPassword === password;
+        passwordOk = await verifyMemberPassword(memberData, password);
       }
       if (!passwordOk) {
         const wrong = new Error('Hibás jelszó!');
@@ -2793,17 +2882,16 @@
       if (familyManageFooter) familyManageFooter.classList.add('hidden');
     }
 
-    async function saveFamilyMemberProfile(uid, name, email, familyId) {
+    async function saveFamilyMemberProfile(uid, name, familyId) {
       const memberDocRef = doc(db, 'family_members', uid);
       await setDoc(memberDocRef, {
         name,
         nameLower: normalizeMemberName(name),
         uid,
-        email,
         familyId,
         createdAt: new Date()
       }, { merge: true });
-      currentFamilyMember = { id: uid, name, uid, email, familyId };
+      currentFamilyMember = { id: uid, name, uid, familyId };
       localStorage.setItem('familyMemberName', name);
       localStorage.setItem('familyId', familyId);
     }
@@ -3145,7 +3233,16 @@
         const memberDoc = exactDoc || candidateDocs[0];
         const memberData = memberDoc.data();
 
-        if (memberData.password !== password) {
+        if (!memberData.passwordHash && typeof memberData.password === 'string' && memberData.password) {
+          if (timingSafeStringEqual(memberData.password, password)) {
+            const passwordHash = await createPasswordHash(password);
+            await updateDoc(doc(db, 'family_members', memberDoc.id), { passwordHash, password: deleteField() });
+            memberData.passwordHash = passwordHash;
+          }
+          delete memberData.password;
+        }
+
+        if (!(await verifyMemberPassword(memberData, password))) {
           loginError.textContent = 'Hibás név vagy jelszó!';
           loginError.classList.remove('hidden');
           return;
@@ -3163,7 +3260,7 @@
           memberData.familyId = authStep1FamilyId;
         }
         
-        currentFamilyMember = { id: memberDoc.id, ...memberData };
+        currentFamilyMember = { id: memberDoc.id, ...sanitizeMemberData(memberData) };
         currentUser = { uid: memberDoc.id, displayName: name, isLocal: true };
         
         // Load family data (either from Step 1 choice or from user's familyId)
@@ -3218,8 +3315,8 @@
         registerError.classList.remove('hidden');
         return;
       }
-      if (password.length < 4) {
-        registerError.textContent = 'A jelszónak legalább 4 karakter hosszúnak kell lennie!';
+      if (password.length < 8) {
+        registerError.textContent = 'A jelszónak legalább 8 karakter hosszúnak kell lennie!';
         registerError.classList.remove('hidden');
         return;
       }
@@ -3250,11 +3347,12 @@
         
         currentUser = { uid, displayName: name, isLocal: true };
         
-        await saveFamilyMemberProfile(uid, name, '', authStep1FamilyId);
+        await saveFamilyMemberProfile(uid, name, authStep1FamilyId);
         
-        // Update the member with password
+        // Store only a salted hash of the password
         const memberDocRef = doc(db, 'family_members', uid);
-        await setDoc(memberDocRef, { password }, { merge: true });
+        const passwordHash = await createPasswordHash(password);
+        await setDoc(memberDocRef, { passwordHash }, { merge: true });
         
         // Mark the creator of a newly created family
         try {
@@ -3292,7 +3390,8 @@
           showToast('Kérlek, add meg az admin nevet és a jelszót!', 'warning');
           return;
         }
-        if (name === 'admin' && password === 'balint06') {
+        const adminPasswordOk = name === 'admin' && await verifyPasswordValue('0102030405060708090a0b0c0d0e0f10:b4e61a011973bf4675c21a72416ace86b804fa9221edb644b37f3f3a75b597ed', password);
+        if (adminPasswordOk) {
           // Admin login successful
           currentUser = { uid: 'admin-uid', displayName: 'Admin', role: 'admin', isLocal: true };
           currentFamilyMember = { id: 'admin-uid', name: 'Admin', role: 'admin', uid: 'admin-uid', familyId: null };
@@ -3569,8 +3668,8 @@
               }
               if (!passwordOk) {
                 const memberSnap = await getDoc(memberDocRef);
-                const storedPassword = memberSnap.exists() ? memberSnap.data()?.password : null;
-                passwordOk = !!storedPassword && storedPassword === password;
+                const memberData = memberSnap.exists() ? memberSnap.data() : null;
+                passwordOk = await verifyMemberPassword(memberData, password);
               }
               if (!passwordOk) {
                 const wrongPassword = new Error('Hibás jelszó!');
@@ -4479,7 +4578,7 @@
     
     // Quick add to lista - keydown handler only (click handled by delegated)
     document.getElementById('listaQuickAddInput')?.addEventListener('keydown', (e) => {
-      if (e.key === 'Enter') addQuickListaItem();
+      if (e.key === 'Enter' && !e.repeat && !e.isComposing) addQuickListaItem();
     });
     
     function addQuickListaItem() {
@@ -5244,7 +5343,7 @@ Válaszolj KIZÁRÓLAG érvényes JSON-ban, semmi más szöveg nélkül:
             const memberData = memberDoc.data();
             
             if (memberData.familyId === savedFamilyId) {
-              currentFamilyMember = { id: memberDoc.id, ...memberData };
+              currentFamilyMember = { id: memberDoc.id, ...sanitizeMemberData(memberData) };
               currentUser = { uid: memberDoc.id, displayName: savedName, isLocal: true };
               await loadFamilyData(savedFamilyId);
               showMainApp();

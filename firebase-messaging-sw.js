@@ -13,12 +13,12 @@ firebase.initializeApp({
 const messaging = firebase.messaging();
 
 messaging.onBackgroundMessage((payload) => {
-  const notification = payload.notification || {};
-  const data = payload.data || {};
-  const title = notification.title || data.title || 'Virtual Kitchen';
+  if (payload?.notification) return;
+  const data = payload?.data || {};
+  const title = data.title || 'Virtual Kitchen';
   const options = {
-    body: notification.body || data.body || '',
-    icon: notification.icon || '/vk_monogram_log.svg',
+    body: data.body || '',
+    icon: '/vk_monogram_log.svg',
     data: { url: data.url || '/' }
   };
   self.registration.showNotification(title, options);
