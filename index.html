@@ -2668,6 +2668,40 @@
       return false;
     }
 
+    function normalizeMemberName(name) {
+      return String(name || '').trim().toLowerCase();
+    }
+
+    async function findFamilyMembersByName(name) {
+      const nameKey = normalizeMemberName(name);
+      if (!nameKey) return [];
+      const snapshot = await getDocs(collection(db, 'family_members'));
+      return snapshot.docs.filter((docSnap) => normalizeMemberName(docSnap.data()?.name) === nameKey);
+    }
+
+    async function getFamilyDisplayNameById(familyId) {
+      if (!familyId) return '';
+      if (familyId === 'test-family-1') return 'Teszt Család';
+      try {
+        const familySnap = await getDoc(doc(db, 'families', familyId));
+        if (!familySnap.exists()) return '';
+        const familyData = familySnap.data();
+        if (!familyData?.name) return '';
+        return (await decryptText(familyData.name, familyData.inviteCode || '')) || '';
+      } catch (err) {
+        console.error('Családnév lekérése hiba:', err);
+        return '';
+      }
+    }
+
+    async function getOtherFamilyAccountMessage(familyId) {
+      const familyName = await getFamilyDisplayNameById(familyId);
+      if (familyName) {
+        return `Ez a fiók már regisztrálva van a(z) ${familyName} családhoz!`;
+      }
+      return 'Ez a fiók már regisztrálva van egy másik családhoz!';
+    }
+
     // Header dropdown menu
     function openMainMenu() {
       if (!mainMenuDropdown) return;
@@ -2902,27 +2936,32 @@
       loginError.classList.add('hidden');
 
       try {
-        const membersRef = collection(db, 'family_members');
-        const q = query(membersRef, where('name', '==', name));
-        const snapshot = await getDocs(q);
-        
-        if (snapshot.empty) {
+        const matchingDocs = await findFamilyMembersByName(name);
+
+        if (!matchingDocs.length) {
           loginError.textContent = 'Hibás név vagy jelszó!';
           loginError.classList.remove('hidden');
           return;
         }
-        
-        const memberDoc = snapshot.docs[0];
+
+        const exactDoc = matchingDocs.find((d) => String(d.data()?.name || '').trim() === name);
+        const memberDoc = exactDoc || matchingDocs[0];
         const memberData = memberDoc.data();
-        
+
         if (memberData.password !== password) {
           loginError.textContent = 'Hibás név vagy jelszó!';
           loginError.classList.remove('hidden');
           return;
         }
-        
+
+        if (authStep1FamilyId && memberData.familyId && memberData.familyId !== authStep1FamilyId) {
+          loginError.textContent = await getOtherFamilyAccountMessage(memberData.familyId);
+          loginError.classList.remove('hidden');
+          return;
+        }
+
         // Ha a felhasználó családkóddal csatlakozik, a meglévő fiók familyId-jét frissítjük
-        if (authStep1FamilyId && memberData.familyId !== authStep1FamilyId) {
+        if (authStep1FamilyId && !memberData.familyId) {
           await updateDoc(doc(db, 'family_members', memberDoc.id), { familyId: authStep1FamilyId });
           memberData.familyId = authStep1FamilyId;
         }
@@ -2998,6 +3037,18 @@
       registerError.classList.add('hidden');
 
       try {
+        const existingDocs = await findFamilyMembersByName(name);
+        if (existingDocs.length) {
+          const existingData = existingDocs[0].data();
+          if (existingData.familyId && existingData.familyId !== authStep1FamilyId) {
+            registerError.textContent = await getOtherFamilyAccountMessage(existingData.familyId);
+          } else {
+            registerError.textContent = 'Ez a felhasználónév már foglalt ebben a családban!';
+          }
+          registerError.classList.remove('hidden');
+          return;
+        }
+
         const uid = 'local-' + Date.now() + '-' + Math.random().toString(36).substr(2, 9);
         
         currentUser = { uid, displayName: name, isLocal: true };
