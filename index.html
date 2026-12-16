@@ -401,6 +401,42 @@
     /* Header buttons */
     #btnCopyInviteCode, #btnSwitchFamily, #btnLeaveFamily { cursor: pointer; }
     #btnCopyInviteCode:hover { color: #fff; }
+
+    /* Header dropdown menu */
+    .vk-menu-btn { display: inline-flex; align-items: center; gap: 6px; cursor: pointer; }
+    .vk-menu-dropdown {
+      position: absolute;
+      right: 0;
+      top: calc(100% + 8px);
+      width: 240px;
+      max-width: calc(100vw - 1.5rem);
+      background: #131622;
+      border: 1px solid rgba(139, 92, 246, 0.35);
+      border-radius: 12px;
+      box-shadow: 0 16px 40px rgba(0, 0, 0, 0.5);
+      padding: 8px;
+      z-index: 1000;
+    }
+    .vk-menu-dropdown.hidden { display: none; }
+    .vk-menu-item {
+      display: flex;
+      align-items: center;
+      width: 100%;
+      padding: 9px 12px;
+      border-radius: 8px;
+      font-size: 0.875rem;
+      font-weight: 500;
+      text-align: left;
+      color: var(--text-muted);
+      background: transparent;
+      border: none;
+      cursor: pointer;
+      transition: background 0.15s ease, color 0.15s ease;
+    }
+    .vk-menu-item:hover { background: rgba(139, 92, 246, 0.16); color: #fff; }
+    .vk-menu-item.vk-menu-danger { color: #f87171; }
+    .vk-menu-item.vk-menu-danger:hover { background: rgba(239, 68, 68, 0.12); color: #fca5a5; }
+    .vk-menu-divider { height: 1px; background: rgba(255, 255, 255, 0.1); margin: 6px 4px; }
     
     /* Badges */
     .vk-badge { font-weight: 600; }
@@ -976,7 +1012,7 @@
             <div class="p-4 rounded-xl border border-white/10 bg-white/5">
               <h3 class="font-semibold text-white mb-1">Csatlakozás meglévő családhoz</h3>
               <p class="text-sm text-[var(--text-muted)] mb-4">Add meg a meghívókódot, amit a családoddal megosztottak.</p>
-              <input type="text" id="step1InviteCodeInput" class="input-bw w-full px-4 py-3 rounded-lg text-base text-uppercase tracking-widest" placeholder="Pl. FAM-482" maxlength="8" autocomplete="off">
+              <input type="text" id="step1InviteCodeInput" class="input-bw w-full px-4 py-3 rounded-lg text-base text-uppercase tracking-widest" placeholder="Pl. XXXX-XXXX-XXXX" maxlength="14" autocomplete="off">
               <div id="step1JoinError" class="hidden text-red-400 text-sm text-center min-h-[1.2em] mt-2"></div>
             </div>
             <button id="btnStep1JoinNext" class="btn-bw w-full px-6 py-3.5 rounded-xl text-base font-semibold" disabled>Tovább</button>
@@ -1082,27 +1118,37 @@
         <span class="text-lg font-bold text-white">Virtual Kitchen</span>
       </div>
       <div class="flex items-center gap-2">
-        <!-- Sync status indicator -->
-        <div id="syncStatus" class="hidden md:flex items-center gap-1.5 px-3 py-1 rounded-full bg-green-500/20 border border-green-500/30" title="Szinkronizálva">
-          <span class="w-2 h-2 rounded-full bg-green-500 animate-pulse"></span>
-          <span class="text-xs font-medium text-green-400">Élő szinkron</span>
-        </div>
         <!-- User avatar/name -->
-        <div class="hidden md:flex items-center gap-2">
-          <div id="userAvatar" class="w-8 h-8 rounded-full bg-gradient-to-br from-blue-500 to-purple-600 flex items-center justify-center text-white font-semibold text-sm"></div>
-          <span id="mainUserName" class="font-medium text-white"></span>
+        <div class="flex items-center gap-2 min-w-0">
+          <div id="userAvatar" class="w-8 h-8 shrink-0 rounded-full bg-gradient-to-br from-blue-500 to-purple-600 flex items-center justify-center text-white font-semibold text-sm"></div>
+          <span id="mainUserName" class="font-medium text-white truncate max-w-[120px]"></span>
         </div>
-        <!-- Family badge -->
-        <span id="mainFamilyName" class="font-medium text-[var(--text-muted)] hidden md:block px-3 py-1 rounded-full bg-white/10 border border-white/20"></span>
         <!-- Invite code -->
         <div id="inviteCodeContainer" class="hidden md:flex items-center gap-2 px-3 py-1 rounded-full bg-white/10 border border-white/20">
           <span id="mainInviteCode" class="font-mono text-sm font-semibold text-white"></span>
           <button id="btnCopyInviteCode" class="px-2 py-1 text-xs text-[var(--text-muted)] hover:text-white transition-colors">📋 Másolás</button>
         </div>
-        <button id="btnSwitchFamily" class="hidden md:inline-flex px-3 py-1.5 rounded-lg text-sm font-medium text-[var(--text-muted)] hover:bg-white/10 transition-colors">Családok Kezelése</button>
-        <button id="btnLeaveFamily" class="hidden md:inline-flex px-3 py-1.5 rounded-lg text-sm font-medium text-red-400 hover:bg-red-500/10 hover:text-red-300 transition-colors">Család elhagyása</button>
-        <button id="btnAdmin" class="hidden btn-bw px-3 py-1.5 rounded-lg text-sm font-medium">⚙️ Admin</button>
         <button id="btnMainLogout" class="btn-bw px-3 py-1.5 rounded-lg text-sm font-medium">Kijelentkezés</button>
+        <!-- Header dropdown menu -->
+        <div id="vkMenuContainer" class="relative">
+          <button id="btnMainMenu" type="button" class="vk-menu-btn btn-bw px-3 py-1.5 rounded-lg text-sm font-medium" aria-haspopup="true" aria-expanded="false" aria-controls="mainMenuDropdown">⚙️ Menü <span class="text-xs opacity-70">▾</span></button>
+          <div id="mainMenuDropdown" class="vk-menu-dropdown hidden" role="menu">
+            <!-- Sync status indicator -->
+            <div id="syncStatus" class="flex items-center gap-1.5 px-3 py-2 mb-1 rounded-lg bg-green-500/10 border border-green-500/25" title="Szinkronizálva">
+              <span class="w-2 h-2 rounded-full bg-green-500 animate-pulse"></span>
+              <span class="text-xs font-medium text-green-400">Élő szinkron</span>
+            </div>
+            <!-- Current family name -->
+            <div class="flex items-center justify-between gap-2 px-3 py-1.5 mb-1 text-xs text-[var(--text-muted)]">
+              <span>Család:</span>
+              <span id="mainFamilyName" class="font-medium text-white truncate text-right hidden"></span>
+            </div>
+            <div class="vk-menu-divider"></div>
+            <button id="btnSwitchFamily" type="button" role="menuitem" class="hidden vk-menu-item">Családok Kezelése</button>
+            <button id="btnLeaveFamily" type="button" role="menuitem" class="hidden vk-menu-item vk-menu-danger">Család elhagyása</button>
+            <button id="btnAdmin" type="button" role="menuitem" class="hidden vk-menu-item">⚙️ Admin</button>
+          </div>
+        </div>
       </div>
     </header>
 
@@ -1696,7 +1742,7 @@
 
     window.addEventListener('unhandledrejection', function (event) {
       console.error('Unhandled promise rejection:', event.reason);
-      showToast('JavaScript hiba (érvénénytelen ígérlet): ' + (event.reason && event.reason.message ? event.reason.message : String(event.reason)), 'error');
+      showToast('Váratlan hiba történt. Kérlek, próbáld újra!', 'error');
     });
 
     // --- Toast & Confirm Functions ---
@@ -1719,7 +1765,7 @@
         warning: '<svg class="toast-icon" viewBox="0 0 24 24" fill="none" stroke="#f97316" stroke-width="2.5"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L21.71 3.86a2 2 0 0 0-3.42 0z"></path><line x1="12" y1="9" x2="12" y2="13"></line><line x1="12" y1="17" x2="12.01" y2="17"></line></svg>',
         info: '<svg class="toast-icon" viewBox="0 0 24 24" fill="none" stroke="#38bdf8" stroke-width="2.5"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="16" x2="12" y2="12"></line><line x1="12" y1="8" x2="12.01" y2="8"></line></svg>'
       };
-      toast.innerHTML = `${icons[type] || icons.info}<span class="toast-message">${message}</span><button class="toast-close" aria-label="Bezár"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg></button>`;
+      toast.innerHTML = `${icons[type] || icons.info}<span class="toast-message">${escapeHtml(message)}</span><button class="toast-close" aria-label="Bezár"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg></button>`;
       toast.querySelector('.toast-close').onclick = () => hideToast(toast);
       container.appendChild(toast);
       setTimeout(() => hideToast(toast), duration);
@@ -1773,6 +1819,9 @@
     const btnSwitchFamily = document.getElementById('btnSwitchFamily');
     const btnLeaveFamily = document.getElementById('btnLeaveFamily');
     const btnMainLogout = document.getElementById('btnMainLogout');
+    const vkMenuContainer = document.getElementById('vkMenuContainer');
+    const btnMainMenu = document.getElementById('btnMainMenu');
+    const mainMenuDropdown = document.getElementById('mainMenuDropdown');
 
     // Auth Flow - Step 1: Family Choice
     const authStep1 = document.getElementById('authStep1');
@@ -1872,7 +1921,7 @@
         showMainApp();
       } catch (err) {
         console.error('Dev mode login error:', err);
-        showToast('Dev mód hibája: ' + err.message, 'error');
+        showToast('Dev mód hibája történt.', 'error');
       }
     }
 
@@ -1913,19 +1962,20 @@
         adminFamiliesList.innerHTML = '';
         adminFamiliesCount.textContent = `${snapshot.size} család`;
         
-        snapshot.docs.forEach(docSnap => {
+        for (const docSnap of snapshot.docs) {
           const data = docSnap.data();
+          const displayName = await decryptText(data.name, data.inviteCode || '');
           const div = document.createElement('div');
           div.className = 'login-card p-4 flex items-center justify-between gap-4';
           div.innerHTML = `
             <div>
-              <div class="font-semibold text-white">${data.name}</div>
-              <div class="text-xs text-[var(--text-muted)]">Kód: <code class="font-mono">${data.inviteCode}</code> • Létrehozva: ${data.createdAt?.toDate ? data.createdAt.toDate().toLocaleString('hu-HU') : '–'}</div>
+              <div class="font-semibold text-white">${escapeHtml(displayName)}</div>
+              <div class="text-xs text-[var(--text-muted)]">Kód: <code class="font-mono">${escapeHtml(data.inviteCode || '–')}</code> • Létrehozva: ${data.createdAt?.toDate ? data.createdAt.toDate().toLocaleString('hu-HU') : '–'}</div>
             </div>
-            <button class="btn-bw px-4 py-2 rounded-lg text-sm" data-family-id="${docSnap.id}" data-action="deleteFamily">🗑️ Törlés</button>
+            <button class="btn-bw px-4 py-2 rounded-lg text-sm" data-family-id="${escapeHtml(docSnap.id)}" data-action="deleteFamily">🗑️ Törlés</button>
           `;
           adminFamiliesList.appendChild(div);
-        });
+        }
         
         // Add delete listeners
         adminFamiliesList.querySelectorAll('button[data-action="deleteFamily"]').forEach(btn => {
@@ -1940,7 +1990,7 @@
         });
       } catch (err) {
         console.error('Admin families load error:', err);
-        adminFamiliesList.innerHTML = '<div class="text-red-400">Hiba a betöltéskor: ' + err.message + '</div>';
+        adminFamiliesList.innerHTML = '<div class="text-red-400">Hiba a családok betöltésekor.</div>';
       }
     }
 
@@ -1957,10 +2007,10 @@
           div.className = 'login-card p-4 flex items-center justify-between gap-4 flex-wrap';
           div.innerHTML = `
             <div>
-              <div class="font-semibold text-white">${data.name}</div>
-              <div class="text-xs text-[var(--text-muted)]">UID: <code class="font-mono">${docSnap.id}</code> • Család: ${data.familyId || '–'} • Email: ${data.email || '–'}</div>
+              <div class="font-semibold text-white">${escapeHtml(data.name)}</div>
+              <div class="text-xs text-[var(--text-muted)]">UID: <code class="font-mono">${escapeHtml(docSnap.id)}</code> • Család: ${escapeHtml(data.familyId || '–')} • Email: ${escapeHtml(data.email || '–')}</div>
             </div>
-            <button class="btn-bw px-4 py-2 rounded-lg text-sm" data-member-id="${docSnap.id}" data-action="deleteMember">🗑️ Törlés</button>
+            <button class="btn-bw px-4 py-2 rounded-lg text-sm" data-member-id="${escapeHtml(docSnap.id)}" data-action="deleteMember">🗑️ Törlés</button>
           `;
           adminMembersList.appendChild(div);
         });
@@ -1977,7 +2027,7 @@
         });
       } catch (err) {
         console.error('Admin members load error:', err);
-        adminMembersList.innerHTML = '<div class="text-red-400">Hiba a betöltéskor: ' + err.message + '</div>';
+        adminMembersList.innerHTML = '<div class="text-red-400">Hiba a tagok betöltésekor.</div>';
       }
     }
 
@@ -2022,19 +2072,116 @@
           loadAdminMembers();
         } catch (err) {
           console.error('Test data cleanup error:', err);
-          showToast('Hiba a törléskor: ' + err.message, 'error');
+          showToast('Nem sikerült a teszt adatok törlése. Kérlek, próbáld újra!', 'error');
         }
       };
     }
 
     // --- Helper Functions ---
-    function generateInviteCode() {
-      const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789';
-      let code = 'FAM-';
-      for (let i = 0; i < 3; i++) {
-        code += chars.charAt(Math.floor(Math.random() * chars.length));
+    function bytesToBase64(bytes) {
+      let binary = '';
+      for (let i = 0; i < bytes.length; i++) binary += String.fromCharCode(bytes[i]);
+      return btoa(binary);
+    }
+
+    function base64ToBytes(base64) {
+      const binary = atob(base64);
+      const bytes = new Uint8Array(binary.length);
+      for (let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
+      return bytes;
+    }
+
+    async function deriveFamilyCryptoKey(secretKey) {
+      const keyMaterial = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(String(secretKey ?? '')));
+      return crypto.subtle.importKey('raw', keyMaterial, { name: 'AES-GCM' }, false, ['encrypt', 'decrypt']);
+    }
+
+    async function encryptText(plainText, secretKey) {
+      const iv = crypto.getRandomValues(new Uint8Array(12));
+      const key = await deriveFamilyCryptoKey(secretKey);
+      const cipherBuffer = await crypto.subtle.encrypt(
+        { name: 'AES-GCM', iv },
+        key,
+        new TextEncoder().encode(String(plainText ?? ''))
+      );
+      return `${bytesToBase64(iv)}:${bytesToBase64(new Uint8Array(cipherBuffer))}`;
+    }
+
+    async function decryptText(cipherText, secretKey) {
+      const text = String(cipherText ?? '');
+      const parts = text.split(':');
+      if (parts.length !== 2 || !parts[0] || !parts[1]) return text;
+      try {
+        const iv = base64ToBytes(parts[0]);
+        const data = base64ToBytes(parts[1]);
+        if (iv.length !== 12 || !data.length) return text;
+        const key = await deriveFamilyCryptoKey(secretKey);
+        const plainBuffer = await crypto.subtle.decrypt({ name: 'AES-GCM', iv }, key, data);
+        return new TextDecoder().decode(plainBuffer);
+      } catch (err) {
+        return text;
       }
-      return code;
+    }
+
+    function generateInviteCode() {
+      const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+      const randomBytes = crypto.getRandomValues(new Uint8Array(12));
+      let raw = '';
+      for (let i = 0; i < 12; i++) raw += chars[randomBytes[i] % chars.length];
+      return `${raw.slice(0, 4)}-${raw.slice(4, 8)}-${raw.slice(8, 12)}`;
+    }
+
+    async function generateUniqueInviteCode() {
+      for (let attempt = 0; attempt < 8; attempt++) {
+        const code = generateInviteCode();
+        const snapshot = await getDocs(query(collection(db, 'families'), where('inviteCode', '==', code)));
+        if (snapshot.empty) return code;
+      }
+      const err = new Error('Nem sikerült egyedi meghívókódot generálni. Kérlek, próbáld újra!');
+      err.code = 'family/code-generation-failed';
+      err.isUserFacing = true;
+      throw err;
+    }
+
+    async function hashFamilyName(name) {
+      const normalized = String(name ?? '').toLowerCase().replace(/\s+/g, '');
+      const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(normalized));
+      return Array.from(new Uint8Array(digest)).map(b => b.toString(16).padStart(2, '0')).join('');
+    }
+
+    async function assertUniqueFamilyName(familyName) {
+      const nameHash = await hashFamilyName(familyName);
+      const snapshot = await getDocs(query(collection(db, 'families'), where('nameHash', '==', nameHash)));
+      if (!snapshot.empty) {
+        const err = new Error('Ez a családnév már foglalt, válassz egyedibbet!');
+        err.code = 'family/name-taken';
+        err.isUserFacing = true;
+        throw err;
+      }
+      return nameHash;
+    }
+
+    async function buildFamilyDocumentData(familyName) {
+      const nameHash = await assertUniqueFamilyName(familyName);
+      const inviteCode = await generateUniqueInviteCode();
+      const encryptedName = await encryptText(familyName, inviteCode);
+      return {
+        name: encryptedName,
+        inviteCode,
+        nameHash,
+        createdBy: currentUser?.uid || null,
+        createdAt: new Date()
+      };
+    }
+
+    function getFamilyErrorMessage(err, fallback) {
+      if (err && err.isUserFacing && typeof err.message === 'string') return err.message;
+      if (err && err.code === 'auth/wrong-password') return 'Hibás jelszó!';
+      return fallback;
+    }
+
+    function isCurrentUserFamilyOwner(family = currentFamily) {
+      return !!currentUser?.uid && !!family && family.createdBy === currentUser.uid;
     }
 
     // --- Auth Flow State ---
@@ -2132,7 +2279,7 @@
       } else if (authStep1Choice === 'create') {
         step2Subtext.textContent = `Új család: ${authStep1FamilyData?.name || '—'}`;
       } else {
-        step2Subtext.textContent = `Csatlakozás: ${authStep1FamilyData?.inviteCode || authStep1FamilyData?.name || '—'}`;
+        step2Subtext.textContent = `Csatlakozás: ${authStep1FamilyData?.name || '—'}`;
       }
       
       // Default to Register tab for new users, Login for returning
@@ -2294,7 +2441,7 @@
       try {
         await verifyAccountPassword(password);
       } catch (err) {
-        showSwitchPasswordError(err.code === 'auth/wrong-password' ? 'Hibás jelszó! A család nem változott.' : 'Hiba a jelszó ellenőrzésekor: ' + err.message);
+        showSwitchPasswordError(err.code === 'auth/wrong-password' ? 'Hibás jelszó! A család nem változott.' : 'Hiba a jelszó ellenőrzésekor. Kérlek, próbáld újra!');
         return;
       }
 
@@ -2302,19 +2449,8 @@
       btnSwitchCreateConfirm.textContent = 'Létrehozás...';
 
       try {
-        // Leave current family first
-        if (currentFamilyMember?.id && currentFamilyMember.id.startsWith('local-')) {
-          const memberDocRef = doc(db, 'family_members', currentFamilyMember.id);
-          await updateDoc(memberDocRef, { familyId: null });
-        }
-
-        const inviteCode = generateInviteCode();
-        const familyData = {
-          name: familyName,
-          inviteCode,
-          createdBy: currentUser?.uid || null,
-          createdAt: new Date()
-        };
+        const familyData = await buildFamilyDocumentData(familyName);
+        const inviteCode = familyData.inviteCode;
 
         const familyDocRef = await addDoc(collection(db, 'families'), familyData);
         const familyId = familyDocRef.id;
@@ -2326,7 +2462,7 @@
           currentFamilyMember.familyId = familyId;
         }
         
-        currentFamily = { id: familyId, ...familyData };
+        currentFamily = { id: familyId, ...familyData, name: familyName };
         localStorage.setItem('familyId', familyId);
         
         hideSwitchFamilyModal();
@@ -2334,7 +2470,7 @@
         showToast(`Új család létrehozva! Meghívókód: ${inviteCode}`, 'success');
       } catch (err) {
         console.error('Család létrehozási hiba:', err);
-        switchCreateError.textContent = 'Hiba a létrehozáskor: ' + err.message;
+        switchCreateError.textContent = getFamilyErrorMessage(err, 'Nem sikerült létrehozni a családot. Kérlek, próbáld újra!');
         switchCreateError.classList.remove('hidden');
       } finally {
         btnSwitchCreateConfirm.disabled = false;
@@ -2357,7 +2493,7 @@
       try {
         await verifyAccountPassword(password);
       } catch (err) {
-        showSwitchPasswordError(err.code === 'auth/wrong-password' ? 'Hibás jelszó! A család nem változott.' : 'Hiba a jelszó ellenőrzésekor: ' + err.message);
+        showSwitchPasswordError(err.code === 'auth/wrong-password' ? 'Hibás jelszó! A család nem változott.' : 'Hiba a jelszó ellenőrzésekor. Kérlek, próbáld újra!');
         return;
       }
 
@@ -2365,12 +2501,6 @@
       btnSwitchJoinConfirm.textContent = 'Ellenőrzés...';
 
       try {
-        // Leave current family first
-        if (currentFamilyMember?.id && currentFamilyMember.id.startsWith('local-')) {
-          const memberDocRef = doc(db, 'family_members', currentFamilyMember.id);
-          await updateDoc(memberDocRef, { familyId: null });
-        }
-
         // TEST-1 built-in test code
         if (code === 'TESZT-1') {
           currentFamily = { id: 'test-family-1', name: 'Teszt Család', inviteCode: 'TESZT-1' };
@@ -2399,6 +2529,7 @@
         const familyDoc = snapshot.docs[0];
         const familyId = familyDoc.id;
         const familyData = familyDoc.data();
+        const displayName = await decryptText(familyData.name, familyData.inviteCode || code);
         
         // Update current user's familyId
         if (currentFamilyMember?.id && currentFamilyMember.id.startsWith('local-')) {
@@ -2407,15 +2538,15 @@
           currentFamilyMember.familyId = familyId;
         }
         
-        currentFamily = { id: familyId, ...familyData };
+        currentFamily = { id: familyId, ...familyData, name: displayName };
         localStorage.setItem('familyId', familyId);
         
         hideSwitchFamilyModal();
         showMainApp();
-        showToast(`Csatlakoztál a ${familyData.name} családhoz!`, 'success');
+        showToast(`Csatlakoztál a ${displayName} családhoz!`, 'success');
       } catch (err) {
         console.error('Csatlakozási hiba:', err);
-        switchJoinError.textContent = 'Hiba a csatlakozáskor: ' + err.message;
+        switchJoinError.textContent = getFamilyErrorMessage(err, 'Nem sikerült csatlakozni a családhoz. Kérlek, ellenőrizd a meghívókódot!');
         switchJoinError.classList.remove('hidden');
       } finally {
         btnSwitchJoinConfirm.disabled = false;
@@ -2457,7 +2588,7 @@
       if (currentFamily) {
         mainFamilyName.textContent = currentFamily.name;
         mainFamilyName.classList.remove('hidden');
-        const isOwner = !currentFamily.createdBy || currentFamily.createdBy === currentUser?.uid;
+        const isOwner = isCurrentUserFamilyOwner(currentFamily);
         if (isOwner) {
           mainInviteCode.textContent = currentFamily.inviteCode || '—';
           mainInviteCode.classList.remove('hidden');
@@ -2474,6 +2605,10 @@
         if (familyManageFooter) familyManageFooter.classList.remove('hidden');
       } else {
         // Not in a family - show "Switch Family", hide "Leave Family"
+        if (mainFamilyName) {
+          mainFamilyName.textContent = '—';
+          mainFamilyName.classList.remove('hidden');
+        }
         if (btnSwitchFamily) btnSwitchFamily.classList.remove('hidden');
         if (btnLeaveFamily) btnLeaveFamily.classList.add('hidden');
         if (inviteCodeContainer) {
@@ -2487,6 +2622,7 @@
     }
 
     function hideMainApp() {
+      closeMainMenu();
       mainApp.classList.add('hidden');
       mainUserName.classList.add('hidden');
       mainFamilyName.classList.add('hidden');
@@ -2517,7 +2653,9 @@
       try {
         const familySnap = await getDoc(familyDocRef);
         if (familySnap.exists()) {
-          currentFamily = { id: familySnap.id, ...familySnap.data() };
+          const familyData = familySnap.data();
+          const displayName = await decryptText(familyData.name, familyData.inviteCode || '');
+          currentFamily = { id: familySnap.id, ...familyData, name: displayName };
           return true;
         }
       } catch (err) {
@@ -2526,11 +2664,52 @@
       return false;
     }
 
+    // Header dropdown menu
+    function openMainMenu() {
+      if (!mainMenuDropdown) return;
+      mainMenuDropdown.classList.remove('hidden');
+      if (btnMainMenu) btnMainMenu.setAttribute('aria-expanded', 'true');
+    }
+
+    function closeMainMenu() {
+      if (!mainMenuDropdown) return;
+      mainMenuDropdown.classList.add('hidden');
+      if (btnMainMenu) btnMainMenu.setAttribute('aria-expanded', 'false');
+    }
+
+    if (btnMainMenu && mainMenuDropdown) {
+      btnMainMenu.addEventListener('click', (e) => {
+        e.stopPropagation();
+        if (mainMenuDropdown.classList.contains('hidden')) {
+          openMainMenu();
+        } else {
+          closeMainMenu();
+        }
+      });
+
+      mainMenuDropdown.addEventListener('click', (e) => {
+        if (e.target.closest('button')) closeMainMenu();
+      });
+
+      document.addEventListener('click', (e) => {
+        if (!mainMenuDropdown.classList.contains('hidden') && vkMenuContainer && !vkMenuContainer.contains(e.target)) {
+          closeMainMenu();
+        }
+      });
+
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && !mainMenuDropdown.classList.contains('hidden')) {
+          closeMainMenu();
+          btnMainMenu.focus();
+        }
+      });
+    }
+
     // --- Event Listeners ---
 
     // Copy invite code
     btnCopyInviteCode.addEventListener('click', () => {
-      if (currentFamily?.inviteCode) {
+      if (isCurrentUserFamilyOwner() && currentFamily?.inviteCode) {
         navigator.clipboard.writeText(currentFamily.inviteCode).then(() => {
           const originalText = btnCopyInviteCode.textContent;
           btnCopyInviteCode.textContent = '✅ Másolva!';
@@ -2604,26 +2783,21 @@
       btnStep1CreateNext.textContent = 'Létrehozás...';
 
       try {
-        const inviteCode = generateInviteCode();
-        const familyData = {
-          name: familyName,
-          inviteCode,
-          createdBy: currentUser?.uid || null,
-          createdAt: new Date()
-        };
+        const familyData = await buildFamilyDocumentData(familyName);
+        const inviteCode = familyData.inviteCode;
 
         const familyDocRef = await addDoc(collection(db, 'families'), familyData);
         const familyId = familyDocRef.id;
         
         authStep1FamilyId = familyId;
-        authStep1FamilyData = { id: familyId, ...familyData };
+        authStep1FamilyData = { id: familyId, ...familyData, name: familyName };
         localStorage.setItem('familyId', familyId);
         
         showToast(`Család létrehozva! A meghívókódod: ${inviteCode}`, 'success');
         showAuthStep2();
       } catch (err) {
         console.error('Család létrehozási hiba:', err);
-        step1CreateError.textContent = 'Hiba a létrehozáskor: ' + err.message;
+        step1CreateError.textContent = getFamilyErrorMessage(err, 'Nem sikerült létrehozni a családot. Kérlek, próbáld újra!');
         step1CreateError.classList.remove('hidden');
       } finally {
         btnStep1CreateNext.disabled = false;
@@ -2662,15 +2836,16 @@
         const familyDoc = snapshot.docs[0];
         const familyId = familyDoc.id;
         const familyData = familyDoc.data();
+        const displayName = await decryptText(familyData.name, familyData.inviteCode || code);
         
         authStep1FamilyId = familyId;
-        authStep1FamilyData = { id: familyId, ...familyData };
+        authStep1FamilyData = { id: familyId, ...familyData, name: displayName };
         localStorage.setItem('familyId', familyId);
         
         showAuthStep2();
       } catch (err) {
         console.error('Csatlakozási hiba:', err);
-        step1JoinError.textContent = 'Hiba a csatlakozáskor: ' + err.message;
+        step1JoinError.textContent = getFamilyErrorMessage(err, 'Nem sikerült csatlakozni a családhoz. Kérlek, ellenőrizd a meghívókódot!');
         step1JoinError.classList.remove('hidden');
       } finally {
         btnStep1JoinNext.disabled = false;
@@ -2773,7 +2948,7 @@
         showToast(`Üdvözlünk, ${name}!`, 'success');
       } catch (err) {
         console.error('Belépési hiba:', err);
-        loginError.textContent = 'Hiba a belépéskor: ' + err.message;
+        loginError.textContent = 'Hiba a belépéskor. Kérlek, próbáld újra!';
         loginError.classList.remove('hidden');
       } finally {
         btnLogin.disabled = false;
@@ -2842,7 +3017,7 @@
         showToast(`Üdvözlünk, ${name}! Regisztráció sikeres.`, 'success');
       } catch (err) {
         console.error('Regisztrációs hiba:', err);
-        registerError.textContent = 'Hiba a regisztrációkor: ' + err.message;
+        registerError.textContent = 'Hiba a regisztrációkor. Kérlek, próbáld újra!';
         registerError.classList.remove('hidden');
       } finally {
         btnRegSubmit.disabled = false;
@@ -3055,7 +3230,7 @@
         
         // Copy invite code
         if (e.target.closest('#btnCopyInviteCode')) {
-          if (currentFamily?.inviteCode) {
+          if (isCurrentUserFamilyOwner() && currentFamily?.inviteCode) {
             navigator.clipboard.writeText(currentFamily.inviteCode).then(() => {
               const btn = e.target.closest('#btnCopyInviteCode');
               const originalText = btn.textContent;
@@ -3169,10 +3344,9 @@
               showAuthStep1();
             } catch (err) {
               console.error('Leave family error:', err);
-              let errorMsg = 'Hiba a család elhagyásakor: ';
+              let errorMsg = 'Nem sikerült elhagyni a családot. Kérlek, próbáld újra!';
               if (err.code === 'auth/wrong-password') errorMsg = 'Hibás jelszó!';
               else if (err.code === 'auth/user-mismatch') errorMsg = 'A jelszó nem egyezik a bejelentkezett fiókkal!';
-              else errorMsg += err.message;
               if (leaveFamilyError) {
                 leaveFamilyError.textContent = errorMsg;
                 leaveFamilyError.classList.remove('hidden');
@@ -3840,14 +4014,15 @@
         const renderGroup = (title, items) => {
           const filtered = items.filter(n => n.toLowerCase().includes(term));
           if (!filtered.length) return;
-          html += `<h4 style="color: #a78bfa; font-size: 0.85rem; text-transform: uppercase; letter-spacing: 0.05em; margin: 14px 0 8px;">${title}</h4>
+          html += `<h4 style="color: #a78bfa; font-size: 0.85rem; text-transform: uppercase; letter-spacing: 0.05em; margin: 14px 0 8px;">${escapeHtml(title)}</h4>
             <div style="display: flex; flex-wrap: wrap; gap: 8px;">` +
             filtered.map(name => {
               const inKamra = isInKamra(name);
               const cat = QUICKLIST_CATALOG.find(g => g.items.includes(name))?.cat || 'szarazaru';
               const unit = QUICKLIST_UNITS[name] || 'db';
-              return `<button type="button" data-ql-name="${name}" data-ql-cat="${cat}" data-ql-unit="${unit}" style="display: inline-flex; align-items: center; gap: 7px; padding: 7px 13px; border-radius: 999px; border: 1px solid ${inKamra ? 'rgba(34,197,94,0.5)' : 'rgba(255,255,255,0.15)'}; background: ${inKamra ? 'rgba(34,197,94,0.12)' : '#131622'}; color: ${inKamra ? '#4ade80' : '#f8fafc'}; font-size: 0.875rem; cursor: pointer;">
-                <span data-ql-check style="font-size: 0.9rem;">${inKamra ? '✓' : ''}</span>${name}
+              const safeName = escapeHtml(name);
+              return `<button type="button" data-ql-name="${safeName}" data-ql-cat="${escapeHtml(cat)}" data-ql-unit="${escapeHtml(unit)}" style="display: inline-flex; align-items: center; gap: 7px; padding: 7px 13px; border-radius: 999px; border: 1px solid ${inKamra ? 'rgba(34,197,94,0.5)' : 'rgba(255,255,255,0.15)'}; background: ${inKamra ? 'rgba(34,197,94,0.12)' : '#131622'}; color: ${inKamra ? '#4ade80' : '#f8fafc'}; font-size: 0.875rem; cursor: pointer;">
+                <span data-ql-check style="font-size: 0.9rem;">${inKamra ? '✓' : ''}</span>${safeName}
               </button>`;
             }).join('') + `</div>`;
         };
@@ -4677,11 +4852,11 @@ Válaszolj KIZÁRÓLAG érvényes JSON-ban, semmi más szöveg nélkül:
       container.innerHTML = recipes.map((r, idx) => `
         <article data-ai-recipe-index="${idx}" style="background: #131622; border: 1px solid rgba(255,255,255,0.1); border-radius: 14px; padding: 18px; display: flex; flex-direction: column; gap: 8px;">
           <div style="display: flex; justify-content: space-between; align-items: flex-start; gap: 8px;">
-            <h4 style="font-weight: 600; color: #fff; font-size: 1.05rem;">${r.name || 'Névtelen recept'}</h4>
-            <span style="flex-shrink: 0; padding: 3px 10px; border-radius: 999px; font-size: 0.75rem; background: rgba(139,92,246,0.2); color: #c4b5fd;">${r.time || '—'}</span>
+            <h4 style="font-weight: 600; color: #fff; font-size: 1.05rem;">${escapeHtml(r.name || 'Névtelen recept')}</h4>
+            <span style="flex-shrink: 0; padding: 3px 10px; border-radius: 999px; font-size: 0.75rem; background: rgba(139,92,246,0.2); color: #c4b5fd;">${escapeHtml(r.time || '—')}</span>
           </div>
-          <p style="color: var(--text-muted); font-size: 0.875rem; flex: 1;">${r.description || ''}</p>
-          ${Array.isArray(r.uses) && r.uses.length ? `<div style="display: flex; flex-wrap: wrap; gap: 6px;">${r.uses.map(u => `<span style="padding: 3px 10px; border-radius: 999px; font-size: 0.75rem; background: rgba(34,197,94,0.12); color: #4ade80; border: 1px solid rgba(34,197,94,0.3);">${u}</span>`).join('')}</div>` : ''}
+          <p style="color: var(--text-muted); font-size: 0.875rem; flex: 1;">${escapeHtml(r.description || '')}</p>
+          ${Array.isArray(r.uses) && r.uses.length ? `<div style="display: flex; flex-wrap: wrap; gap: 6px;">${r.uses.map(u => `<span style="padding: 3px 10px; border-radius: 999px; font-size: 0.75rem; background: rgba(34,197,94,0.12); color: #4ade80; border: 1px solid rgba(34,197,94,0.3);">${escapeHtml(u)}</span>`).join('')}</div>` : ''}
           <div class="ai-to-calendar" style="margin-top: 6px; padding-top: 12px; border-top: 1px solid rgba(255,255,255,0.1); display: flex; gap: 8px; align-items: center; flex-wrap: wrap;">
             <input type="date" class="ai-recipe-date" style="font-size: 0.875rem;" value="${formatDateKey(new Date())}">
             <select class="ai-recipe-meal" style="font-size: 0.875rem;">
@@ -4742,7 +4917,7 @@ Válaszolj KIZÁRÓLAG érvényes JSON-ban, semmi más szöveg nélkül:
       } catch (err) {
         console.error('AI receptajánló hiba:', err);
         if (errorEl) {
-          errorEl.textContent = `Nem sikerült a receptajánlás: ${err.message}`;
+          errorEl.textContent = 'Nem sikerült a receptajánlás. Kérlek, próbáld újra!';
           errorEl.classList.remove('hidden');
         }
       } finally {
@@ -4892,7 +5067,7 @@ Válaszolj KIZÁRÓLAG érvényes JSON-ban, semmi más szöveg nélkül:
           <div class="p-4 rounded-xl border border-white/10 bg-white/5">
             <h4 class="font-semibold text-white mb-1">Csatlakozás meglévő családhoz</h4>
             <p class="text-sm text-[var(--text-muted)] mb-4">Add meg a meghívókódot. A jelenlegi családot automatikusan elhagyd.</p>
-            <input type="text" id="switchInviteCodeInput" class="input-bw w-full px-4 py-3 rounded-lg text-base text-uppercase tracking-widest" placeholder="Pl. FAM-482" maxlength="8" autocomplete="off">
+            <input type="text" id="switchInviteCodeInput" class="input-bw w-full px-4 py-3 rounded-lg text-base text-uppercase tracking-widest" placeholder="Pl. XXXX-XXXX-XXXX" maxlength="14" autocomplete="off">
             <p id="switchJoinError" class="hidden text-red-400 text-sm text-center min-h-[1.2em] mt-2"></p>
           </div>
           <button id="btnSwitchJoinConfirm" class="btn-bw w-full px-6 py-3 rounded-xl text-base font-semibold" disabled>Csatlakozás és váltás</button>
