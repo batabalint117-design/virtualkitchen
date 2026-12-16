@@ -2227,6 +2227,7 @@
       authStep1Choice = null;
       authStep1FamilyId = null;
       authStep1FamilyData = null;
+      localStorage.removeItem('vk_reconnect_family_name');
       
       // Reset tabs to default (Create Family)
       setAuthStep1Tab('create');
@@ -2275,7 +2276,10 @@
       
       // Update subtext based on Step 1 choice
       if (directLogin) {
-        step2Subtext.textContent = 'Jelentkezz be a fiókodba';
+        const reconnectFamilyName = localStorage.getItem('vk_reconnect_family_name');
+        step2Subtext.textContent = reconnectFamilyName
+          ? `Visszacsatlakozás a családba: ${reconnectFamilyName}`
+          : 'Visszacsatlakozás a családba';
       } else if (authStep1Choice === 'create') {
         step2Subtext.textContent = `Új család: ${authStep1FamilyData?.name || '—'}`;
       } else {
@@ -2723,6 +2727,12 @@
 
     // Main logout
     btnMainLogout.addEventListener('click', async () => {
+      const reconnectFamilyName = currentFamily?.name || '';
+      if (reconnectFamilyName) {
+        localStorage.setItem('vk_reconnect_family_name', reconnectFamilyName);
+      } else {
+        localStorage.removeItem('vk_reconnect_family_name');
+      }
       await signOut(auth);
       currentUser = null;
       currentFamilyMember = null;
@@ -2936,6 +2946,7 @@
         }
         localStorage.setItem('familyMemberName', name);
         localStorage.setItem('vk_has_registered', 'true');
+        localStorage.removeItem('vk_reconnect_family_name');
         
         hideLogin();
         showMainApp();
@@ -3324,6 +3335,7 @@
               currentFamily = null;
               if (currentFamilyMember) currentFamilyMember.familyId = null;
               localStorage.removeItem('familyId');
+              localStorage.removeItem('vk_reconnect_family_name');
               if (leaveFamilyModal) {
                 leaveFamilyModal.classList.remove('visible');
                 leaveFamilyModal.style.setProperty('display', 'none', 'important');
