@@ -988,6 +988,66 @@
       min-width: 0;
       max-width: 100%;
     }
+
+    /* Receptek / részletes elkészítés / AI elemzés */
+    .vk-recipe-card { min-width: 0; overflow-wrap: anywhere; }
+    .vk-recipe-detail-box { max-width: 640px; }
+    .vk-icon-close { width: 38px; height: 38px; border-radius: 12px; background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.12); color: #cbd5e1; cursor: pointer; flex-shrink: 0; display: inline-flex; align-items: center; justify-content: center; font-size: 1rem; line-height: 1; }
+    .vk-icon-close:hover { background: rgba(255,255,255,0.16); color: #fff; }
+    textarea.vk-modal-input { resize: vertical; min-height: 96px; box-sizing: border-box; line-height: 1.5; font-family: inherit; }
+    .vk-modal-input::placeholder { color: #64748b; }
+    .vk-recipe-detail-desc { color: #cbd5e1; font-size: 0.9rem; line-height: 1.6; margin: 12px 0 0; white-space: pre-line; overflow-wrap: anywhere; }
+    .vk-recipe-detail-section { margin-top: 18px; min-width: 0; }
+    .vk-recipe-detail-section h4 { font-size: 0.78rem; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; color: #a78bfa; margin: 0 0 10px; }
+    .vk-recipe-ingredients { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 8px; }
+    .vk-recipe-ingredients li { position: relative; padding: 9px 12px 9px 30px; border-radius: 10px; background: rgba(34,197,94,0.08); border: 1px solid rgba(34,197,94,0.22); color: #dcfce7; font-size: 0.9rem; line-height: 1.4; overflow-wrap: anywhere; }
+    .vk-recipe-ingredients li::before { content: '•'; position: absolute; left: 13px; top: 8px; color: #4ade80; font-weight: 800; }
+    .vk-recipe-steps { margin: 0; padding: 0; list-style: none; counter-reset: vkstep; display: flex; flex-direction: column; gap: 10px; }
+    .vk-recipe-steps li { counter-increment: vkstep; position: relative; padding: 10px 12px 10px 42px; border-radius: 12px; background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.08); color: #e2e8f0; font-size: 0.9rem; line-height: 1.55; overflow-wrap: anywhere; }
+    .vk-recipe-steps li::before { content: counter(vkstep); position: absolute; left: 10px; top: 10px; width: 24px; height: 24px; border-radius: 999px; background: linear-gradient(135deg,#8b5cf6,#a855f7); color: #fff; font-size: 0.75rem; font-weight: 800; display: flex; align-items: center; justify-content: center; }
+    .vk-recipe-detail-actions { display: flex; flex-wrap: wrap; gap: 10px; justify-content: flex-end; margin-top: 22px; padding-top: 16px; border-top: 1px solid rgba(255,255,255,0.1); }
+    .vk-recipe-detail-actions .vk-modal-btn { min-height: 44px; }
+    .vk-recipe-detail-actions .vk-modal-btn[disabled] { opacity: 0.55; cursor: not-allowed; }
+    .vk-recipe-detail-loading { display: flex; flex-direction: column; align-items: center; gap: 10px; padding: 28px 12px; color: #cbd5e1; text-align: center; font-size: 0.9rem; }
+    .vk-recipe-detail-error { margin-top: 14px; padding: 12px; border-radius: 12px; background: rgba(239,68,68,0.1); border: 1px solid rgba(239,68,68,0.35); color: #fca5a5; font-size: 0.85rem; display: flex; flex-direction: column; gap: 10px; align-items: flex-start; }
+    .vk-recipe-actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: auto; padding-top: 12px; border-top: 1px solid rgba(255,255,255,0.1); }
+    .vk-recipe-actions > button { min-height: 42px; padding: 9px 13px; border-radius: 11px; font-size: 0.82rem; font-weight: 600; cursor: pointer; border: 1px solid rgba(255,255,255,0.14); background: rgba(255,255,255,0.06); color: #e2e8f0; white-space: nowrap; }
+    .vk-recipe-actions > button:hover { background: rgba(255,255,255,0.13); color: #fff; }
+    .vk-recipe-actions > .vk-recipe-analyze-btn { background: rgba(139,92,246,0.18); border-color: rgba(167,139,250,0.45); color: #d8b4fe; }
+    .vk-recipe-actions > .vk-recipe-delete-btn { background: rgba(239,68,68,0.12); border-color: rgba(239,68,68,0.35); color: #fca5a5; margin-left: auto; }
+    .vk-analysis-section { margin-top: 16px; }
+    .vk-analysis-section h4 { font-size: 0.78rem; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; color: #a78bfa; margin: 0 0 10px; }
+    .vk-analysis-list { display: flex; flex-direction: column; gap: 10px; }
+    .vk-analysis-item { display: flex; flex-direction: column; gap: 10px; padding: 12px; border-radius: 12px; background: #131622; border: 1px solid rgba(255,255,255,0.1); min-width: 0; }
+    .vk-analysis-name { font-weight: 600; color: #fff; font-size: 0.92rem; overflow-wrap: anywhere; }
+    .vk-analysis-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+    .vk-analysis-btn { flex: 1 1 140px; min-height: 42px; padding: 9px 12px; border-radius: 10px; font-size: 0.82rem; font-weight: 700; cursor: pointer; border: 1px solid transparent; white-space: nowrap; }
+    .vk-analysis-btn.have { background: rgba(34,197,94,0.14); border-color: rgba(34,197,94,0.4); color: #86efac; }
+    .vk-analysis-btn.have:hover { background: rgba(34,197,94,0.25); color: #fff; }
+    .vk-analysis-btn.list { background: rgba(139,92,246,0.16); border-color: rgba(167,139,250,0.45); color: #d8b4fe; }
+    .vk-analysis-btn.list:hover { background: rgba(139,92,246,0.3); color: #fff; }
+    .vk-analysis-btn.list.is-added { background: rgba(56,189,248,0.14); border-color: rgba(56,189,248,0.4); color: #7dd3fc; }
+    .vk-analysis-chips { display: flex; flex-wrap: wrap; gap: 7px; }
+    .vk-analysis-chip { padding: 5px 10px; border-radius: 999px; font-size: 0.78rem; background: rgba(34,197,94,0.1); border: 1px solid rgba(34,197,94,0.3); color: #86efac; overflow-wrap: anywhere; }
+    .vk-analysis-ok { margin-top: 14px; padding: 14px; border-radius: 12px; background: rgba(34,197,94,0.1); border: 1px solid rgba(34,197,94,0.3); color: #86efac; font-size: 0.9rem; text-align: center; }
+    .vk-recipe-empty-note { color: #94a3b8; font-size: 0.85rem; margin: 0; }
+    #vkBottomNav .vk-tab-btn { flex: 1 1 0; min-width: 0; padding-left: 4px; padding-right: 4px; }
+    @media (max-width: 640px) {
+      .vk-modal-overlay { padding: 12px; }
+      .vk-modal-box { padding: 18px; border-radius: 18px; max-height: 92vh; }
+      .vk-modal-actions { flex-direction: column-reverse; }
+      .vk-modal-actions .vk-modal-btn { width: 100%; min-height: 46px; }
+      .vk-recipe-detail-actions { flex-direction: column-reverse; }
+      .vk-recipe-detail-actions .vk-modal-btn { width: 100%; }
+      .vk-recipe-actions > button { flex: 1 1 auto; min-height: 46px; }
+      .vk-recipe-actions > .vk-recipe-delete-btn { margin-left: 0; }
+      .vk-analysis-btn { flex: 1 1 100%; min-height: 46px; }
+      #tab-receptek .login-card, #receptekGrid .vk-recipe-card { min-width: 0; }
+    }
+    @media (max-width: 380px) {
+      #vkBottomNav .vk-tab-btn span { font-size: 0.62rem; }
+      #vkBottomNav .vk-tab-btn svg { width: 20px; height: 20px; }
+    }
   </style>
 </head>
   <body class="min-h-screen">
@@ -1383,6 +1443,7 @@
               <span id="mobileInviteCode" class="font-mono text-xs font-semibold text-white"></span>
               <button id="btnCopyMobileInviteCode" type="button" class="px-2 py-1 text-xs text-[var(--text-muted)] hover:text-white transition-colors">📋 Másolás</button>
             </div>
+            <button id="btnMenuRecipes" type="button" role="menuitem" class="vk-menu-item">Receptek</button>
             <button id="btnPushToggle" type="button" role="menuitem" class="vk-menu-item" style="justify-content: space-between; gap: 8px;">
               <span>Push értesítések</span>
               <span id="pushToggleStatus" class="text-xs font-semibold px-2 py-0.5 rounded-full bg-white/10 text-[var(--text-muted)]">Ki</span>
@@ -1413,6 +1474,10 @@
           <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 13h-7a2 2 0 0 1 0-4h7"></path><path d="M2 8h16a2 2 0 0 1 0 4H2"></path><path d="M22 8h-16a2 2 0 0 1 0-4h9"></path><path d="M14 22v-4"></path><path d="M8 22v-4"></path></svg>
           <span class="text-xs font-medium">Ötletek</span>
         </button>
+        <button data-tab="receptek" class="vk-tab-btn flex flex-col items-center gap-1 px-3 py-2 text-[var(--text-muted)] transition-colors" aria-label="Receptek">
+          <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path></svg>
+          <span class="text-xs font-medium">Receptek</span>
+        </button>
         <button data-tab="etrend" class="vk-tab-btn flex flex-col items-center gap-1 px-3 py-2 text-[var(--text-muted)] transition-colors" aria-label="Heti étrend">
           <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line></svg>
           <span class="text-xs font-medium">Étrend</span>
@@ -1435,6 +1500,10 @@
         <button data-tab="otletek" class="vk-desktop-tab flex items-center gap-2 px-4 py-2.5 rounded-lg text-[var(--text-muted)] font-medium transition-all" aria-label="Kajaötletek">
           <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 13h-7a2 2 0 0 1 0-4h7"></path><path d="M2 8h16a2 2 0 0 1 0 4H2"></path><path d="M22 8h-16a2 2 0 0 1 0-4h9"></path><path d="M14 22v-4"></path><path d="M8 22v-4"></path></svg>
           <span>Kajaötletek</span>
+        </button>
+        <button data-tab="receptek" class="vk-desktop-tab flex items-center gap-2 px-4 py-2.5 rounded-lg text-[var(--text-muted)] font-medium transition-all" aria-label="Receptek">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path></svg>
+          <span>Receptek</span>
         </button>
         <button data-tab="etrend" class="vk-desktop-tab flex items-center gap-2 px-4 py-2.5 rounded-lg text-[var(--text-muted)] font-medium transition-all" aria-label="Heti étrend">
           <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line></svg>
@@ -1689,6 +1758,28 @@
             </div>
           </article>
         </div>
+      </section>
+
+      <!-- 3.5. RECEPTEK -->
+      <section id="tab-receptek" class="vk-tab-panel hidden" role="tabpanel" aria-labelledby="tab-receptek-label">
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-6">
+          <h2 id="tab-receptek-label" class="text-2xl font-bold text-white">Receptek</h2>
+          <button id="btnAddFamilyRecipe" class="btn-bw flex items-center justify-center gap-2 px-5 py-3 rounded-xl text-base font-semibold whitespace-nowrap">
+            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+            <span>Új recept</span>
+          </button>
+        </div>
+
+        <div id="receptekEmptyState" class="login-card p-10 text-center">
+          <div class="w-20 h-20 mx-auto mb-4 rounded-2xl bg-gradient-to-br from-purple-500/20 to-pink-500/20 flex items-center justify-center">
+            <svg class="w-10 h-10 text-purple-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path></svg>
+          </div>
+          <h3 class="text-xl font-semibold mb-2 text-white">Még nincsenek mentett receptek</h3>
+          <p class="text-[var(--text-muted)] mb-6 max-w-md mx-auto">Vedd fel a saját receptjeidet, vagy mentsd el az AI által generált recepteket a „Receptek” fülre.</p>
+          <button id="receptekEmptyAddBtn" class="btn-bw px-6 py-3 rounded-xl font-semibold">Első recept felvétele</button>
+        </div>
+
+        <div id="receptekGrid" class="hidden grid grid-cols-1 sm:grid-cols-2 gap-4"></div>
       </section>
 
       <!-- 4. HAVI NAPTÁR -->
@@ -3415,6 +3506,16 @@
         }, err => console.error('Családtagok élő szinkron hiba:', err));
         familyLiveUnsubscribers.push(unsubMembers);
       } catch (err) { console.error('Családtagok élő szinkron hiba:', err); }
+
+      try {
+        const unsubRecipes = onSnapshot(collection(db, 'families', familyId, 'recipes'), (snap) => {
+          familyRecipes = snap.docs.map(docSnap => ({ id: docSnap.id, ...docSnap.data() }))
+            .sort((a, b) => String(b.createdAt || '').localeCompare(String(a.createdAt || '')));
+          try { localStorage.setItem(`vk_receptek_${familyId}`, JSON.stringify(familyRecipes)); } catch {}
+          renderReceptek();
+        }, err => console.error('Receptek élő szinkron hiba:', err));
+        familyLiveUnsubscribers.push(unsubRecipes);
+      } catch (err) { console.error('Receptek élő szinkron hiba:', err); }
     }
 
     if (btnMainMenu && mainMenuDropdown) {
@@ -3434,6 +3535,11 @@
         }
         if (e.target.closest('#btnFamilyMembers')) {
           openFamilyMembersModal();
+          return;
+        }
+        if (e.target.closest('#btnMenuRecipes')) {
+          switchTab('receptek');
+          closeMainMenu();
           return;
         }
         if (e.target.closest('button')) closeMainMenu();
@@ -3937,6 +4043,7 @@
         kamra: document.getElementById('tab-kamra'),
         lista: document.getElementById('tab-lista'),
         otletek: document.getElementById('tab-otletek'),
+        receptek: document.getElementById('tab-receptek'),
         etrend: document.getElementById('tab-etrend')
       };
       bottomNavBtns = document.querySelectorAll('#vkBottomNav .vk-tab-btn');
@@ -3948,6 +4055,8 @@
     let kamraItems = [];
     let listaItems = [];
     let otletekRecipes = [];
+    let familyRecipes = [];
+    let aiRecipesCache = [];
     // Havi naptár (meal plan) - kulcs: YYYY-MM-DD, érték: { ebéd, vacsora, megjegyzés }
     let mealPlan = {};
     let calendarCursor = new Date();
@@ -4260,6 +4369,7 @@
         case 'kamra': renderKamra(); break;
         case 'lista': renderLista(); break;
         case 'otletek': renderOtletek(); break;
+        case 'receptek': renderReceptek(); break;
         case 'etrend': renderCalendar(); break;
       }
       updateHeroStats();
@@ -5712,22 +5822,77 @@
       return `${pantryLine}${extra ? ` Kívánság: ${extra}.` : ''}${emptyGuidance}
 Adj PONTOSAN 3 rövid magyar receptet${hasPantry ? ', főleg a kamra alapanyagokból' : ''}.
 Válaszolj KIZÁRÓLAG érvényes JSON-ban, semmi más szöveg, magyarázat vagy markdown kódblokk nélkül:
-{"recipes":[{"name":"...","time":"...","description":"...","uses":["alapanyag"]}]}
-"time" pl. "25 perc", "description" max. 2-3 mondat, "uses" a felhasznált alapanyagok. Minden magyarul.`;
+{"recipes":[{"name":"...","time":"...","description":"...","uses":["alapanyag"],"ingredients":["mennyiség + alapanyag"],"steps":["1. lépés...","2. lépés..."]}]}
+"time" pl. "25 perc", "description" max. 2-3 mondat, "uses" a felhasznált alapanyagok neve, "ingredients" a pontos mennyiségekkel, "steps" legalább 4 rövid elkészítési lépés. Minden magyarul.`;
     }
-    
+
+    function normalizeIngredientArray(raw) {
+      if (raw == null) return [];
+      let arr = raw;
+      if (typeof raw === 'string') arr = raw.split(/\r?\n|,|;/);
+      if (!Array.isArray(arr)) arr = [arr];
+      const out = [];
+      for (const item of arr) {
+        if (item == null) continue;
+        let text = '';
+        if (typeof item === 'string') {
+          text = item.replace(/^[-•*]\s*/, '').trim();
+        } else if (typeof item === 'object') {
+          const name = item.name || item.item || item.nev || item.név || item.alapanyag || item.ingredient || '';
+          const amount = item.amount || item.qty || item.quantity || item.mennyiseg || item.mennyiség || item.unit || '';
+          text = [amount, name].filter(Boolean).join(' ').trim();
+        }
+        if (text) out.push(text);
+      }
+      return [...new Set(out)];
+    }
+
+    function normalizeSteps(raw) {
+      if (raw == null) return [];
+      let arr = raw;
+      if (typeof raw === 'string') {
+        const text = raw.trim();
+        if (!text) return [];
+        const lines = text.split(/\r?\n/).map(s => s.trim()).filter(Boolean);
+        if (lines.length > 1) arr = lines;
+        else arr = text.split(/\s*(?=\d+[.)]\s)/).map(s => s.trim()).filter(Boolean);
+      }
+      if (!Array.isArray(arr)) arr = [arr];
+      const out = [];
+      for (const item of arr) {
+        let text = '';
+        if (typeof item === 'string') text = item;
+        else if (item && typeof item === 'object') text = item.text || item.step || item.description || item.instruction || '';
+        text = String(text || '').replace(/^\s*(?:\d+[.)]\s*|[-•*]\s*)/, '').trim();
+        if (text) out.push(text);
+      }
+      return out;
+    }
+
     function normalizeAiRecipe(r) {
-      if (typeof r === 'string') return { name: r.trim(), time: '', description: '', uses: [] };
+      if (typeof r === 'string') return { name: r.trim(), time: '', description: '', uses: [], ingredients: [], steps: [] };
       if (!r || typeof r !== 'object') return null;
       const name = r.name || r.title || r.nev || r.név || r.recipeName || r.recipe || '';
       const time = r.time || r.idő || r.ido || r.duration || r.prepTime || r.prep_time || '';
       const description = r.description || r.desc || r.leiras || r.leírás || r.summary || '';
-      let uses = r.uses ?? r.ingredients ?? r.hozzavalok ?? r.hozzávalók ?? r.items ?? r.alapanyagok ?? [];
+      let uses = r.uses ?? r.items ?? r.alapanyagok ?? [];
       if (typeof uses === 'string') uses = uses.split(/[,;\n]/);
       if (!Array.isArray(uses)) uses = [];
       uses = uses.map(u => typeof u === 'string' ? u.trim() : (u?.name || u?.item || u?.nev || '')).filter(Boolean);
-      if (!name && !description) return null;
-      return { name: String(name || 'Névtelen recept'), time: String(time || ''), description: String(description || ''), uses };
+      const ingredients = normalizeIngredientArray(r.ingredients ?? r.hozzavalok ?? r.hozzávalók ?? []);
+      if (!uses.length && ingredients.length) {
+        uses = ingredients.map(line => ingredientBaseName(line)).filter(Boolean);
+      }
+      const steps = normalizeSteps(r.steps ?? r.stepByStep ?? r.instructions ?? r.elkeszites ?? r.elkészítés ?? r.elkeszitesi_lepesek ?? r.lépések ?? r.method ?? r.preparation ?? []);
+      if (!name && !description && !steps.length && !ingredients.length) return null;
+      return {
+        name: String(name || 'Névtelen recept'),
+        time: String(time || ''),
+        description: String(description || ''),
+        uses,
+        ingredients,
+        steps
+      };
     }
 
     function stripMarkdownJsonFences(text) {
@@ -5791,7 +5956,7 @@ Válaszolj KIZÁRÓLAG érvényes JSON-ban, semmi más szöveg, magyarázat vagy
       return { recipes: [], salvaged: false, error: lastErr };
     }
 
-    const AI_RECIPE_SYSTEM_PROMPT = 'Te egy magyar receptajánló asszisztens vagy. Mindig KIZÁRÓLAG érvényes JSON-t adj vissza, markdown kódblokk és minden egyéb szöveg nélkül. A válasz pontosan ilyen szerkezetű legyen: {"recipes":[{"name":"...","time":"...","description":"...","uses":["alapanyag"]}]}. Minden mező magyar nyelven legyen, és pontosan 3 receptet adj.';
+    const AI_RECIPE_SYSTEM_PROMPT = 'Te egy magyar receptajánló asszisztens vagy. Mindig KIZÁRÓLAG érvényes JSON-t adj vissza, markdown kódblokk és minden egyéb szöveg nélkül. A válasz pontosan ilyen szerkezetű legyen: {"recipes":[{"name":"...","time":"...","description":"...","uses":["alapanyag"],"ingredients":["mennyiség + alapanyag"],"steps":["1. lépés","2. lépés"]}]}. Minden mező magyar nyelven legyen, és pontosan 3 receptet adj.';
 
     async function sendAiProxyRequest(payload) {
       let res;
@@ -5844,7 +6009,7 @@ Válaszolj KIZÁRÓLAG érvényes JSON-ban, semmi más szöveg, magyarázat vagy
       const buildPayload = (useJsonMode) => {
         const generationConfig = {
           thinkingConfig: { thinkingBudget: 0 },
-          maxOutputTokens: 1600,
+          maxOutputTokens: 3200,
           temperature: 0.3
         };
         if (useJsonMode) generationConfig.responseMimeType = 'application/json';
@@ -5903,6 +6068,7 @@ Válaszolj KIZÁRÓLAG érvényes JSON-ban, semmi más szöveg, magyarázat vagy
     function renderAiRecipes(recipes) {
       const container = document.getElementById('aiRecipeResults');
       if (!container) return;
+      aiRecipesCache = Array.isArray(recipes) ? recipes : [];
       container.innerHTML = recipes.map((r, idx) => `
         <article data-ai-recipe-index="${idx}" style="background: #131622; border: 1px solid rgba(255,255,255,0.1); border-radius: 14px; padding: 18px; display: flex; flex-direction: column; gap: 8px;">
           <div style="display: flex; justify-content: space-between; align-items: flex-start; gap: 8px;">
@@ -5911,6 +6077,9 @@ Válaszolj KIZÁRÓLAG érvényes JSON-ban, semmi más szöveg, magyarázat vagy
           </div>
           <p style="color: var(--text-muted); font-size: 0.875rem; flex: 1;">${escapeHtml(r.description || '')}</p>
           ${Array.isArray(r.uses) && r.uses.length ? `<div style="display: flex; flex-wrap: wrap; gap: 6px;">${r.uses.map(u => `<span style="padding: 3px 10px; border-radius: 999px; font-size: 0.75rem; background: rgba(34,197,94,0.12); color: #4ade80; border: 1px solid rgba(34,197,94,0.3);">${escapeHtml(u)}</span>`).join('')}</div>` : ''}
+          <div class="ai-recipe-cook-row" style="display: flex; gap: 8px; flex-wrap: wrap; margin-top: 4px;">
+            <button type="button" class="btn-bw ai-recipe-cook-btn" style="flex: 1 1 auto; min-height: 44px; padding: 10px 16px; border-radius: 10px; font-size: 0.9rem; font-weight: 700;">Elkészítés</button>
+          </div>
           <div class="ai-to-calendar" style="margin-top: 6px; padding-top: 12px; border-top: 1px solid rgba(255,255,255,0.1); display: flex; gap: 8px; align-items: center; flex-wrap: wrap;">
             <input type="date" class="ai-recipe-date" style="font-size: 0.875rem;" value="${formatDateKey(new Date())}">
             <select class="ai-recipe-meal" style="font-size: 0.875rem;">
@@ -5924,6 +6093,9 @@ Válaszolj KIZÁRÓLAG érvényes JSON-ban, semmi más szöveg, magyarázat vagy
       
       container.querySelectorAll('article').forEach((article, idx) => {
         const recipe = recipes[idx];
+        article.querySelector('.ai-recipe-cook-btn')?.addEventListener('click', () => {
+          openRecipeDetailModal(recipe, 'ai');
+        });
         article.querySelector('.ai-recipe-to-calendar-btn')?.addEventListener('click', () => {
           const dateKey = article.querySelector('.ai-recipe-date')?.value;
           const meal = article.querySelector('.ai-recipe-meal')?.value || 'vacsora';
@@ -6002,6 +6174,700 @@ Válaszolj KIZÁRÓLAG érvényes JSON-ban, semmi más szöveg, magyarázat vagy
       });
     });
     
+    // ---- Receptek (családi receptek) + részletes elkészítés + AI elemzés ----
+    const INGREDIENT_UNIT_WORDS = ['db','darab','kg','dkg','dekagramm','g','gramm','l','liter','dl','ml','csomag','doboz','üveg','konzerv','csomó','csokor','fej','gerezd','szál','szelet','kanál','evőkanál','teáskanál','kávéskanál','csésze','pohár','késhegynyi','csipet','bögre','adag'];
+
+    function normalizeFoodName(str) {
+      return String(str || '').toLowerCase()
+        .normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+        .replace(/[^a-z0-9\s]/g, ' ')
+        .replace(/\s+/g, ' ').trim();
+    }
+
+    function parseIngredient(line) {
+      let s = String(line || '').trim().replace(/^[-•*]\s*/, '');
+      const original = s;
+      let qty = null, unit = '';
+      const m = s.match(/^((?:\d+\/\d+)|(?:\d+(?:[.,]\d+)?(?:\s*[-–]\s*\d+(?:[.,]\d+)?)?))\s*([a-záéíóöőúüű]+)?\.?\s*(.*)$/i);
+      if (m) {
+        const maybeUnit = (m[2] || '').toLowerCase();
+        const qtyNum = m[1].includes('/')
+          ? (() => { const p = m[1].split('/'); const a = parseFloat(p[0]), b = parseFloat(p[1]); return b ? a / b : a; })()
+          : parseFloat(String(m[1]).replace(',', '.'));
+        if (maybeUnit && INGREDIENT_UNIT_WORDS.includes(maybeUnit)) {
+          qty = qtyNum;
+          unit = maybeUnit;
+          s = (m[3] || '').trim();
+        } else if (!m[2] && m[3]) {
+          qty = qtyNum;
+          s = m[3].trim();
+        } else if (m[2] && !m[3]) {
+          qty = qtyNum;
+          s = m[2].trim();
+        } else if (m[2] && m[3]) {
+          qty = qtyNum;
+          s = `${m[2]} ${m[3]}`.trim();
+        }
+      }
+      const name = (s || original).replace(/\s*\(.*?\)\s*/g, ' ').replace(/\s+/g, ' ').trim() || original;
+      return { qty, unit, name };
+    }
+
+    function ingredientBaseName(line) {
+      return parseIngredient(line).name;
+    }
+
+    function toDisplayName(name) {
+      const cleaned = String(name || '').trim().replace(/\s+/g, ' ');
+      if (!cleaned) return '';
+      return cleaned.charAt(0).toUpperCase() + cleaned.slice(1);
+    }
+
+    function getRecipeIngredients(recipe) {
+      if (!recipe) return [];
+      if (Array.isArray(recipe.ingredients) && recipe.ingredients.length) return normalizeIngredientArray(recipe.ingredients);
+      if (typeof recipe.ingredients === 'string' && recipe.ingredients.trim()) return normalizeIngredientArray(recipe.ingredients);
+      if (Array.isArray(recipe.uses)) return normalizeIngredientArray(recipe.uses);
+      return [];
+    }
+
+    function getRecipeSteps(recipe) {
+      if (!recipe) return [];
+      const steps = normalizeSteps(recipe.steps);
+      if (steps.length) return steps;
+      const desc = String(recipe.description || '').trim();
+      if (!desc) return [];
+      const lines = desc.split(/\r?\n/).map(s => s.trim()).filter(Boolean);
+      if (lines.length > 1) return normalizeSteps(lines);
+      return [];
+    }
+
+    function findPantryItemByName(name, includeZero = true) {
+      const norm = normalizeFoodName(ingredientBaseName(name));
+      if (!norm) return null;
+      return kamraItems.find(item => {
+        const qty = Number(item.qty ?? item.quantity ?? item.mennyiseg ?? 0) || 0;
+        if (!includeZero && qty <= 0) return false;
+        const pn = normalizeFoodName(item.name || item.nev || '');
+        if (!pn) return false;
+        if (pn === norm) return true;
+        const phraseIn = (a, b) => b && (a === b || a.startsWith(b + ' ') || a.endsWith(' ' + b) || a.includes(' ' + b + ' '));
+        return phraseIn(norm, pn) || phraseIn(pn, norm);
+      }) || null;
+    }
+
+    function analyzeRecipeIngredients(recipe) {
+      const lines = getRecipeIngredients(recipe);
+      const missing = [];
+      const available = [];
+      const seen = new Set();
+      lines.forEach(line => {
+        const base = ingredientBaseName(line);
+        const key = normalizeFoodName(base);
+        if (!key || seen.has(key)) return;
+        seen.add(key);
+        const match = findPantryItemByName(base, false);
+        if (match) available.push({ line, base, pantry: match });
+        else missing.push({ line, base });
+      });
+      return { missing, available };
+    }
+
+    function isOnShoppingList(name) {
+      const norm = normalizeFoodName(ingredientBaseName(name));
+      if (!norm) return false;
+      return listaItems.some(item => {
+        if (item.checked) return false;
+        const n = normalizeFoodName(ingredientBaseName(item.name || ''));
+        if (!n) return false;
+        if (n === norm) return true;
+        const phraseIn = (a, b) => b && (a === b || a.startsWith(b + ' ') || a.endsWith(' ' + b) || a.includes(' ' + b + ' '));
+        return phraseIn(norm, n) || phraseIn(n, norm);
+      });
+    }
+
+    function addIngredientToPantryFromRecipe(line) {
+      const parsed = parseIngredient(line);
+      const displayName = toDisplayName(parsed.name || ingredientBaseName(line) || line);
+      if (!displayName) return;
+      const existing = findPantryItemByName(displayName, true);
+      if (existing) {
+        const cur = Number(existing.qty ?? existing.quantity ?? existing.mennyiseg ?? 0) || 0;
+        existing.qty = cur > 0 ? cur : (parsed.qty || 1);
+        if (parsed.unit && !existing.unit) existing.unit = parsed.unit;
+      } else {
+        kamraItems.push({
+          id: 'kamra-' + Date.now() + '-' + Math.random().toString(36).slice(2, 9),
+          name: displayName,
+          category: guessKamraCategory(displayName),
+          qty: parsed.qty || 1,
+          unit: parsed.unit || 'db',
+          expiry: null
+        });
+      }
+      renderKamra();
+      updateHeroStats();
+      persistKamra();
+      showToast(`„${displayName}” a kamrába került`, 'success');
+    }
+
+    function addIngredientToShoppingListFromRecipe(line) {
+      const parsed = parseIngredient(line);
+      const displayName = toDisplayName(parsed.name || ingredientBaseName(line) || line);
+      if (!displayName) return;
+      if (isOnShoppingList(displayName)) {
+        showToast(`„${displayName}” már a bevásárlólistán van`, 'info');
+        return;
+      }
+      listaItems.push({
+        id: 'lista-' + Date.now() + '-' + Math.random().toString(36).slice(2, 9),
+        name: displayName,
+        qty: parsed.qty || 1,
+        unit: parsed.unit || 'db',
+        section: guessListaSection(displayName),
+        checked: false
+      });
+      renderLista();
+      updateHeroStats();
+      persistLista();
+      showToast(`„${displayName}” felkerült a bevásárlólistára`, 'success');
+    }
+
+    function loadFamilyRecipesLocal(familyId) {
+      if (!familyId) return;
+      try {
+        const raw = localStorage.getItem(`vk_receptek_${familyId}`);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed)) familyRecipes = parsed;
+        }
+      } catch {}
+    }
+
+    function persistFamilyRecipesLocal() {
+      const familyId = getActiveFamilyId();
+      if (!familyId) return;
+      try { localStorage.setItem(`vk_receptek_${familyId}`, JSON.stringify(familyRecipes)); } catch {}
+    }
+
+    function renderReceptek() {
+      const grid = document.getElementById('receptekGrid');
+      const emptyEl = document.getElementById('receptekEmptyState');
+      if (!grid || !emptyEl) return;
+      const recipes = Array.isArray(familyRecipes) ? familyRecipes : [];
+      if (!recipes.length) {
+        grid.classList.add('hidden');
+        grid.innerHTML = '';
+        emptyEl.classList.remove('hidden');
+        return;
+      }
+      emptyEl.classList.add('hidden');
+      grid.classList.remove('hidden');
+      grid.innerHTML = recipes.map(r => {
+        const name = r.name || 'Névtelen recept';
+        const desc = r.description || '';
+        const ingredients = getRecipeIngredients(r);
+        const steps = getRecipeSteps(r);
+        const time = r.time || (r.prepTime ? `${r.prepTime} perc` : '');
+        const isAi = r.source === 'ai';
+        const sourceLabel = isAi ? 'AI recept' : 'Saját recept';
+        const sourceClass = isAi ? 'bg-purple-500/20 text-purple-300' : 'bg-green-500/20 text-green-300';
+        const preview = ingredients.slice(0, 6);
+        return `<article class="vk-recipe-card login-card p-5 flex flex-col" data-family-recipe-id="${escapeHtml(r.id)}">
+          <div class="flex items-start justify-between gap-3 mb-2">
+            <h3 class="font-semibold text-white text-lg" style="margin:0; min-width:0;">${escapeHtml(name)}</h3>
+          </div>
+          <div class="flex items-center gap-2 flex-wrap mb-2">
+            <span class="vk-badge px-2 py-0.5 rounded-full text-xs font-medium ${sourceClass}">${sourceLabel}</span>
+            ${time ? `<span class="vk-badge px-2 py-0.5 rounded-full text-xs font-medium bg-blue-500/20 text-blue-300">${escapeHtml(time)}</span>` : ''}
+            ${steps.length ? `<span class="vk-badge px-2 py-0.5 rounded-full text-xs font-medium bg-yellow-500/20 text-yellow-300">${steps.length} lépés</span>` : ''}
+          </div>
+          <p class="text-[var(--text-muted)] text-sm mb-3" style="flex:1; white-space:pre-line; overflow-wrap:anywhere;">${escapeHtml(desc || 'Nincs leírás')}</p>
+          ${preview.length ? `<div class="flex flex-wrap gap-1.5 mb-3">${preview.map(i => `<span style="padding:3px 9px;border-radius:999px;font-size:0.74rem;background:rgba(34,197,94,0.1);border:1px solid rgba(34,197,94,0.28);color:#86efac;overflow-wrap:anywhere;">${escapeHtml(i)}</span>`).join('')}${ingredients.length > preview.length ? `<span style="padding:3px 9px;border-radius:999px;font-size:0.74rem;background:rgba(255,255,255,0.06);color:#cbd5e1;">+${ingredients.length - preview.length}</span>` : ''}</div>` : ''}
+          <div class="vk-recipe-actions">
+            <button type="button" data-recipe-action="detail">Elkészítés</button>
+            <button type="button" class="vk-recipe-analyze-btn" data-recipe-action="analyze">AI elemzés</button>
+            <button type="button" class="vk-recipe-delete-btn" data-recipe-action="delete">Törlés</button>
+          </div>
+        </article>`;
+      }).join('');
+    }
+
+    async function addFamilyRecipe(recipe, options = {}) {
+      const notify = options.notify !== false;
+      const familyId = getActiveFamilyId();
+      const data = {
+        name: String(recipe.name || '').trim(),
+        description: String(recipe.description || '').trim(),
+        ingredients: getRecipeIngredients(recipe),
+        steps: getRecipeSteps(recipe),
+        uses: Array.isArray(recipe.uses) ? recipe.uses : [],
+        time: String(recipe.time || ''),
+        source: recipe.source || 'manual',
+        author: currentFamilyMember?.name || 'Ismeretlen',
+        createdAt: new Date().toISOString()
+      };
+      if (!data.name) {
+        showToast('Kérlek, add meg a recept nevét!', 'warning');
+        return null;
+      }
+      let saved = null;
+      if (familyId && typeof db !== 'undefined' && typeof addDoc !== 'undefined' && typeof collection !== 'undefined') {
+        try {
+          const ref = await addDoc(collection(db, 'families', familyId, 'recipes'), data);
+          saved = { id: ref.id, ...data };
+        } catch (err) {
+          console.error('Recept mentési hiba:', err);
+        }
+      }
+      if (!saved) {
+        saved = { id: 'local-' + Date.now() + '-' + Math.random().toString(36).slice(2, 9), ...data };
+        showToast('A recept helyben mentve (a felhő szinkron nem elérhető)', 'warning');
+      } else {
+        showToast(`„${data.name}” elmentve a Receptek közé`, 'success');
+      }
+      if (!familyRecipes.some(r => r.id === saved.id)) {
+        familyRecipes.unshift(saved);
+        persistFamilyRecipesLocal();
+        renderReceptek();
+      }
+      if (notify) {
+        sendFamilyNotification('Új recept', `„${data.name}” felkerült a Receptek fülre`);
+      }
+      return saved;
+    }
+
+    async function deleteFamilyRecipe(id) {
+      const recipe = familyRecipes.find(r => r.id === id);
+      if (!recipe) return;
+      const ok = await showConfirm('Recept törlése', `Biztosan törlöd a(z) „${recipe.name || 'recept'}” receptet?`, { danger: true, okText: 'Törlés' });
+      if (!ok) return;
+      familyRecipes = familyRecipes.filter(r => r.id !== id);
+      persistFamilyRecipesLocal();
+      renderReceptek();
+      const familyId = getActiveFamilyId();
+      if (familyId && !String(id).startsWith('local-') && typeof db !== 'undefined' && typeof deleteDoc !== 'undefined') {
+        try {
+          await deleteDoc(doc(db, 'families', familyId, 'recipes', id));
+        } catch (err) {
+          console.error('Recept törlési hiba:', err);
+          showToast('A recept törlése nem sikerült a felhőből', 'error');
+        }
+      }
+      showToast('Recept törölve', 'success');
+    }
+
+    function needsRecipeExpansion(recipe) {
+      if (!recipe || recipe._expanded) return false;
+      const ingredients = getRecipeIngredients(recipe);
+      const steps = normalizeSteps(recipe.steps);
+      if (!ingredients.length) return true;
+      if (steps.length >= 2) return false;
+      return true;
+    }
+
+    const AI_RECIPE_DETAIL_SYSTEM_PROMPT = 'Te egy magyar szakács és receptíró vagy. Mindig KIZÁRÓLAG érvényes JSON-t adj vissza, markdown kódblokk és minden egyéb szöveg nélkül. A válasz szerkezete: {"recipes":[{"name":"...","time":"...","description":"...","ingredients":["mennyiség + alapanyag"],"steps":["1. lépés","2. lépés"]}]}. Minden magyar nyelven legyen, a steps legalább 4 részletes lépést tartalmazzon.';
+
+    function buildRecipeDetailPrompt(recipe) {
+      const name = recipe.name || 'Recept';
+      const knownIngredients = getRecipeIngredients(recipe).join(', ');
+      const desc = recipe.description || '';
+      return `Készíts RÉSZLETES magyar elkészítési útmutatót ehhez a recepthez: "${name}".${desc ? ` Eddigi leírás: ${desc}.` : ''}${knownIngredients ? ` Ismert hozzávalók: ${knownIngredients}.` : ''}
+Adj pontos hozzávalólistát mennyiségekkel és lépésenkénti, könnyen követhető elkészítési útmutatót.
+Válaszolj KIZÁRÓLAG érvényes JSON-ban:
+{"recipes":[{"name":"${name}","time":"...","description":"...","ingredients":["mennyiség + alapanyag"],"steps":["1. lépés...","2. lépés..."]}]}
+A "steps" legalább 4 lépés legyen. Minden magyarul.`;
+    }
+
+    function parseRecipeDetailText(text) {
+      const cleaned = stripMarkdownJsonFences(text);
+      if (!cleaned) return null;
+      const tryParse = (str) => { try { return JSON.parse(str); } catch { return null; } };
+      let parsed = tryParse(cleaned);
+      if (!parsed) {
+        const first = cleaned.indexOf('{');
+        const last = cleaned.lastIndexOf('}');
+        if (first >= 0 && last > first) parsed = tryParse(cleaned.slice(first, last + 1));
+      }
+      if (parsed) {
+        const arr = Array.isArray(parsed) ? parsed : (Array.isArray(parsed.recipes) ? parsed.recipes : [parsed]);
+        for (const item of arr) {
+          const r = normalizeAiRecipe(item);
+          if (r && (r.steps.length || r.ingredients.length || r.description)) return r;
+        }
+      }
+      const fallback = parseAiRecipesText(text);
+      if (fallback.recipes.length) return fallback.recipes[0];
+      return null;
+    }
+
+    async function callAIForRecipeDetail(recipe) {
+      const prompt = buildRecipeDetailPrompt(recipe);
+      const buildPayload = (useJsonMode) => {
+        const generationConfig = {
+          thinkingConfig: { thinkingBudget: 0 },
+          maxOutputTokens: 2200,
+          temperature: 0.4
+        };
+        if (useJsonMode) generationConfig.responseMimeType = 'application/json';
+        return {
+          system: AI_RECIPE_DETAIL_SYSTEM_PROMPT,
+          systemInstruction: { parts: [{ text: AI_RECIPE_DETAIL_SYSTEM_PROMPT }] },
+          contents: [{ role: 'user', parts: [{ text: prompt }] }],
+          generationConfig
+        };
+      };
+      let lastError = null;
+      for (const useJsonMode of [true, false]) {
+        let response;
+        try {
+          response = await sendAiProxyRequest(buildPayload(useJsonMode));
+        } catch (err) {
+          const errText = `${err?.detail || ''} ${err?.message || ''}`;
+          const isJsonValidationError = err?.status === 400 && /failed to validate json/i.test(errText);
+          if (useJsonMode && isJsonValidationError) {
+            lastError = err;
+            continue;
+          }
+          throw err;
+        }
+        const text = extractAiResponseText(response.data);
+        if (!text || !String(text).trim()) {
+          lastError = new Error('Az AI üres választ adott.');
+          if (useJsonMode) continue;
+          throw lastError;
+        }
+        const detail = parseRecipeDetailText(text);
+        if (detail && (detail.steps.length || detail.ingredients.length || detail.description)) {
+          return detail;
+        }
+        lastError = new Error('Az AI válasza nem értelmezhető.');
+        if (useJsonMode) continue;
+      }
+      throw lastError || new Error('Nem sikerült részletes elkészítést kérni.');
+    }
+
+    let activeDetailRecipe = null;
+    let activeDetailSource = 'recipes';
+    let activeAnalysisRecipe = null;
+
+    function renderRecipeDetailContent() {
+      const content = document.getElementById('recipeDetailContent');
+      if (!content) return;
+      const recipe = activeDetailRecipe;
+      if (!recipe) { content.innerHTML = ''; return; }
+      const ingredients = getRecipeIngredients(recipe);
+      const steps = getRecipeSteps(recipe);
+      const isAiSource = activeDetailSource === 'ai';
+      const saved = !!recipe._savedRecipeId;
+      const expanding = !!recipe._expanding;
+      const expandError = recipe._expandError || '';
+      const sourceLabel = isAiSource || recipe.source === 'ai' ? 'AI recept' : 'Saját recept';
+      content.innerHTML = `
+        <div class="flex items-start justify-between gap-3 mb-2">
+          <div class="min-w-0">
+            <span class="vk-badge px-2 py-0.5 rounded-full text-xs font-medium ${isAiSource || recipe.source === 'ai' ? 'bg-purple-500/20 text-purple-300' : 'bg-green-500/20 text-green-300'}">${sourceLabel}</span>
+            <h3 id="recipeDetailTitle" class="vk-modal-title mt-2" style="margin-bottom:0; overflow-wrap:anywhere;">${escapeHtml(recipe.name || 'Recept')}</h3>
+          </div>
+          <button type="button" class="vk-icon-close" data-detail-action="close" aria-label="Bezárás">✕</button>
+        </div>
+        ${recipe.time ? `<p class="vk-modal-subtitle" style="margin-bottom:0;">⏱ ${escapeHtml(recipe.time)}</p>` : ''}
+        ${expanding ? `<div class="vk-recipe-detail-loading"><div class="inline-block animate-spin" style="width:24px;height:24px;border:2px solid #a855f7;border-top-color:transparent;border-radius:999px;"></div><p>Részletes elkészítés készül...</p></div>` : `
+          ${recipe.description ? `<p class="vk-recipe-detail-desc">${escapeHtml(recipe.description)}</p>` : ''}
+          <div class="vk-recipe-detail-section">
+            <h4>Hozzávalók</h4>
+            ${ingredients.length ? `<ul class="vk-recipe-ingredients">${ingredients.map(i => `<li>${escapeHtml(i)}</li>`).join('')}</ul>` : `<p class="vk-recipe-empty-note">Nincs megadott hozzávaló.</p>`}
+          </div>
+          <div class="vk-recipe-detail-section">
+            <h4>Elkészítés lépésenként</h4>
+            ${steps.length ? `<ol class="vk-recipe-steps">${steps.map(s => `<li>${escapeHtml(s)}</li>`).join('')}</ol>` : `<p class="vk-recipe-empty-note">Még nincs részletes lépésenkénti útmutató.</p>`}
+          </div>
+          ${expandError ? `<div class="vk-recipe-detail-error"><span>${escapeHtml(expandError)}</span><button type="button" class="vk-analysis-btn list" data-detail-action="retry" style="flex:0 0 auto;">Újrapróbálom</button></div>` : ''}
+        `}
+        <div class="vk-recipe-detail-actions">
+          ${isAiSource ? `<button type="button" class="vk-modal-btn confirm" data-detail-action="save" ${saved || expanding ? 'disabled' : ''}>${saved ? 'Mentve ✓' : 'Mentés a Receptekbe'}</button>` : ''}
+          <button type="button" class="vk-modal-btn cancel" data-detail-action="analyze" ${expanding ? 'disabled' : ''}>AI elemzés</button>
+          <button type="button" class="vk-modal-btn cancel" data-detail-action="close">Bezárás</button>
+        </div>
+      `;
+    }
+
+    async function expandRecipeDetails(recipe) {
+      if (!recipe || recipe._expanding) return;
+      recipe._expanding = true;
+      recipe._expandError = '';
+      if (activeDetailRecipe === recipe) renderRecipeDetailContent();
+      try {
+        const detailed = await callAIForRecipeDetail(recipe);
+        if (detailed) {
+          if (detailed.description && (!recipe.description || detailed.description.length > String(recipe.description).length)) {
+            recipe.description = detailed.description;
+          }
+          if (detailed.ingredients && detailed.ingredients.length) recipe.ingredients = detailed.ingredients;
+          if (detailed.steps && detailed.steps.length) recipe.steps = detailed.steps;
+          if (detailed.time && !recipe.time) recipe.time = detailed.time;
+          if ((!Array.isArray(recipe.uses) || !recipe.uses.length) && Array.isArray(recipe.ingredients) && recipe.ingredients.length) {
+            recipe.uses = recipe.ingredients.map(x => ingredientBaseName(x)).filter(Boolean);
+          }
+          recipe._expanded = true;
+        }
+      } catch (err) {
+        console.error('Részletes recept lekérése hiba:', err);
+        recipe._expandError = `Nem sikerült részletes elkészítést kérni.${err?.message ? ` (${err.message})` : ''}`;
+      } finally {
+        recipe._expanding = false;
+        if (activeDetailRecipe === recipe) renderRecipeDetailContent();
+      }
+    }
+
+    function openRecipeDetailModal(recipe, source = 'recipes') {
+      if (!recipe) return;
+      activeDetailRecipe = recipe;
+      activeDetailSource = source;
+      renderRecipeDetailContent();
+      const modal = document.getElementById('recipeDetailModal');
+      modal?.classList.add('visible');
+      if (source === 'ai' && needsRecipeExpansion(recipe)) {
+        expandRecipeDetails(recipe);
+      }
+    }
+
+    function closeRecipeDetailModal() {
+      const modal = document.getElementById('recipeDetailModal');
+      modal?.classList.remove('visible');
+      activeDetailRecipe = null;
+      activeDetailSource = 'recipes';
+    }
+
+    async function saveActiveAiRecipe() {
+      const recipe = activeDetailRecipe;
+      if (!recipe || recipe._saving) return;
+      if (needsRecipeExpansion(recipe) && !recipe._expandError) await expandRecipeDetails(recipe);
+      recipe._saving = true;
+      renderRecipeDetailContent();
+      try {
+        const saved = await addFamilyRecipe({
+          name: recipe.name,
+          description: recipe.description,
+          ingredients: getRecipeIngredients(recipe),
+          steps: getRecipeSteps(recipe),
+          uses: recipe.uses,
+          time: recipe.time,
+          source: 'ai'
+        });
+        if (saved) recipe._savedRecipeId = saved.id;
+      } finally {
+        recipe._saving = false;
+        if (activeDetailRecipe === recipe) renderRecipeDetailContent();
+      }
+    }
+
+    function renderRecipeAnalysisBody() {
+      const body = document.getElementById('recipeAnalysisBody');
+      const subtitle = document.getElementById('recipeAnalysisSubtitle');
+      if (!body || !activeAnalysisRecipe) return;
+      const { missing, available } = analyzeRecipeIngredients(activeAnalysisRecipe);
+      if (subtitle) {
+        subtitle.textContent = missing.length
+          ? `${missing.length} alapanyag hiányzik a kamrából · ${available.length} van itthon`
+          : (available.length ? `Minden hozzávaló megvan itthon (${available.length} tétel)` : 'Ehhez a recepthez nincsenek megadott hozzávalók.');
+      }
+      if (!missing.length && !available.length) {
+        body.innerHTML = '<p class="vk-recipe-empty-note">Adj hozzá hozzávalókat a recepthez, hogy elemezhessük a kamrával.</p>';
+        return;
+      }
+      body.innerHTML = `
+        ${missing.length ? `<div class="vk-analysis-section">
+          <h4>Hiányzó alapanyagok</h4>
+          <div class="vk-analysis-list">
+            ${missing.map(m => {
+              const onList = isOnShoppingList(m.line);
+              return `<div class="vk-analysis-item">
+                <span class="vk-analysis-name">${escapeHtml(m.line)}</span>
+                <div class="vk-analysis-actions">
+                  <button type="button" class="vk-analysis-btn have" data-analysis-action="have" data-analysis-line="${escapeHtml(m.line)}">Már van itthon</button>
+                  <button type="button" class="vk-analysis-btn list ${onList ? 'is-added' : ''}" data-analysis-action="list" data-analysis-line="${escapeHtml(m.line)}">${onList ? 'Listán ✓' : 'Bevásárlólistához'}</button>
+                </div>
+              </div>`;
+            }).join('')}
+          </div>
+        </div>` : `<div class="vk-analysis-ok">✓ Minden hozzávaló megvan itthon.</div>`}
+        ${available.length ? `<div class="vk-analysis-section">
+          <h4>Megvan itthon</h4>
+          <div class="vk-analysis-chips">${available.map(a => `<span class="vk-analysis-chip">${escapeHtml(a.line)}</span>`).join('')}</div>
+        </div>` : ''}
+      `;
+    }
+
+    function openRecipeAnalysisModal(recipe) {
+      if (!recipe) return;
+      activeAnalysisRecipe = recipe;
+      const title = document.getElementById('recipeAnalysisTitle');
+      if (title) title.textContent = `AI elemzés – ${recipe.name || 'Recept'}`;
+      renderRecipeAnalysisBody();
+      document.getElementById('recipeAnalysisModal')?.classList.add('visible');
+    }
+
+    function closeRecipeAnalysisModal() {
+      document.getElementById('recipeAnalysisModal')?.classList.remove('visible');
+      activeAnalysisRecipe = null;
+    }
+
+    function openFamilyRecipeAddModal() {
+      const modal = document.getElementById('familyRecipeAddModal');
+      if (!modal) return;
+      const nameInput = document.getElementById('familyRecipeName');
+      const ingInput = document.getElementById('familyRecipeIngredients');
+      const descInput = document.getElementById('familyRecipeDescription');
+      const timeInput = document.getElementById('familyRecipeTime');
+      if (nameInput) nameInput.value = '';
+      if (ingInput) ingInput.value = '';
+      if (descInput) descInput.value = '';
+      if (timeInput) timeInput.value = '';
+      modal.classList.add('visible');
+      if (nameInput) setTimeout(() => nameInput.focus(), 80);
+    }
+
+    function closeFamilyRecipeAddModal() {
+      document.getElementById('familyRecipeAddModal')?.classList.remove('visible');
+    }
+
+    async function saveFamilyRecipeFromModal() {
+      const name = (document.getElementById('familyRecipeName')?.value || '').trim();
+      const ingredientsRaw = document.getElementById('familyRecipeIngredients')?.value || '';
+      const description = (document.getElementById('familyRecipeDescription')?.value || '').trim();
+      const timeVal = (document.getElementById('familyRecipeTime')?.value || '').trim();
+      if (!name) { showToast('Kérlek, add meg a recept nevét!', 'warning'); return; }
+      if (!ingredientsRaw.trim() && !description) { showToast('Adj meg hozzávalókat vagy elkészítést!', 'warning'); return; }
+      const saveBtn = document.querySelector('#familyRecipeAddModal [data-family-recipe-modal="save"]');
+      if (saveBtn) { saveBtn.disabled = true; saveBtn.textContent = 'Mentés...'; }
+      try {
+        const ingredients = normalizeIngredientArray(ingredientsRaw);
+        const steps = normalizeSteps(description);
+        const saved = await addFamilyRecipe({
+          name,
+          description,
+          ingredients,
+          steps,
+          time: timeVal ? (/\d+\s*(perc|min)/i.test(timeVal) ? timeVal : `${timeVal} perc`) : '',
+          source: 'manual'
+        });
+        if (saved) closeFamilyRecipeAddModal();
+      } finally {
+        if (saveBtn) { saveBtn.disabled = false; saveBtn.textContent = 'Mentés'; }
+      }
+    }
+
+    const familyRecipeModalsHtml = `
+      <div id="recipeDetailModal" class="vk-modal-overlay" role="dialog" aria-modal="true" aria-labelledby="recipeDetailTitle">
+        <div class="vk-modal-box vk-recipe-detail-box">
+          <div id="recipeDetailContent"></div>
+        </div>
+      </div>
+      <div id="recipeAnalysisModal" class="vk-modal-overlay" role="dialog" aria-modal="true" aria-labelledby="recipeAnalysisTitle">
+        <div class="vk-modal-box vk-recipe-detail-box">
+          <div class="flex items-start justify-between gap-3 mb-1">
+            <h3 id="recipeAnalysisTitle" class="vk-modal-title" style="margin-bottom:0; overflow-wrap:anywhere;">AI elemzés</h3>
+            <button type="button" class="vk-icon-close" data-analysis-action="close" aria-label="Bezárás">✕</button>
+          </div>
+          <p id="recipeAnalysisSubtitle" class="vk-modal-subtitle"></p>
+          <div id="recipeAnalysisBody"></div>
+        </div>
+      </div>
+      <div id="familyRecipeAddModal" class="vk-modal-overlay" role="dialog" aria-modal="true" aria-labelledby="familyRecipeAddTitle">
+        <div class="vk-modal-box">
+          <h3 id="familyRecipeAddTitle" class="vk-modal-title">Új recept</h3>
+          <p class="vk-modal-subtitle">Add meg a recept nevét, hozzávalóit és elkészítését</p>
+          <div class="vk-modal-field">
+            <label class="vk-modal-label" for="familyRecipeName">Recept neve</label>
+            <input type="text" id="familyRecipeName" class="vk-modal-input" placeholder="Pl. Rakott krumpli" autocomplete="off">
+          </div>
+          <div class="vk-modal-field">
+            <label class="vk-modal-label" for="familyRecipeIngredients">Hozzávalók</label>
+            <textarea id="familyRecipeIngredients" class="vk-modal-input" rows="4" placeholder="Soronként egy hozzávaló, pl.&#10;6 db burgonya&#10;4 db tojás&#10;20 dkg sonka"></textarea>
+            <p class="vk-recipe-empty-note" style="margin-top:6px;">Soronként egy hozzávaló (mennyiséggel együtt).</p>
+          </div>
+          <div class="vk-modal-field">
+            <label class="vk-modal-label" for="familyRecipeDescription">Elkészítés / leírás</label>
+            <textarea id="familyRecipeDescription" class="vk-modal-input" rows="6" placeholder="Írd le lépésenként az elkészítést..."></textarea>
+          </div>
+          <div class="vk-modal-field">
+            <label class="vk-modal-label" for="familyRecipeTime">Elkészítési idő (perc, opcionális)</label>
+            <input type="number" id="familyRecipeTime" class="vk-modal-input" min="1" max="600" placeholder="pl. 30">
+          </div>
+          <div class="vk-modal-actions">
+            <button type="button" class="vk-modal-btn cancel" data-family-recipe-modal="cancel">Mégse</button>
+            <button type="button" class="vk-modal-btn confirm" data-family-recipe-modal="save">Mentés</button>
+          </div>
+        </div>
+      </div>
+    `;
+    document.body.insertAdjacentHTML('beforeend', familyRecipeModalsHtml);
+
+    document.addEventListener('click', (e) => {
+      if (e.target.closest('#btnAddFamilyRecipe') || e.target.closest('#receptekEmptyAddBtn')) {
+        openFamilyRecipeAddModal();
+        return;
+      }
+      const familyModalAct = e.target.closest('[data-family-recipe-modal]');
+      if (familyModalAct) {
+        const act = familyModalAct.dataset.familyRecipeModal;
+        if (act === 'cancel') closeFamilyRecipeAddModal();
+        else if (act === 'save') saveFamilyRecipeFromModal();
+        return;
+      }
+      if (e.target.id === 'familyRecipeAddModal') { closeFamilyRecipeAddModal(); return; }
+
+      const recipeAction = e.target.closest('[data-recipe-action]');
+      if (recipeAction) {
+        const card = recipeAction.closest('[data-family-recipe-id]');
+        const id = card?.dataset.familyRecipeId;
+        const recipe = familyRecipes.find(r => r.id === id);
+        if (!recipe) return;
+        const action = recipeAction.dataset.recipeAction;
+        if (action === 'detail') openRecipeDetailModal(recipe, 'recipes');
+        else if (action === 'analyze') openRecipeAnalysisModal(recipe);
+        else if (action === 'delete') deleteFamilyRecipe(id);
+        return;
+      }
+
+      const detailAction = e.target.closest('[data-detail-action]');
+      if (detailAction) {
+        const action = detailAction.dataset.detailAction;
+        if (action === 'close') closeRecipeDetailModal();
+        else if (action === 'save') saveActiveAiRecipe();
+        else if (action === 'analyze' && activeDetailRecipe) openRecipeAnalysisModal(activeDetailRecipe);
+        else if (action === 'retry' && activeDetailRecipe) {
+          activeDetailRecipe._expanded = false;
+          expandRecipeDetails(activeDetailRecipe);
+        }
+        return;
+      }
+      if (e.target.id === 'recipeDetailModal') { closeRecipeDetailModal(); return; }
+
+      const analysisAction = e.target.closest('[data-analysis-action]');
+      if (analysisAction) {
+        const action = analysisAction.dataset.analysisAction;
+        if (action === 'close') closeRecipeAnalysisModal();
+        else if (action === 'have') {
+          addIngredientToPantryFromRecipe(analysisAction.dataset.analysisLine || '');
+          renderRecipeAnalysisBody();
+        } else if (action === 'list') {
+          addIngredientToShoppingListFromRecipe(analysisAction.dataset.analysisLine || '');
+          renderRecipeAnalysisBody();
+        }
+        return;
+      }
+      if (e.target.id === 'recipeAnalysisModal') { closeRecipeAnalysisModal(); return; }
+    });
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key !== 'Escape') return;
+      if (document.getElementById('recipeDetailModal')?.classList.contains('visible')) closeRecipeDetailModal();
+      if (document.getElementById('recipeAnalysisModal')?.classList.contains('visible')) closeRecipeAnalysisModal();
+      if (document.getElementById('familyRecipeAddModal')?.classList.contains('visible')) closeFamilyRecipeAddModal();
+    });
+
     // ---- Initialize Main App ----
     function initMainApp() {
       initTabs();
@@ -6015,6 +6881,7 @@ Válaszolj KIZÁRÓLAG érvényes JSON-ban, semmi más szöveg, magyarázat vagy
       
       // Load saved data from storage
       const activeFamilyId = getActiveFamilyId();
+      loadFamilyRecipesLocal(activeFamilyId);
       setupFamilyLiveListeners(activeFamilyId);
       loadMealPlan();
       loadKamraAndLista(activeFamilyId);
@@ -6024,6 +6891,7 @@ Válaszolj KIZÁRÓLAG érvényes JSON-ban, semmi más szöveg, magyarázat vagy
       renderKamra();
       renderLista();
       renderOtletek();
+      renderReceptek();
       renderCalendar();
       updatePushToggleUI();
     }
