@@ -5998,19 +5998,59 @@
       }
     }
 
+    const PANTRY_GIBBERISH_WORDS = new Set([
+      'teszt', 'test', 'proba', 'prob', 'asd', 'asdf', 'asdasd', 'qwe', 'qwert', 'qwerty',
+      'dssd', 'xcvvxc', 'xcv', 'sd', 'ds', 'sdf', 'dfg', 'fgh', 'ghj', 'jkl', 'lol', 'xxx',
+      'abc', 'abcd', 'nincs', 'semmi', 'ismeretlen', 'ize', 'izé', 'valami', 'egyeb', 'egyéb'
+    ]);
+
+    function isMeaningfulPantryItemName(name) {
+      const raw = String(name || '').trim();
+      if (!raw) return false;
+      const norm = raw.toLowerCase()
+        .normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+        .replace(/[^a-z0-9\s-]/g, ' ')
+        .replace(/\s+/g, ' ').trim();
+      if (!norm || norm.length < 2) return false;
+      if (PANTRY_GIBBERISH_WORDS.has(norm)) return false;
+      if (PANTRY_GIBBERISH_WORDS.has(norm.replace(/\s+/g, ''))) return false;
+      const letters = norm.replace(/[^a-z]/g, '');
+      if (letters.length < 2) return false;
+      const vowels = (letters.match(/[aeiouy]/g) || []).length;
+      if (!vowels) return false;
+      if (vowels / letters.length < 0.2) return false;
+      if (/[bcdfghjklmnpqrstvwxz]{4,}/.test(letters)) return false;
+      if (/(.)\1{2,}/.test(letters)) return false;
+      if (/^(?:asdf|qwer|zxcv|sdfg|dfgh|hjkl|xcv|asd|ds|sd|qwe)/.test(letters)) return false;
+      return true;
+    }
+
+    function getUsablePantryItems() {
+      return kamraItems
+        .filter(i => (i.qty ?? i.quantity ?? i.mennyiseg ?? 0) > 0)
+        .map(i => {
+          const name = String(i.name || i.nev || '').trim();
+          if (!isMeaningfulPantryItemName(name)) return null;
+          return { name, qty: i.qty ?? i.quantity ?? i.mennyiseg, unit: i.unit || i.mertekegyseg || 'db' };
+        })
+        .filter(Boolean);
+    }
+
     function buildRecipePrompt(extra) {
-      const items = kamraItems.filter(i => (i.qty ?? i.quantity ?? i.mennyiseg ?? 0) > 0)
-        .map(i => `${i.name || i.nev} (${i.qty ?? i.quantity ?? i.mennyiseg} ${i.unit || i.mertekegyseg || 'db'})`);
+      const items = getUsablePantryItems().map(i => `${i.name} (${i.qty} ${i.unit})`);
       const hasPantry = items.length > 0;
-      const pantryLine = hasPantry ? `Kamra: ${items.join(', ')}.` : 'A kamra jelenleg üres.';
-      const emptyGuidance = hasPantry
-        ? ''
-        : ' Mivel a kamra üres, adj 3 egyszerű magyar receptet gyakran elérhető alapanyagokból, és az "uses" mezőben sorold fel a szükséges alapanyagokat.';
-      return `${pantryLine}${extra ? ` Kívánság: ${extra}.` : ''}${emptyGuidance}
-Adj PONTOSAN 3 rövid magyar receptet${hasPantry ? ', főleg a kamra alapanyagokból' : ''}.
+      const pantryLine = hasPantry
+        ? `Kamra (valós, használható alapanyagok): ${items.join(', ')}.`
+        : 'A kamrában nincsenek használható valós alapanyagok (vagy csak értelmetlen/teszt bejegyzések vannak).';
+      const extraLine = extra ? ` Kívánság/kért kategória: ${extra}.` : '';
+      const guidance = hasPantry
+        ? ' Csak a fenti valós kamra alapanyagokat vedd figyelembe. Ha további alapanyag kell, azt normál hozzávalóként sorold fel az ingredients és uses mezőben.'
+        : ` A kamra tartalmát NE említsd és NE használd fel; értelmetlen vagy teszt bejegyzésekből soha ne gyárts ételt (ne kerüljön miattuk rántotta, szendvics vagy saláta a receptbe).${extra ? ' A kívánság/kért kategória alapján' : ' A kért kategória/kívánság alapján, vagy ha nincs ilyen, egyszerű magyar hétköznapi alapanyagokból'} adj 3 reális, normális magyar receptet. Az "uses" és "ingredients" mezőkben a valóban szükséges normál alapanyagokat sorold fel, a hiányzó alapanyagokat is normális hozzávalóként (így az AI elemzés és a bevásárlólista is értelmes lesz).`;
+      return `${pantryLine}${extraLine}${guidance}
+Adj PONTOSAN 3 rövid magyar receptet${hasPantry ? ', főleg a valós kamra alapanyagokból' : ''}.
 Válaszolj KIZÁRÓLAG érvényes JSON-ban, semmi más szöveg, magyarázat vagy markdown kódblokk nélkül:
 {"recipes":[{"name":"...","time":"...","description":"...","uses":["alapanyag"],"ingredients":["mennyiség + alapanyag"],"steps":["1. lépés...","2. lépés..."]}]}
-"time" pl. "25 perc", "description" max. 2-3 mondat, "uses" a felhasznált alapanyagok neve, "ingredients" a pontos mennyiségekkel, "steps" legalább 4 rövid elkészítési lépés. Minden magyarul.`;
+"time" pl. "25 perc", "description" max. 2-3 mondat, "uses" a valóban felhasznált normál alapanyagok neve, "ingredients" a pontos mennyiségekkel, "steps" legalább 4 rövid elkészítési lépés. Minden magyarul.`;
     }
 
     function normalizeIngredientArray(raw) {
@@ -6143,7 +6183,7 @@ Válaszolj KIZÁRÓLAG érvényes JSON-ban, semmi más szöveg, magyarázat vagy
       return { recipes: [], salvaged: false, error: lastErr };
     }
 
-    const AI_RECIPE_SYSTEM_PROMPT = 'Te egy magyar receptajánló asszisztens vagy. Mindig KIZÁRÓLAG érvényes JSON-t adj vissza, markdown kódblokk és minden egyéb szöveg nélkül. A válasz pontosan ilyen szerkezetű legyen: {"recipes":[{"name":"...","time":"...","description":"...","uses":["alapanyag"],"ingredients":["mennyiség + alapanyag"],"steps":["1. lépés","2. lépés"]}]}. Minden mező magyar nyelven legyen, és pontosan 3 receptet adj.';
+    const AI_RECIPE_SYSTEM_PROMPT = 'Te egy magyar receptajánló asszisztens vagy. Mindig KIZÁRÓLAG érvényes JSON-t adj vissza, markdown kódblokk és minden egyéb szöveg nélkül. A válasz pontosan ilyen szerkezetű legyen: {"recipes":[{"name":"...","time":"...","description":"...","uses":["alapanyag"],"ingredients":["mennyiség + alapanyag"],"steps":["1. lépés","2. lépés"]}]}. Minden mező magyar nyelven legyen, és pontosan 3 receptet adj. Az értelmetlen betűhalmazokat, teszt vagy nem valós alapanyag bejegyzéseket teljesen hagyd figyelmen kívül: soha ne szerepeljenek étel nevében, leírásában, uses vagy ingredients mezőjében, és ne gyárts belőlük ételt. Ha a kamrában nincs használható valós alapanyag, a kért kategória/kívánság (vagy ennek hiányában egyszerű hétköznapi alapanyagok) alapján adj reális recepteket, és a szükséges (akár hiányzó) alapanyagokat normál hozzávalóként sorold fel, hogy bevásárlólista készülhessen belőlük.';
 
     async function sendAiProxyRequest(payload) {
       let res;
