@@ -819,6 +819,175 @@
     .vk-custom-option:hover, .vk-custom-option.selected { background: rgba(139,92,246,0.2); color: #fff; }
     .vk-custom-option:first-child { border-radius: 10px 10px 0 0; }
     .vk-custom-option:last-child { border-radius: 0 0 10px 10px; }
+
+    /* AI SÉF / Virtual Kitchen AI panel */
+    #aiRecipePanel {
+      box-sizing: border-box;
+      width: 100%;
+      max-width: 100%;
+      overflow: hidden;
+      background:
+        linear-gradient(#0a0d16, #0a0d16) padding-box,
+        linear-gradient(135deg, #22d3ee 0%, #a855f7 50%, #f472b6 100%) border-box !important;
+      border: 1.5px solid transparent !important;
+      border-radius: 22px;
+      box-shadow:
+        0 0 22px rgba(168, 85, 247, 0.28),
+        0 0 42px rgba(34, 211, 238, 0.12),
+        0 0 60px rgba(244, 114, 182, 0.10),
+        inset 0 0 22px rgba(168, 85, 247, 0.08) !important;
+    }
+    #aiRecipePanel .vk-ai-head {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    #aiRecipePanel .vk-ai-brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+      flex-wrap: wrap;
+    }
+    #aiRecipePanel .vk-ai-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.72rem;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      color: #e0f7ff;
+      background: rgba(34, 211, 238, 0.12);
+      border: 1px solid rgba(34, 211, 238, 0.55);
+      box-shadow: 0 0 12px rgba(34, 211, 238, 0.35);
+      white-space: nowrap;
+    }
+    #aiRecipePanel .vk-ai-brandname {
+      font-size: 0.8rem;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      background: linear-gradient(90deg, #67e8f9, #c084fc, #f9a8d4);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      white-space: nowrap;
+    }
+    #aiRecipePanel .vk-ai-title {
+      margin: 14px 0 4px;
+      font-size: 1.35rem;
+      line-height: 1.25;
+      font-weight: 800;
+      color: #ffffff;
+      text-shadow: 0 0 18px rgba(168, 85, 247, 0.45);
+      overflow-wrap: anywhere;
+    }
+    #aiRecipePanel .vk-ai-subtitle {
+      margin: 0;
+      color: #a9b4c9;
+      font-size: 0.875rem;
+      line-height: 1.45;
+      overflow-wrap: anywhere;
+    }
+    #aiRecipePanel .vk-ai-form {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-top: 16px;
+      min-width: 0;
+    }
+    @media (min-width: 640px) {
+      #aiRecipePanel .vk-ai-form { flex-direction: row; }
+    }
+    #aiRecipePanel #aiPromptExtra {
+      box-sizing: border-box;
+      width: 100%;
+      min-width: 0;
+      flex: 1 1 auto;
+      background: #111522 !important;
+      border: 1px solid rgba(148, 163, 184, 0.28) !important;
+      color: #fff !important;
+      box-shadow: inset 0 0 10px rgba(34, 211, 238, 0.06);
+    }
+    #aiRecipePanel #aiPromptExtra:focus {
+      outline: none !important;
+      border-color: rgba(34, 211, 238, 0.7) !important;
+      box-shadow: 0 0 0 3px rgba(34, 211, 238, 0.15), 0 0 14px rgba(34, 211, 238, 0.25) !important;
+    }
+    #aiRecipePanel #btnAiRecipes {
+      box-sizing: border-box;
+      width: 100%;
+      flex-shrink: 0;
+      color: #fff !important;
+      font-weight: 700;
+      background:
+        linear-gradient(#12121f, #12121f) padding-box,
+        linear-gradient(135deg, #22d3ee, #a855f7, #f472b6) border-box !important;
+      border: 1.5px solid transparent !important;
+      box-shadow:
+        0 0 16px rgba(168, 85, 247, 0.4),
+        inset 0 0 12px rgba(244, 114, 182, 0.08) !important;
+      white-space: nowrap;
+    }
+    #aiRecipePanel #btnAiRecipes:hover,
+    #aiRecipePanel #btnAiRecipes:focus {
+      box-shadow:
+        0 0 24px rgba(34, 211, 238, 0.45),
+        0 0 24px rgba(244, 114, 182, 0.35),
+        inset 0 0 12px rgba(168, 85, 247, 0.15) !important;
+    }
+    @media (min-width: 640px) {
+      #aiRecipePanel #btnAiRecipes { width: auto; }
+    }
+    #aiRecipePanel .vk-ai-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 14px;
+      min-width: 0;
+      max-width: 100%;
+    }
+    #aiRecipePanel .vk-ai-chip {
+      max-width: 100%;
+      padding: 7px 12px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      line-height: 1.2;
+      color: #dbeafe;
+      background: rgba(34, 211, 238, 0.07);
+      border: 1px solid rgba(168, 85, 247, 0.45);
+      box-shadow: 0 0 10px rgba(168, 85, 247, 0.18);
+      cursor: pointer;
+      transition: border-color 0.18s, box-shadow 0.18s, background 0.18s, transform 0.12s;
+      overflow-wrap: anywhere;
+      white-space: normal;
+      text-align: left;
+    }
+    #aiRecipePanel .vk-ai-chip:hover,
+    #aiRecipePanel .vk-ai-chip:focus-visible {
+      outline: none;
+      color: #ffffff;
+      background: rgba(168, 85, 247, 0.16);
+      border-color: rgba(244, 114, 182, 0.75);
+      box-shadow: 0 0 16px rgba(244, 114, 182, 0.4);
+    }
+    #aiRecipePanel .vk-ai-chip:active { transform: scale(0.97); }
+    #aiRecipePanel .vk-ai-chip:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+    #aiRecipePanel .vk-ai-head #btnCloseAiRecipes {
+      flex-shrink: 0;
+      white-space: nowrap;
+    }
+    #aiRecipePanel .vk-ai-results {
+      min-width: 0;
+      max-width: 100%;
+    }
   </style>
 </head>
   <body class="min-h-screen">
@@ -909,14 +1078,26 @@
   <div id="vkDevNoticeOverlay" style="z-index: 999999 !important;">
     <svg class="dev-logo" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
       <defs>
-        <linearGradient id="vkGradDevLogo" x1="15" y1="15" x2="85" y2="85" gradientUnits="userSpaceOnUse">
-          <stop offset="0%" stop-color="#38bdf8"/>
-          <stop offset="50%" stop-color="#818cf8"/>
-          <stop offset="100%" stop-color="#c084fc"/>
+        <linearGradient id="vkGradDevBorder" x1="0%" y1="0%" x2="100%" y2="100%">
+          <stop offset="0%" stop-color="#7dd3fc"/>
+          <stop offset="45%" stop-color="#818cf8"/>
+          <stop offset="100%" stop-color="#e879f9"/>
+        </linearGradient>
+        <linearGradient id="vkGradDevV" x1="0%" y1="0%" x2="100%" y2="100%">
+          <stop offset="0%" stop-color="#7dd3fc"/>
+          <stop offset="45%" stop-color="#818cf8"/>
+          <stop offset="100%" stop-color="#e879f9"/>
+        </linearGradient>
+        <linearGradient id="vkGradDevK" x1="0%" y1="100%" x2="100%" y2="0%">
+          <stop offset="0%" stop-color="#6366f1"/>
+          <stop offset="50%" stop-color="#c084fc"/>
+          <stop offset="100%" stop-color="#f472b6"/>
         </linearGradient>
       </defs>
-      <rect width="100" height="100" rx="22" fill="#0b0d12" stroke="rgba(255,255,255,0.15)" stroke-width="2"/>
-      <path d="M22 30L38 70L50 40M54 30V70M54 50L76 30M62 43L78 70" stroke="url(#vkGradDevLogo)" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
+      <rect width="100" height="100" rx="22" fill="#0b0d12"/>
+      <rect x="2" y="2" width="96" height="96" rx="20" fill="none" stroke="url(#vkGradDevBorder)" stroke-width="3"/>
+      <path d="M23 27 L43 73 L51.75 73 L51.75 27 L43.5 27 L43.5 56 L31.5 27 Z" fill="url(#vkGradDevV)"/>
+      <path d="M54 48.5 L72 27 L81 27 L63.25 48.25 L82 73 L72.25 73 L54 48.5 Z" fill="url(#vkGradDevK)"/>
     </svg>
     <h1 class="dev-title">Jelenleg fejlesztés alatt áll az oldal</h1>
     <p class="dev-subtitle">A családi konyhai asszisztens hamarosan elérhető.</p>
@@ -981,14 +1162,26 @@
         <div class="text-center mb-6">
           <svg width="56" height="56" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg" style="display:block;margin:0 auto 12px auto;border-radius:14px;box-shadow:0 0 18px rgba(139,92,246,0.35);">
             <defs>
-              <linearGradient id="vkGradAuth" x1="15" y1="15" x2="85" y2="85" gradientUnits="userSpaceOnUse">
-                <stop offset="0%" stop-color="#38bdf8"/>
-                <stop offset="50%" stop-color="#818cf8"/>
-                <stop offset="100%" stop-color="#c084fc"/>
+              <linearGradient id="vkGradAuthBorder" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="#7dd3fc"/>
+                <stop offset="45%" stop-color="#818cf8"/>
+                <stop offset="100%" stop-color="#e879f9"/>
+              </linearGradient>
+              <linearGradient id="vkGradAuthV" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="#7dd3fc"/>
+                <stop offset="45%" stop-color="#818cf8"/>
+                <stop offset="100%" stop-color="#e879f9"/>
+              </linearGradient>
+              <linearGradient id="vkGradAuthK" x1="0%" y1="100%" x2="100%" y2="0%">
+                <stop offset="0%" stop-color="#6366f1"/>
+                <stop offset="50%" stop-color="#c084fc"/>
+                <stop offset="100%" stop-color="#f472b6"/>
               </linearGradient>
             </defs>
-            <rect width="100" height="100" rx="22" fill="#0b0d12" stroke="rgba(255,255,255,0.15)" stroke-width="2"/>
-            <path d="M22 30L38 70L50 40M54 30V70M54 50L76 30M62 43L78 70" stroke="url(#vkGradAuth)" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
+            <rect width="100" height="100" rx="22" fill="#0b0d12"/>
+            <rect x="2" y="2" width="96" height="96" rx="20" fill="none" stroke="url(#vkGradAuthBorder)" stroke-width="3"/>
+            <path d="M23 27 L43 73 L51.75 73 L51.75 27 L43.5 27 L43.5 56 L31.5 27 Z" fill="url(#vkGradAuthV)"/>
+            <path d="M54 48.5 L72 27 L81 27 L63.25 48.25 L82 73 L72.25 73 L54 48.5 Z" fill="url(#vkGradAuthK)"/>
           </svg>
           <h2 class="text-2xl font-bold mb-1 tracking-tight text-white">VirtualKitchen</h2>
           <p class="text-[var(--text-muted)] text-base">Válassz, hogyan szeretnél elkezdeni</p>
@@ -1092,16 +1285,28 @@
       <!-- VIEW C: Admin Login (only shown with ?admin=1) -->
       <div id="viewAdminLogin" class="hidden space-y-4">
         <div class="text-center mb-8">
-          <svg width="64" height="64" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg" style="display:block;margin:0 auto 14px auto;border-radius:16px;box-shadow:0 0 20px rgba(239,68,68,0.35);">
+          <svg width="64" height="64" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg" style="display:block;margin:0 auto 14px auto;border-radius:16px;box-shadow:0 0 20px rgba(139,92,246,0.35);">
             <defs>
-              <linearGradient id="vkGradAdmin" x1="15" y1="15" x2="85" y2="85" gradientUnits="userSpaceOnUse">
-                <stop offset="0%" stop-color="#ef4444"/>
-                <stop offset="50%" stop-color="#f97316"/>
-                <stop offset="100%" stop-color="#fbbf24"/>
+              <linearGradient id="vkGradAdminBorder" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="#7dd3fc"/>
+                <stop offset="45%" stop-color="#818cf8"/>
+                <stop offset="100%" stop-color="#e879f9"/>
+              </linearGradient>
+              <linearGradient id="vkGradAdminV" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="#7dd3fc"/>
+                <stop offset="45%" stop-color="#818cf8"/>
+                <stop offset="100%" stop-color="#e879f9"/>
+              </linearGradient>
+              <linearGradient id="vkGradAdminK" x1="0%" y1="100%" x2="100%" y2="0%">
+                <stop offset="0%" stop-color="#6366f1"/>
+                <stop offset="50%" stop-color="#c084fc"/>
+                <stop offset="100%" stop-color="#f472b6"/>
               </linearGradient>
             </defs>
-            <rect width="100" height="100" rx="22" fill="#0b0d12" stroke="rgba(255,255,255,0.15)" stroke-width="2"/>
-            <path d="M50 15L50 55M35 40L50 55L65 40M35 70L50 55L65 70" stroke="url(#vkGradAdmin)" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
+            <rect width="100" height="100" rx="22" fill="#0b0d12"/>
+            <rect x="2" y="2" width="96" height="96" rx="20" fill="none" stroke="url(#vkGradAdminBorder)" stroke-width="3"/>
+            <path d="M23 27 L43 73 L51.75 73 L51.75 27 L43.5 27 L43.5 56 L31.5 27 Z" fill="url(#vkGradAdminV)"/>
+            <path d="M54 48.5 L72 27 L81 27 L63.25 48.25 L82 73 L72.25 73 L54 48.5 Z" fill="url(#vkGradAdminK)"/>
           </svg>
           <h2 class="text-3xl font-bold mb-2 tracking-tight text-white">Admin Belépés</h2>
           <p class="text-[var(--text-muted)] text-lg">Add meg az admin nevet és a jelszót</p>
@@ -1123,14 +1328,26 @@
       <div class="flex items-center gap-3">
         <svg width="36" height="36" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg" style="border-radius:10px;box-shadow:0 0 16px rgba(139,92,246,0.35);">
           <defs>
-            <linearGradient id="vkGradSmall" x1="15" y1="15" x2="85" y2="85" gradientUnits="userSpaceOnUse">
-              <stop offset="0%" stop-color="#38bdf8"/>
-              <stop offset="50%" stop-color="#818cf8"/>
-              <stop offset="100%" stop-color="#c084fc"/>
+            <linearGradient id="vkGradSmallBorder" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#7dd3fc"/>
+              <stop offset="45%" stop-color="#818cf8"/>
+              <stop offset="100%" stop-color="#e879f9"/>
+            </linearGradient>
+            <linearGradient id="vkGradSmallV" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#7dd3fc"/>
+              <stop offset="45%" stop-color="#818cf8"/>
+              <stop offset="100%" stop-color="#e879f9"/>
+            </linearGradient>
+            <linearGradient id="vkGradSmallK" x1="0%" y1="100%" x2="100%" y2="0%">
+              <stop offset="0%" stop-color="#6366f1"/>
+              <stop offset="50%" stop-color="#c084fc"/>
+              <stop offset="100%" stop-color="#f472b6"/>
             </linearGradient>
           </defs>
-          <rect width="100" height="100" rx="22" fill="#0b0d12" stroke="rgba(255,255,255,0.15)" stroke-width="2"/>
-          <path d="M22 30L38 70L50 40M54 30V70M54 50L76 30M62 43L78 70" stroke="url(#vkGradSmall)" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
+          <rect width="100" height="100" rx="22" fill="#0b0d12"/>
+          <rect x="2" y="2" width="96" height="96" rx="20" fill="none" stroke="url(#vkGradSmallBorder)" stroke-width="3"/>
+          <path d="M23 27 L43 73 L51.75 73 L51.75 27 L43.5 27 L43.5 56 L31.5 27 Z" fill="url(#vkGradSmallV)"/>
+          <path d="M54 48.5 L72 27 L81 27 L63.25 48.25 L82 73 L72.25 73 L54 48.5 Z" fill="url(#vkGradSmallK)"/>
         </svg>
         <span class="hidden sm:inline whitespace-nowrap text-lg font-bold text-white">VirtualKitchen</span>
       </div>
@@ -1404,24 +1621,36 @@
         </div>
 
         <!-- AI receptajánló -->
-        <div class="login-card p-5 mb-6" id="aiRecipePanel" style="border: 1px solid rgba(139,92,246,0.35);">
-          <div class="flex items-center justify-between gap-3">
-            <h3 class="font-semibold text-white flex items-center gap-2">
-              <svg class="w-5 h-5 text-purple-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2l2.4 7.6L22 12l-7.6 2.4L12 22l-2.4-7.6L2 12l7.6-2.4z"></path></svg>
-              Mit főzzek a kamrából?
-            </h3>
+        <div class="login-card p-5 mb-6" id="aiRecipePanel">
+          <div class="vk-ai-head">
+            <div class="vk-ai-brand">
+              <span class="vk-ai-badge">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2l2.4 7.6L22 12l-7.6 2.4L12 22l-2.4-7.6L2 12l7.6-2.4z"></path></svg>
+                AI SÉF
+              </span>
+              <span class="vk-ai-brandname">Virtual Kitchen AI</span>
+            </div>
             <button id="btnCloseAiRecipes" type="button" class="btn-bw hidden px-3 py-1.5 rounded-lg text-sm" aria-label="AI receptajánlatok bezárása">× Bezárás</button>
           </div>
-          <div class="mt-4 flex flex-col sm:flex-row gap-3">
-            <input type="text" id="aiPromptExtra" class="input-bw flex-1 px-4 py-3 rounded-xl text-base" placeholder="Gyors kívánság (pl. gyors vacsora, 20 perc)">
-            <button id="btnAiRecipes" class="btn-bw px-5 py-3 rounded-xl font-semibold whitespace-nowrap" style="background: rgba(139,92,246,0.2); border: 1px solid rgba(139,92,246,0.5);">Receptötletek kérése</button>
+          <h3 class="vk-ai-title">Mit főzzek a kamrából?</h3>
+          <p class="vk-ai-subtitle">Az AI elemzi a kamrád tartalmát és személyre szabott recepteket készít</p>
+          <div class="vk-ai-form">
+            <input type="text" id="aiPromptExtra" class="input-bw px-4 py-3 rounded-xl text-base" placeholder="Gyors kívánság (pl. gyors vacsora, 20 perc)">
+            <button id="btnAiRecipes" class="btn-bw px-5 py-3 rounded-xl font-semibold">Receptötletek kérése</button>
+          </div>
+          <div class="vk-ai-chips" role="group" aria-label="Gyors receptjavaslatok">
+            <button type="button" class="vk-ai-chip" data-ai-chip="Gyors vacsora (20p)">Gyors vacsora (20p)</button>
+            <button type="button" class="vk-ai-chip" data-ai-chip="Meleg egytálétel">Meleg egytálétel</button>
+            <button type="button" class="vk-ai-chip" data-ai-chip="Könnyű reggeli">Könnyű reggeli</button>
+            <button type="button" class="vk-ai-chip" data-ai-chip="Valami édes">Valami édes</button>
+            <button type="button" class="vk-ai-chip" data-ai-chip="Vegetáriánus">Vegetáriánus</button>
           </div>
           <div id="aiRecipeLoading" class="hidden mt-4 text-center text-[var(--text-muted)]">
             <div class="inline-block animate-spin w-6 h-6 border-2 border-purple-400 border-t-transparent rounded-full mb-2"></div>
             <p>Receptötletek készülnek a kamrád alapján...</p>
           </div>
           <div id="aiRecipeError" class="hidden mt-4 p-3 rounded-xl text-sm" style="background: rgba(239,68,68,0.1); border: 1px solid rgba(239,68,68,0.4); color: #f87171;"></div>
-          <div id="aiRecipeResults" class="mt-4 grid grid-cols-1 sm:grid-cols-2 gap-4"></div>
+          <div id="aiRecipeResults" class="vk-ai-results mt-4 grid grid-cols-1 sm:grid-cols-2 gap-4"></div>
         </div>
 
         <div id="otletekEmptyState" class="login-card p-12 text-center">
@@ -1502,14 +1731,26 @@
       <div class="flex items-center gap-3">
         <svg width="36" height="36" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg" style="border-radius:10px;box-shadow:0 0 16px rgba(139,92,246,0.35);">
           <defs>
-            <linearGradient id="vkGradSmallAdmin" x1="15" y1="15" x2="85" y2="85" gradientUnits="userSpaceOnUse">
-              <stop offset="0%" stop-color="#38bdf8"/>
-              <stop offset="50%" stop-color="#818cf8"/>
-              <stop offset="100%" stop-color="#c084fc"/>
+            <linearGradient id="vkGradSmallAdminBorder" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#7dd3fc"/>
+              <stop offset="45%" stop-color="#818cf8"/>
+              <stop offset="100%" stop-color="#e879f9"/>
+            </linearGradient>
+            <linearGradient id="vkGradSmallAdminV" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#7dd3fc"/>
+              <stop offset="45%" stop-color="#818cf8"/>
+              <stop offset="100%" stop-color="#e879f9"/>
+            </linearGradient>
+            <linearGradient id="vkGradSmallAdminK" x1="0%" y1="100%" x2="100%" y2="0%">
+              <stop offset="0%" stop-color="#6366f1"/>
+              <stop offset="50%" stop-color="#c084fc"/>
+              <stop offset="100%" stop-color="#f472b6"/>
             </linearGradient>
           </defs>
-          <rect width="100" height="100" rx="22" fill="#0b0d12" stroke="rgba(255,255,255,0.15)" stroke-width="2"/>
-          <path d="M22 30L38 70L50 40M54 30V70M54 50L76 30M62 43L78 70" stroke="url(#vkGradSmallAdmin)" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
+          <rect width="100" height="100" rx="22" fill="#0b0d12"/>
+          <rect x="2" y="2" width="96" height="96" rx="20" fill="none" stroke="url(#vkGradSmallAdminBorder)" stroke-width="3"/>
+          <path d="M23 27 L43 73 L51.75 73 L51.75 27 L43.5 27 L43.5 56 L31.5 27 Z" fill="url(#vkGradSmallAdminV)"/>
+          <path d="M54 48.5 L72 27 L81 27 L63.25 48.25 L82 73 L72.25 73 L54 48.5 Z" fill="url(#vkGradSmallAdminK)"/>
         </svg>
         <span class="text-lg font-bold text-white">VirtualKitchen Admin</span>
       </div>
@@ -5662,6 +5903,8 @@ Válaszolj KIZÁRÓLAG érvényes JSON-ban, semmi más szöveg nélkül:
       errorEl?.classList.add('hidden');
       loadingEl?.classList.remove('hidden');
       if (btn) { btn.disabled = true; btn.style.opacity = '0.6'; }
+      const chips = document.querySelectorAll('[data-ai-chip]');
+      chips.forEach((chip) => { chip.disabled = true; });
       resultsEl.innerHTML = '';
       document.getElementById('btnCloseAiRecipes')?.classList.add('hidden');
       
@@ -5680,12 +5923,21 @@ Válaszolj KIZÁRÓLAG érvényes JSON-ban, semmi más szöveg nélkül:
       } finally {
         loadingEl?.classList.add('hidden');
         if (btn) { btn.disabled = false; btn.style.opacity = ''; }
+        document.querySelectorAll('[data-ai-chip]').forEach((chip) => { chip.disabled = false; });
       }
     }
     
     document.getElementById('btnAiRecipes')?.addEventListener('click', requestAiRecipes);
     document.getElementById('aiPromptExtra')?.addEventListener('keydown', (e) => { if (e.key === 'Enter') requestAiRecipes(); });
     document.getElementById('btnCloseAiRecipes')?.addEventListener('click', closeAiRecipes);
+    document.querySelectorAll('[data-ai-chip]').forEach((chip) => {
+      chip.addEventListener('click', () => {
+        if (chip.disabled) return;
+        const input = document.getElementById('aiPromptExtra');
+        if (input) input.value = chip.dataset.aiChip || '';
+        requestAiRecipes();
+      });
+    });
     
     // ---- Initialize Main App ----
     function initMainApp() {
