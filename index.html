@@ -1696,8 +1696,7 @@
       updateDoc,
       deleteDoc,
       arrayUnion,
-      arrayRemove,
-      deleteField
+      arrayRemove
     } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js';
     import { getMessaging, getToken, onMessage } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-messaging.js';
 
@@ -1737,7 +1736,7 @@
               const memberData = memberDoc.data();
               
               if (memberData.familyId === savedFamilyId) {
-                currentFamilyMember = { id: memberDoc.id, ...sanitizeMemberData(memberData) };
+                currentFamilyMember = { ...sanitizeMemberData(memberData), id: memberDoc.id };
                 currentUser = { uid: memberDoc.id, displayName: savedName, isLocal: true };
                 await loadFamilyData(savedFamilyId);
                 showMainApp();
@@ -1818,8 +1817,49 @@
       });
     }
 
-    function getPushTokenStorageKey() {
-      return `vk_fcm_token_${currentFamilyMember?.id || 'anon'}`;
+    function getCurrentMemberDocId() {
+      return currentFamilyMember?.id || currentFamilyMember?.uid || currentUser?.uid || null;
+    }
+
+    function getPushTokenStorageKey(memberId = getCurrentMemberDocId()) {
+      return `vk_fcm_token_${memberId || 'anon'}`;
+    }
+
+    function getStoredPushTokensForCurrentMember() {
+      const tokens = new Set();
+      const ids = new Set([
+        currentFamilyMember?.id,
+        currentFamilyMember?.uid,
+        currentUser?.uid
+      ].filter(Boolean));
+      ids.forEach((id) => {
+        const token = localStorage.getItem(`vk_fcm_token_${id}`);
+        if (token) tokens.add(token);
+      });
+      for (let i = 0; i < localStorage.length; i++) {
+        const key = localStorage.key(i);
+        if (key && key.startsWith('vk_fcm_token_')) {
+          const token = localStorage.getItem(key);
+          if (token) tokens.add(token);
+        }
+      }
+      return tokens;
+    }
+
+    function clearStoredPushTokensForCurrentMember() {
+      const keysToRemove = new Set();
+      const ids = new Set([
+        currentFamilyMember?.id,
+        currentFamilyMember?.uid,
+        currentUser?.uid
+      ].filter(Boolean));
+      ids.forEach((id) => keysToRemove.add(`vk_fcm_token_${id}`));
+      for (let i = 0; i < localStorage.length; i++) {
+        const key = localStorage.key(i);
+        if (key && key.startsWith('vk_fcm_token_')) keysToRemove.add(key);
+      }
+      keysToRemove.add(getPushTokenStorageKey());
+      keysToRemove.forEach((key) => localStorage.removeItem(key));
     }
 
     function updatePushToggleUI() {
@@ -1842,7 +1882,8 @@
         updatePushToggleUI();
         return;
       }
-      if (!currentFamilyMember?.id) {
+      const memberDocId = getCurrentMemberDocId();
+      if (!memberDocId) {
         showToast('Nincs bejelentkezett családtag', 'warning');
         return;
       }
@@ -1860,10 +1901,10 @@
           serviceWorkerRegistration: registration
         });
         if (!token) throw new Error('Nem sikerült FCM tokent szerezni');
-        await updateDoc(doc(db, 'family_members', currentFamilyMember.id), {
+        await updateDoc(doc(db, 'family_members', memberDocId), {
           fcmTokens: arrayUnion(token)
         });
-        localStorage.setItem(getPushTokenStorageKey(), token);
+        localStorage.setItem(getPushTokenStorageKey(memberDocId), token);
         updatePushToggleUI();
         showToast('Push értesítések bekapcsolva', 'success');
       } catch (err) {
@@ -1873,19 +1914,59 @@
       }
     }
 
+    async function removeCurrentDevicePushToken() {
+      const tokens = getStoredPushTokensForCurrentMember();
+      if ('Notification' in window && Notification.permission === 'granted' && 'serviceWorker' in navigator) {
+        try {
+          const registration = await navigator.serviceWorker.getRegistration('/firebase-messaging-scope');
+          if (!pushMessaging) pushMessaging = getMessaging(firebaseApp);
+          const currentToken = await getToken(pushMessaging, {
+            vapidKey: PUSH_VAPID_KEY,
+            ...(registration ? { serviceWorkerRegistration: registration } : {})
+          });
+          if (currentToken) tokens.add(currentToken);
+        } catch (err) {
+          console.warn('Aktuális FCM token lekérése kijelentkezéskor sikertelen:', err);
+        }
+      }
+      const memberIds = [...new Set([
+        currentFamilyMember?.id,
+        currentFamilyMember?.uid,
+        currentUser?.uid
+      ].filter(Boolean))];
+      try {
+        if (tokens.size && memberIds.length) {
+          let removed = false;
+          let lastErr = null;
+          for (const memberId of memberIds) {
+            try {
+              const memberDocRef = doc(db, 'family_members', memberId);
+              const memberSnap = await getDoc(memberDocRef);
+              if (!memberSnap.exists()) continue;
+              await updateDoc(memberDocRef, {
+                fcmTokens: arrayRemove(...tokens)
+              });
+              removed = true;
+            } catch (err) {
+              lastErr = err;
+            }
+          }
+          if (!removed && lastErr) throw lastErr;
+        }
+      } finally {
+        clearStoredPushTokensForCurrentMember();
+      }
+      return [...tokens];
+    }
+
     async function disableFamilyPush() {
       try {
-        const token = localStorage.getItem(getPushTokenStorageKey());
-        if (token && currentFamilyMember?.id) {
-          await updateDoc(doc(db, 'family_members', currentFamilyMember.id), {
-            fcmTokens: arrayRemove(token)
-          });
-        }
-        localStorage.removeItem(getPushTokenStorageKey());
+        await removeCurrentDevicePushToken();
         updatePushToggleUI();
         showToast('Push értesítések kikapcsolva', 'success');
       } catch (err) {
         console.error('Push kikapcsolási hiba:', err);
+        updatePushToggleUI();
         showToast('Nem sikerült kikapcsolni a push értesítéseket', 'error');
       }
     }
@@ -2194,6 +2275,7 @@
     }
     if (btnAdminLogout) {
       btnAdminLogout.onclick = async () => {
+        try { await removeCurrentDevicePushToken(); } catch (err) { console.warn('FCM token törlési hiba kijelentkezéskor:', err); }
         await signOut(auth);
         currentUser = null;
         currentFamilyMember = null;
@@ -3035,6 +3117,7 @@
       } else {
         localStorage.removeItem('vk_reconnect_family_name');
       }
+      try { await removeCurrentDevicePushToken(); } catch (err) { console.warn('FCM token törlési hiba kijelentkezéskor:', err); }
       await signOut(auth);
       currentUser = null;
       currentFamilyMember = null;
@@ -3233,15 +3316,6 @@
         const memberDoc = exactDoc || candidateDocs[0];
         const memberData = memberDoc.data();
 
-        if (!memberData.passwordHash && typeof memberData.password === 'string' && memberData.password) {
-          if (timingSafeStringEqual(memberData.password, password)) {
-            const passwordHash = await createPasswordHash(password);
-            await updateDoc(doc(db, 'family_members', memberDoc.id), { passwordHash, password: deleteField() });
-            memberData.passwordHash = passwordHash;
-          }
-          delete memberData.password;
-        }
-
         if (!(await verifyMemberPassword(memberData, password))) {
           loginError.textContent = 'Hibás név vagy jelszó!';
           loginError.classList.remove('hidden');
@@ -3260,7 +3334,7 @@
           memberData.familyId = authStep1FamilyId;
         }
         
-        currentFamilyMember = { id: memberDoc.id, ...sanitizeMemberData(memberData) };
+        currentFamilyMember = { ...sanitizeMemberData(memberData), id: memberDoc.id };
         currentUser = { uid: memberDoc.id, displayName: name, isLocal: true };
         
         // Load family data (either from Step 1 choice or from user's familyId)
@@ -5343,7 +5417,7 @@ Válaszolj KIZÁRÓLAG érvényes JSON-ban, semmi más szöveg nélkül:
             const memberData = memberDoc.data();
             
             if (memberData.familyId === savedFamilyId) {
-              currentFamilyMember = { id: memberDoc.id, ...sanitizeMemberData(memberData) };
+              currentFamilyMember = { ...sanitizeMemberData(memberData), id: memberDoc.id };
               currentUser = { uid: memberDoc.id, displayName: savedName, isLocal: true };
               await loadFamilyData(savedFamilyId);
               showMainApp();
