@@ -5704,12 +5704,16 @@
     function buildRecipePrompt(extra) {
       const items = kamraItems.filter(i => (i.qty ?? i.quantity ?? i.mennyiseg ?? 0) > 0)
         .map(i => `${i.name || i.nev} (${i.qty ?? i.quantity ?? i.mennyiseg} ${i.unit || i.mertekegyseg || 'db'})`);
-      const pantry = items.length ? items.join(', ') : 'üres kamra';
-      return `Kamra: ${pantry}.${extra ? ` Kívánság: ${extra}.` : ''}
-Adj PONTOSAN 3 rövid magyar receptet, főleg a kamra alapanyagokból.
-Válaszolj KIZÁRÓLAG érvényes JSON-ban, semmi más szöveg nélkül:
+      const hasPantry = items.length > 0;
+      const pantryLine = hasPantry ? `Kamra: ${items.join(', ')}.` : 'A kamra jelenleg üres.';
+      const emptyGuidance = hasPantry
+        ? ''
+        : ' Mivel a kamra üres, adj 3 egyszerű magyar receptet gyakran elérhető alapanyagokból, és az "uses" mezőben sorold fel a szükséges alapanyagokat.';
+      return `${pantryLine}${extra ? ` Kívánság: ${extra}.` : ''}${emptyGuidance}
+Adj PONTOSAN 3 rövid magyar receptet${hasPantry ? ', főleg a kamra alapanyagokból' : ''}.
+Válaszolj KIZÁRÓLAG érvényes JSON-ban, semmi más szöveg, magyarázat vagy markdown kódblokk nélkül:
 {"recipes":[{"name":"...","time":"...","description":"...","uses":["alapanyag"]}]}
-"time" pl. "25 perc", "description" max. 2-3 mondat, "uses" a felhasznált kamra-tételek. Minden magyarul.`;
+"time" pl. "25 perc", "description" max. 2-3 mondat, "uses" a felhasznált alapanyagok. Minden magyarul.`;
     }
     
     function normalizeAiRecipe(r) {
@@ -5726,12 +5730,25 @@ Válaszolj KIZÁRÓLAG érvényes JSON-ban, semmi más szöveg nélkül:
       return { name: String(name || 'Névtelen recept'), time: String(time || ''), description: String(description || ''), uses };
     }
 
+    function stripMarkdownJsonFences(text) {
+      const str = String(text || '').trim();
+      const fenceMatch = str.match(/```(?:json|javascript|js)?\s*([\s\S]*?)```/i);
+      if (fenceMatch && fenceMatch[1]?.trim()) {
+        const inner = fenceMatch[1].trim();
+        if (inner.includes('{') || inner.includes('[')) return inner;
+      }
+      return str.replace(/```(?:json|javascript|js)?/gi, '').replace(/```/g, '').trim();
+    }
+
     function parseAiRecipesText(text) {
-      const cleaned = String(text || '').replace(/```(?:json)?/gi, '').replace(/```/g, '').trim();
+      const cleaned = stripMarkdownJsonFences(text);
       const firstBrace = cleaned.indexOf('{');
       const firstBracket = cleaned.indexOf('[');
       const starts = [0, firstBrace, firstBracket].filter(i => i >= 0).sort((a, b) => a - b);
-      const candidates = [...new Set(starts.map(i => cleaned.slice(i)))];
+      const lastBrace = cleaned.lastIndexOf('}') + 1;
+      const lastBracket = cleaned.lastIndexOf(']') + 1;
+      const ends = [cleaned.length, lastBrace, lastBracket].filter(i => i > 0).sort((a, b) => a - b);
+      const candidates = [...new Set(starts.flatMap(s => ends.filter(e => e > s).map(e => cleaned.slice(s, e))))];
       let lastErr = null;
       for (const candidate of candidates) {
         try {
@@ -5774,27 +5791,20 @@ Válaszolj KIZÁRÓLAG érvényes JSON-ban, semmi más szöveg nélkül:
       return { recipes: [], salvaged: false, error: lastErr };
     }
 
-    async function callAIForRecipes(prompt) {
+    const AI_RECIPE_SYSTEM_PROMPT = 'Te egy magyar receptajánló asszisztens vagy. Mindig KIZÁRÓLAG érvényes JSON-t adj vissza, markdown kódblokk és minden egyéb szöveg nélkül. A válasz pontosan ilyen szerkezetű legyen: {"recipes":[{"name":"...","time":"...","description":"...","uses":["alapanyag"]}]}. Minden mező magyar nyelven legyen, és pontosan 3 receptet adj.';
+
+    async function sendAiProxyRequest(payload) {
       let res;
       try {
         res = await fetch(AI_PROXY_URL, {
           method: 'POST',
           cache: 'no-store',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            contents: [{ parts: [{ text: prompt }] }],
-            generationConfig: {
-              responseMimeType: 'application/json',
-              thinkingConfig: { thinkingBudget: 0 },
-              maxOutputTokens: 1600,
-              temperature: 0.7
-            }
-          })
+          body: JSON.stringify(payload)
         });
       } catch (netErr) {
         throw new Error(`Hálózati hiba: ${netErr.message}`);
       }
-      
       if (!res.ok) {
         let detail = '';
         try {
@@ -5806,40 +5816,88 @@ Válaszolj KIZÁRÓLAG érvényes JSON-ban, semmi más szöveg nélkül:
             detail = rawErr.slice(0, 160);
           }
         } catch {}
-        throw new Error(`AI API hiba (${res.status})${detail ? `: ${detail}` : ''}`);
+        const err = new Error(`AI API hiba (${res.status})${detail ? `: ${detail}` : ''}`);
+        err.status = res.status;
+        err.detail = detail;
+        throw err;
       }
-      
       const raw = await res.text();
-      let data;
       try {
-        data = JSON.parse(raw);
+        return { data: JSON.parse(raw), raw, status: res.status };
       } catch (e) {
         console.error('AI receptajánló: a proxy nem érvényes JSON-t adott vissza.', raw.slice(0, 500));
         throw new Error(`Az AI proxy hibás választ adott (${res.status}): ${raw.slice(0, 80)}`);
       }
+    }
+
+    function extractAiResponseText(data) {
       const parts = data?.candidates?.[0]?.content?.parts;
-      const text = (Array.isArray(parts) ? parts.map(p => p?.text || '').join('') : (parts?.[0]?.text || ''))
+      return (Array.isArray(parts) ? parts.map(p => p?.text || '').join('') : (parts?.[0]?.text || ''))
         || data?.choices?.[0]?.message?.content
         || data?.choices?.[0]?.text
         || data?.text
         || data?.response
         || (typeof data === 'string' ? data : '');
-      if (!text || !String(text).trim()) {
-        const reason = data?.candidates?.[0]?.finishReason || data?.error?.message || data?.error || 'üres szöveg';
-        console.error('AI receptajánló: üres válasz.', { reason, raw: raw.slice(0, 300) });
-        throw new Error(`Az AI üres választ adott (${reason}).`);
+    }
+
+    async function callAIForRecipes(prompt) {
+      const buildPayload = (useJsonMode) => {
+        const generationConfig = {
+          thinkingConfig: { thinkingBudget: 0 },
+          maxOutputTokens: 1600,
+          temperature: 0.3
+        };
+        if (useJsonMode) generationConfig.responseMimeType = 'application/json';
+        return {
+          system: AI_RECIPE_SYSTEM_PROMPT,
+          systemInstruction: { parts: [{ text: AI_RECIPE_SYSTEM_PROMPT }] },
+          contents: [{ role: 'user', parts: [{ text: prompt }] }],
+          generationConfig
+        };
+      };
+
+      let lastError = null;
+      for (const useJsonMode of [true, false]) {
+        let response;
+        try {
+          response = await sendAiProxyRequest(buildPayload(useJsonMode));
+        } catch (err) {
+          const errText = `${err?.detail || ''} ${err?.message || ''}`;
+          const isJsonValidationError = err?.status === 400 && /failed to validate json/i.test(errText);
+          if (useJsonMode && isJsonValidationError) {
+            console.warn('AI receptajánló: JSON validációs hiba, újrapróbálás fallback módban.', err.message);
+            lastError = err;
+            continue;
+          }
+          throw err;
+        }
+
+        const text = extractAiResponseText(response.data);
+        if (!text || !String(text).trim()) {
+          const reason = response.data?.candidates?.[0]?.finishReason || response.data?.error?.message || response.data?.error || 'üres szöveg';
+          console.error('AI receptajánló: üres válasz.', { reason, raw: String(response.raw).slice(0, 300) });
+          lastError = new Error(`Az AI üres választ adott (${reason}).`);
+          if (useJsonMode) continue;
+          throw lastError;
+        }
+
+        const result = parseAiRecipesText(text);
+        if (result.recipes.length) {
+          if (result.salvaged) {
+            console.warn('AI receptajánló: csonkolt JSON válasz, a teljes receptek kimentve.', result.error?.message || '', `${result.recipes.length} db`);
+          }
+          return result.recipes.slice(0, 3);
+        }
+
+        lastError = new Error(`Az AI válasza nem értelmezhető (${result.error?.message || 'ismeretlen JSON hiba'}). Kérlek, próbáld újra!`);
+        console.error('AI receptajánló: a válasz nem parse-olható.', result.error?.message || '', String(text).slice(0, 500));
+        if (useJsonMode) {
+          console.warn('AI receptajánló: újrapróbálás egyszerűbb, JSON mód nélküli kéréssel.');
+          continue;
+        }
+        throw lastError;
       }
-      
-      const result = parseAiRecipesText(text);
-      if (!result.recipes.length) {
-        const cause = result.error?.message || 'ismeretlen JSON hiba';
-        console.error('AI receptajánló: a válasz nem parse-olható.', cause, text.slice(0, 500));
-        throw new Error(`Az AI válasza nem értelmezhető (${cause}). Kérlek, próbáld újra!`);
-      }
-      if (result.salvaged) {
-        console.warn('AI receptajánló: csonkolt JSON válasz, a teljes receptek kimentve.', result.error?.message || '', `${result.recipes.length} db`);
-      }
-      return result.recipes.slice(0, 3);
+      throw lastError || new Error('Az AI válasza nem értelmezhető. Kérlek, próbáld újra!');
     }
     
     function renderAiRecipes(recipes) {
@@ -5901,6 +5959,7 @@ Válaszolj KIZÁRÓLAG érvényes JSON-ban, semmi más szöveg nélkül:
       const btn = document.getElementById('btnAiRecipes');
       
       errorEl?.classList.add('hidden');
+      if (errorEl) errorEl.textContent = '';
       loadingEl?.classList.remove('hidden');
       if (btn) { btn.disabled = true; btn.style.opacity = '0.6'; }
       const chips = document.querySelectorAll('[data-ai-chip]');
@@ -5913,6 +5972,10 @@ Válaszolj KIZÁRÓLAG érvényes JSON-ban, semmi más szöveg nélkül:
         const extra = document.getElementById('aiPromptExtra')?.value.trim() || '';
         const recipes = await callAIForRecipes(buildRecipePrompt(extra));
         renderAiRecipes(recipes);
+        if (errorEl) {
+          errorEl.textContent = '';
+          errorEl.classList.add('hidden');
+        }
         showToast('Kész! Megjöttek a receptötletek', 'success');
       } catch (err) {
         console.error('AI receptajánló hiba:', err?.message || err, err);
