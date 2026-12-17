@@ -3713,6 +3713,7 @@
           otletekRecipes = snap.docs.map(docSnap => ({ id: docSnap.id, ...docSnap.data() }))
             .sort((a, b) => String(b.createdAt || '').localeCompare(String(a.createdAt || '')));
           try { localStorage.setItem(`vk_otletek_${familyId}`, JSON.stringify(otletekRecipes)); } catch {}
+          syncAddedIdeaRegistry();
           renderOtletek();
           refreshIdeaButtons();
         }, err => console.error('Kajaötletek élő szinkron hiba:', err));
@@ -5497,6 +5498,7 @@
         if (raw) {
           const parsed = JSON.parse(raw);
           if (Array.isArray(parsed)) otletekRecipes = parsed;
+          syncAddedIdeaRegistry();
         }
       } catch {}
     }
@@ -5572,21 +5574,46 @@
     function isRecipeInIdeas(recipe) {
       if (!recipe) return false;
       const current = Array.isArray(otletekRecipes) ? otletekRecipes : [];
+      const recipeName = recipe.name || recipe.title || recipe.foodName || '';
       let match = null;
       if (recipe._ideaId) {
         match = current.find(r => r && String(r.id) === String(recipe._ideaId)) || null;
         if (!match) recipe._ideaId = null;
       }
-      if (!match) match = findOtletekByName(recipe.name || recipe.title);
+      if (!match && recipeName) match = findOtletekByName(recipeName);
       if (match && !recipe._ideaId) recipe._ideaId = match.id;
       return !!match;
     }
 
+    function syncAddedIdeaRegistry() {
+      const current = Array.isArray(otletekRecipes) ? otletekRecipes : [];
+      const currentIds = new Set(current.filter(Boolean).map(r => String(r.id ?? '')));
+      const currentNames = new Set(current.filter(Boolean).map(r => normalizeIdeaName(r.name || r.title || r.foodName)).filter(Boolean));
+      const recipes = [...(Array.isArray(aiRecipesCache) ? aiRecipesCache : []), activeDetailRecipe].filter(Boolean);
+      recipes.forEach(recipe => {
+        if (!recipe._ideaId) return;
+        const idStillThere = currentIds.has(String(recipe._ideaId));
+        const name = normalizeIdeaName(recipe.name || recipe.title || recipe.foodName);
+        if (!idStillThere && (!name || !currentNames.has(name))) {
+          recipe._ideaId = null;
+          recipe._ideaError = '';
+        }
+      });
+    }
+
     function refreshIdeaButtons() {
+      syncAddedIdeaRegistry();
       document.querySelectorAll('.ai-recipe-idea-btn').forEach(btn => {
-        const idx = Number(btn.closest('[data-ai-recipe-index]')?.dataset.aiRecipeIndex);
-        const recipe = aiRecipesCache[idx];
-        const added = isRecipeInIdeas(recipe);
+        const article = btn.closest('[data-ai-recipe-index]');
+        const idx = article ? Number(article.dataset.aiRecipeIndex) : NaN;
+        let recipe = Number.isFinite(idx) ? aiRecipesCache[idx] : null;
+        let added;
+        if (recipe) {
+          added = isRecipeInIdeas(recipe);
+        } else {
+          const cardName = article?.querySelector('h4')?.textContent || '';
+          added = !!findOtletekByName(cardName);
+        }
         btn.textContent = added ? 'Hozzáadva a Kajaötletekhez' : 'Kajaötletekhez';
         btn.disabled = added;
         btn.classList.toggle('vk-idea-added', added);
@@ -5658,6 +5685,7 @@
       [...(aiRecipesCache || []), activeDetailRecipe].forEach(r => {
         if (r && String(r._ideaId || '') === String(id)) r._ideaId = null;
       });
+      syncAddedIdeaRegistry();
       persistOtletekLocal();
       renderOtletek();
       refreshIdeaButtons();
@@ -7605,6 +7633,7 @@ Minden magyarul.`;
       renderKamra();
       renderLista();
       renderOtletek();
+      refreshIdeaButtons();
       renderReceptek();
       renderCalendar();
       updatePushToggleUI();
