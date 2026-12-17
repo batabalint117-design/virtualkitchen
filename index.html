@@ -1986,24 +1986,22 @@
       }
     }
 
-    let lastPushNotification = { key: '', at: 0 };
+    function getFamilySenderName() {
+      return currentFamilyMember?.name || currentUser?.displayName || localStorage.getItem('familyMemberName') || 'Valaki';
+    }
 
-    async function triggerFamilyPush(title, body) {
+    async function sendFamilyNotification(title, body) {
       try {
         const familyId = getActiveFamilyId();
         if (!familyId) return;
-        const key = `${familyId}|${title}|${body}`;
-        const now = Date.now();
-        if (lastPushNotification.key === key && now - lastPushNotification.at < 2000) return;
-        lastPushNotification = { key, at: now };
-        const senderId = currentFamilyMember?.id || null;
+        const senderId = currentFamilyMember?.id || currentUser?.uid || null;
         await fetch(PUSH_NOTIFY_URL, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ familyId, senderId, title, body })
         });
       } catch (err) {
-        console.warn('Push értesítés küldése sikertelen:', err);
+        console.warn('Értesítés küldése sikertelen:', err);
       }
     }
 
@@ -3329,9 +3327,11 @@
         }
 
         // Ha a felhasználó családkóddal csatlakozik, a meglévő fiók familyId-jét frissítjük
+        let joinedFamilyViaCode = false;
         if (authStep1FamilyId && !memberData.familyId) {
           await updateDoc(doc(db, 'family_members', memberDoc.id), { familyId: authStep1FamilyId });
           memberData.familyId = authStep1FamilyId;
+          joinedFamilyViaCode = true;
         }
         
         currentFamilyMember = { ...sanitizeMemberData(memberData), id: memberDoc.id };
@@ -3361,6 +3361,9 @@
           showSwitchFamilyModal();
           showToast('Válassz vagy hozz létre egy családot!', 'info');
           return;
+        }
+        if (joinedFamilyViaCode) {
+          sendFamilyNotification('Új családtag csatlakozott', `${name} csatlakozott a családhoz`);
         }
         showToast(`Üdvözlünk, ${name}!`, 'success');
       } catch (err) {
@@ -3427,6 +3430,8 @@
         const memberDocRef = doc(db, 'family_members', uid);
         const passwordHash = await createPasswordHash(password);
         await setDoc(memberDocRef, { passwordHash }, { merge: true });
+        
+        sendFamilyNotification('Új családtag csatlakozott', `${name} csatlakozott a családhoz`);
         
         // Mark the creator of a newly created family
         try {
@@ -4021,6 +4026,9 @@
       item.qty = Math.max(0, currentQty + delta);
       if (item.qty === 0) {
         showToast(`${item.name || item.nev || 'Az alapanyag'} elfogyott - az „Elfogyott” gombbal a bevásárlólistára kerülhet`, 'info', 5000);
+        if (currentQty > 0) {
+          sendFamilyNotification('Elfogyott alapanyag', `${getFamilySenderName()}: ${item.name || item.nev || 'Alapanyag'}`);
+        }
       }
       renderKamra();
       updateHeroStats();
@@ -4067,7 +4075,7 @@
       persistKamra();
       persistLista();
       showToast('Átkerült a bevásárlólistára', 'success');
-      triggerFamilyPush('Bevásárlólista frissült', `Hozzáadva: ${name}`);
+      sendFamilyNotification('Elfogyott alapanyag', `${getFamilySenderName()}: ${name}`);
     }
     
     // ---- Mentés (Firestore + localStorage) ----
@@ -4337,7 +4345,12 @@
       
       if (kamraModal.dataset.editId) {
         const idx = kamraItems.findIndex(i => i.id === kamraModal.dataset.editId);
+        const prevQty = idx !== -1 ? (Number(kamraItems[idx].qty ?? kamraItems[idx].quantity ?? kamraItems[idx].mennyiseg ?? 0) || 0) : 0;
+        const prevName = idx !== -1 ? (kamraItems[idx].name || kamraItems[idx].nev || name) : name;
         if (idx !== -1) kamraItems[idx] = { ...kamraItems[idx], ...itemData };
+        if (prevQty > 0 && itemData.qty === 0) {
+          sendFamilyNotification('Elfogyott alapanyag', `${getFamilySenderName()}: ${prevName}`);
+        }
         showToast('Alapanyag frissítve', 'success');
       } else {
         itemData.id = 'kamra-' + Date.now() + '-' + Math.random().toString(36).substr(2, 9);
@@ -4703,7 +4716,7 @@
       updateHeroStats();
       persistLista();
       showToast('Hozzáadva a listához', 'success');
-      triggerFamilyPush('Bevásárlólista frissült', `Hozzáadva: ${name}`);
+      sendFamilyNotification('Bevásárlólista frissült', `${getFamilySenderName()}: ${name}`);
     }
     
     function guessListaSection(name) {
@@ -4919,7 +4932,6 @@
       closeRecipeModal();
       renderOtletek();
       showToast('Recept beküldve!', 'success');
-      triggerFamilyPush('Új kajaötlet!', `${currentFamilyMember?.name || 'Ismeretlen'}: ${name}`);
     });
     
     // ---- Havi naptár (Meal Plan) Logic ----
@@ -5199,6 +5211,11 @@
       
       if (dateKey === formatDateKey(new Date())) updateHeroStats();
       
+      const dishes = [lunch, dinner].filter(Boolean).join(', ');
+      if (dishes) {
+        sendFamilyNotification('Naptár frissült', `${getFamilySenderName()}: ${dateKey} – ${dishes}`);
+      }
+
       modal?.remove();
       showToast('Naptár mentve', 'success');
     }
@@ -5335,6 +5352,7 @@ Válaszolj KIZÁRÓLAG érvényes JSON-ban, semmi más szöveg nélkül:
           renderCalendar();
           if (dateKey === formatDateKey(new Date())) updateHeroStats();
           showToast(`„${recipe.name}" bekerült a naptárba`, 'success');
+          sendFamilyNotification('Naptár frissült', `${getFamilySenderName()}: ${dateKey} – ${recipe.name}`);
         });
       });
       document.getElementById('btnCloseAiRecipes')?.classList.remove('hidden');
