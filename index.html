@@ -1030,7 +1030,16 @@
     .vk-analysis-chips { display: flex; flex-wrap: wrap; gap: 7px; }
     .vk-analysis-chip { padding: 5px 10px; border-radius: 999px; font-size: 0.78rem; background: rgba(34,197,94,0.1); border: 1px solid rgba(34,197,94,0.3); color: #86efac; overflow-wrap: anywhere; }
     .vk-analysis-ok { margin-top: 14px; padding: 14px; border-radius: 12px; background: rgba(34,197,94,0.1); border: 1px solid rgba(34,197,94,0.3); color: #86efac; font-size: 0.9rem; text-align: center; }
+    .vk-analysis-section.available h4 { color: #4ade80; }
+    .vk-analysis-chip { display: inline-flex; align-items: center; gap: 6px; max-width: 100%; }
+    .vk-analysis-chip::before { content: '✓'; font-weight: 800; }
     .vk-recipe-empty-note { color: #94a3b8; font-size: 0.85rem; margin: 0; }
+    .vk-login-family-box { display: flex; flex-direction: column; gap: 3px; padding: 12px 14px; border-radius: 12px; background: rgba(139,92,246,0.12); border: 1px solid rgba(167,139,250,0.4); min-width: 0; text-align: left; }
+    .vk-login-family-label { font-size: 0.68rem; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; color: #a78bfa; }
+    .vk-login-family-name { font-size: 0.95rem; font-weight: 700; color: #fff; overflow-wrap: anywhere; }
+    .vk-login-leave-btn { width: 100%; min-height: 44px; padding: 10px 14px; border-radius: 11px; border: 1px solid rgba(239,68,68,0.45); background: rgba(239,68,68,0.14); color: #fca5a5; font-size: 0.85rem; font-weight: 700; cursor: pointer; white-space: normal; line-height: 1.3; }
+    .vk-login-leave-btn:hover { background: rgba(239,68,68,0.25); color: #fff; }
+    .vk-login-leave-btn:disabled { opacity: 0.6; cursor: not-allowed; }
     #vkBottomNav .vk-tab-btn { flex: 1 1 0; min-width: 0; padding-left: 4px; padding-right: 4px; }
     @media (max-width: 640px) {
       .vk-modal-overlay { padding: 12px; }
@@ -1042,6 +1051,8 @@
       .vk-recipe-actions > button { flex: 1 1 auto; min-height: 46px; }
       .vk-recipe-actions > .vk-recipe-delete-btn { margin-left: 0; }
       .vk-analysis-btn { flex: 1 1 100%; min-height: 46px; }
+      #panelLogin { min-width: 0; }
+      #panelLogin input, #panelLogin button { max-width: 100%; box-sizing: border-box; }
       #tab-receptek .login-card, #receptekGrid .vk-recipe-card { min-width: 0; }
     }
     @media (max-width: 380px) {
@@ -1326,6 +1337,13 @@
 
         <!-- Tab Panel: Login -->
         <div id="panelLogin" class="auth-tab-panel space-y-3" role="tabpanel" aria-labelledby="tabLogin">
+          <div id="loginAccountFamilyBox" class="vk-login-family-box">
+            <span class="vk-login-family-label">A fiók jelenlegi családja</span>
+            <span id="loginAccountFamilyName" class="vk-login-family-name">Nincs csatlakoztatott család</span>
+          </div>
+          <div id="loginLeaveOldFamilyWrap" class="hidden">
+            <button type="button" id="btnLeaveOldFamilyFromLogin" class="vk-login-leave-btn">Kilépés az előző családból</button>
+          </div>
           <input type="text" id="loginNameInput" class="input-bw w-full px-4 py-3.5 rounded-lg text-base" placeholder="Neved" autocomplete="name">
           <input type="password" id="loginPasswordInput" class="input-bw w-full px-4 py-3.5 rounded-lg text-base" placeholder="Jelszó" autocomplete="current-password">
           <div id="loginError" class="hidden text-red-400 text-sm text-center min-h-[1.2em]"></div>
@@ -2428,6 +2446,10 @@
     const loginPasswordInput = document.getElementById('loginPasswordInput');
     const btnLogin = document.getElementById('btnLogin');
     const loginError = document.getElementById('loginError');
+    const loginAccountFamilyBox = document.getElementById('loginAccountFamilyBox');
+    const loginAccountFamilyName = document.getElementById('loginAccountFamilyName');
+    const loginLeaveOldFamilyWrap = document.getElementById('loginLeaveOldFamilyWrap');
+    const btnLeaveOldFamilyFromLogin = document.getElementById('btnLeaveOldFamilyFromLogin');
     const regUserNameInput = document.getElementById('regUserNameInput');
     const regPasswordInput = document.getElementById('regPasswordInput');
     const regPasswordConfirmInput = document.getElementById('regPasswordConfirmInput');
@@ -2878,6 +2900,8 @@
       registerError.classList.add('hidden');
       loginError.textContent = '';
       registerError.textContent = '';
+      resetLoginAccountFamilyInfo();
+      updateLoginAccountFamilyUI();
     }
 
     function setAuthStep2Tab(tab) {
@@ -2886,6 +2910,7 @@
         tabRegister.setAttribute('aria-selected', 'false');
         panelLogin.classList.remove('hidden');
         panelRegister.classList.add('hidden');
+        scheduleLoginAccountFamilyInfoRefresh();
       } else {
         tabLogin.setAttribute('aria-selected', 'false');
         tabRegister.setAttribute('aria-selected', 'true');
@@ -3377,6 +3402,149 @@
       return 'Ez a fiók már regisztrálva van egy másik családhoz!';
     }
 
+    // --- Login tab: current account family info + leave old family ---
+    let loginAccountMemberId = null;
+    let loginAccountFamilyId = null;
+    let loginAccountFamilyLabel = '';
+    let loginLookupSeq = 0;
+    let loginLookupTimer = null;
+
+    function resetLoginAccountFamilyInfo() {
+      loginLookupSeq++;
+      if (loginLookupTimer) {
+        clearTimeout(loginLookupTimer);
+        loginLookupTimer = null;
+      }
+      loginAccountMemberId = null;
+      loginAccountFamilyId = null;
+      loginAccountFamilyLabel = '';
+    }
+
+    function updateLoginAccountFamilyUI() {
+      if (loginAccountFamilyName) {
+        loginAccountFamilyName.textContent = loginAccountFamilyLabel || 'Nincs csatlakoztatott család';
+      }
+      if (loginLeaveOldFamilyWrap) {
+        const canLeave = !!(
+          loginAccountMemberId &&
+          loginAccountFamilyId &&
+          authStep1FamilyId &&
+          loginAccountFamilyId !== authStep1FamilyId
+        );
+        loginLeaveOldFamilyWrap.classList.toggle('hidden', !canLeave);
+      }
+    }
+
+    async function refreshLoginAccountFamilyInfo() {
+      const name = loginNameInput.value.trim();
+      const seq = ++loginLookupSeq;
+      if (!name) {
+        resetLoginAccountFamilyInfo();
+        updateLoginAccountFamilyUI();
+        return;
+      }
+      try {
+        const docs = await findFamilyMembersByName(name);
+        if (seq !== loginLookupSeq) return;
+        const exact = docs.find(d => normalizeMemberName(d.data()?.name) === normalizeMemberName(name)) || docs[0];
+        if (!exact) {
+          resetLoginAccountFamilyInfo();
+          updateLoginAccountFamilyUI();
+          return;
+        }
+        const fid = exact.data()?.familyId || null;
+        let fname = '';
+        if (fid) fname = await getFamilyDisplayNameById(fid);
+        if (seq !== loginLookupSeq) return;
+        loginAccountMemberId = exact.id;
+        loginAccountFamilyId = fid;
+        loginAccountFamilyLabel = fid ? (fname || 'Csatlakoztatott család') : '';
+        updateLoginAccountFamilyUI();
+      } catch (err) {
+        if (seq !== loginLookupSeq) return;
+        console.error('Család információ lekérése hiba:', err);
+        resetLoginAccountFamilyInfo();
+        updateLoginAccountFamilyUI();
+      }
+    }
+
+    function scheduleLoginAccountFamilyInfoRefresh() {
+      if (loginLookupTimer) clearTimeout(loginLookupTimer);
+      loginLookupTimer = setTimeout(() => {
+        loginLookupTimer = null;
+        refreshLoginAccountFamilyInfo();
+      }, 350);
+    }
+
+    async function leaveOldFamilyFromLoginTab() {
+      const name = loginNameInput.value.trim();
+      const password = loginPasswordInput.value;
+      if (!name) {
+        loginError.textContent = 'Kérlek, add meg a neved!';
+        loginError.classList.remove('hidden');
+        return;
+      }
+      if (!password) {
+        loginError.textContent = 'Kérlek, add meg a jelszavad a kilépéshez!';
+        loginError.classList.remove('hidden');
+        return;
+      }
+      if (btnLeaveOldFamilyFromLogin) {
+        btnLeaveOldFamilyFromLogin.disabled = true;
+        btnLeaveOldFamilyFromLogin.textContent = 'Kilépés...';
+      }
+      try {
+        let docs = [];
+        if (loginAccountMemberId) {
+          const snap = await getDoc(doc(db, 'family_members', loginAccountMemberId));
+          if (snap.exists()) {
+            const snapData = snap.data();
+            docs = [{ id: snap.id, data: () => snapData }];
+          }
+        }
+        if (!docs.length) docs = await findFamilyMembersByName(name);
+
+        let target = null;
+        for (const d of docs) {
+          if (normalizeMemberName(d.data()?.name) !== normalizeMemberName(name)) continue;
+          if (await verifyMemberPassword(d.data(), password)) { target = d; break; }
+        }
+        if (!target) {
+          loginError.textContent = 'Hibás név vagy jelszó!';
+          loginError.classList.remove('hidden');
+          return;
+        }
+
+        const oldFid = target.data()?.familyId || null;
+        if (oldFid) {
+          await updateDoc(doc(db, 'family_members', target.id), { familyId: null });
+        }
+        if (currentFamilyMember && currentFamilyMember.id === target.id) {
+          currentFamilyMember.familyId = null;
+        }
+        if (oldFid && localStorage.getItem('familyId') === oldFid) {
+          localStorage.removeItem('familyId');
+        }
+        localStorage.removeItem('vk_reconnect_family_name');
+
+        resetLoginAccountFamilyInfo();
+        loginAccountMemberId = target.id;
+        updateLoginAccountFamilyUI();
+        loginError.classList.add('hidden');
+        loginError.textContent = '';
+        showToast('Kiléptél az előző családból. Most már beléphetsz az új családba.', 'success');
+      } catch (err) {
+        console.error('Kilépés az előző családból hiba:', err);
+        loginError.textContent = 'Nem sikerült kilépni az előző családból. Kérlek, próbáld újra!';
+        loginError.classList.remove('hidden');
+      } finally {
+        if (btnLeaveOldFamilyFromLogin) {
+          btnLeaveOldFamilyFromLogin.disabled = false;
+          btnLeaveOldFamilyFromLogin.textContent = 'Kilépés az előző családból';
+        }
+      }
+    }
+
     // Header dropdown menu
     function openMainMenu() {
       if (!mainMenuDropdown) return;
@@ -3760,6 +3928,15 @@
       showAuthStep1();
     });
 
+    loginNameInput.addEventListener('input', () => {
+      if (loginLookupTimer) clearTimeout(loginLookupTimer);
+      scheduleLoginAccountFamilyInfoRefresh();
+    });
+
+    btnLeaveOldFamilyFromLogin?.addEventListener('click', () => {
+      leaveOldFamilyFromLoginTab();
+    });
+
     // Step 2: Login
     btnLogin.addEventListener('click', async () => {
       const name = loginNameInput.value.trim();
@@ -3794,7 +3971,12 @@
         });
 
         if (!sameFamilyDocs.length && otherFamilyDoc) {
-          loginError.textContent = await getOtherFamilyAccountMessage(otherFamilyDoc.data().familyId);
+          const otherFid = otherFamilyDoc.data().familyId;
+          loginAccountMemberId = otherFamilyDoc.id;
+          loginAccountFamilyId = otherFid;
+          loginAccountFamilyLabel = (await getFamilyDisplayNameById(otherFid)) || 'Csatlakoztatott család';
+          updateLoginAccountFamilyUI();
+          loginError.textContent = await getOtherFamilyAccountMessage(otherFid);
           loginError.classList.remove('hidden');
           return;
         }
@@ -3811,6 +3993,10 @@
         }
 
         if (authStep1FamilyId && memberData.familyId && memberData.familyId !== authStep1FamilyId) {
+          loginAccountMemberId = memberDoc.id;
+          loginAccountFamilyId = memberData.familyId;
+          loginAccountFamilyLabel = (await getFamilyDisplayNameById(memberData.familyId)) || 'Csatlakoztatott család';
+          updateLoginAccountFamilyUI();
           loginError.textContent = await getOtherFamilyAccountMessage(memberData.familyId);
           loginError.classList.remove('hidden');
           return;
@@ -6273,17 +6459,69 @@ Válaszolj KIZÁRÓLAG érvényes JSON-ban, semmi más szöveg, magyarázat vagy
       return { missing, available };
     }
 
-    function isOnShoppingList(name) {
+    function isOnShoppingList(name, includeChecked = false) {
       const norm = normalizeFoodName(ingredientBaseName(name));
       if (!norm) return false;
       return listaItems.some(item => {
-        if (item.checked) return false;
+        if (item.checked && !includeChecked) return false;
         const n = normalizeFoodName(ingredientBaseName(item.name || ''));
         if (!n) return false;
         if (n === norm) return true;
         const phraseIn = (a, b) => b && (a === b || a.startsWith(b + ' ') || a.endsWith(' ' + b) || a.includes(' ' + b + ' '));
         return phraseIn(norm, n) || phraseIn(n, norm);
       });
+    }
+
+    function isOnShoppingListAny(name) {
+      return isOnShoppingList(name, true);
+    }
+
+    function ensureMissingIngredientsOnShoppingList(missing) {
+      if (!Array.isArray(missing) || !missing.length) return 0;
+      let added = 0;
+      missing.forEach(m => {
+        const line = typeof m === 'string' ? m : (m.line || '');
+        const parsed = parseIngredient(line);
+        const displayName = toDisplayName(parsed.name || ingredientBaseName(line) || line);
+        if (!displayName) return;
+        if (isOnShoppingListAny(displayName)) return;
+        listaItems.push({
+          id: 'lista-' + Date.now() + '-' + Math.random().toString(36).slice(2, 9),
+          name: displayName,
+          qty: parsed.qty || 1,
+          unit: parsed.unit || 'db',
+          section: guessListaSection(displayName),
+          checked: false
+        });
+        added++;
+      });
+      if (added > 0) {
+        renderLista();
+        updateHeroStats();
+        persistLista();
+        showToast(`${added} hiányzó alapanyag automatikusan felkerült a bevásárlólistára`, 'success');
+      }
+      return added;
+    }
+
+    function removeIngredientFromShoppingList(name) {
+      const norm = normalizeFoodName(ingredientBaseName(name));
+      if (!norm) return 0;
+      const before = listaItems.length;
+      const phraseIn = (a, b) => b && (a === b || a.startsWith(b + ' ') || a.endsWith(' ' + b) || a.includes(' ' + b + ' '));
+      listaItems = listaItems.filter(item => {
+        const n = normalizeFoodName(ingredientBaseName(item.name || ''));
+        if (!n) return true;
+        const match = n === norm || phraseIn(norm, n) || phraseIn(n, norm);
+        return !match;
+      });
+      const removed = before - listaItems.length;
+      if (removed > 0) {
+        renderLista();
+        updateHeroStats();
+        persistLista();
+      }
+      return removed;
     }
 
     function addIngredientToPantryFromRecipe(line) {
@@ -6315,7 +6553,7 @@ Válaszolj KIZÁRÓLAG érvényes JSON-ban, semmi más szöveg, magyarázat vagy
       const parsed = parseIngredient(line);
       const displayName = toDisplayName(parsed.name || ingredientBaseName(line) || line);
       if (!displayName) return;
-      if (isOnShoppingList(displayName)) {
+      if (isOnShoppingListAny(displayName)) {
         showToast(`„${displayName}” már a bevásárlólistán van`, 'info');
         return;
       }
@@ -6691,8 +6929,8 @@ A "steps" legalább 4 lépés legyen. Minden magyarul.`;
             }).join('')}
           </div>
         </div>` : `<div class="vk-analysis-ok">✓ Minden hozzávaló megvan itthon.</div>`}
-        ${available.length ? `<div class="vk-analysis-section">
-          <h4>Megvan itthon</h4>
+        ${available.length ? `<div class="vk-analysis-section available">
+          <h4>Már vannak itthon (a kamrában)</h4>
           <div class="vk-analysis-chips">${available.map(a => `<span class="vk-analysis-chip">${escapeHtml(a.line)}</span>`).join('')}</div>
         </div>` : ''}
       `;
@@ -6703,6 +6941,8 @@ A "steps" legalább 4 lépés legyen. Minden magyarul.`;
       activeAnalysisRecipe = recipe;
       const title = document.getElementById('recipeAnalysisTitle');
       if (title) title.textContent = `AI elemzés – ${recipe.name || 'Recept'}`;
+      const { missing } = analyzeRecipeIngredients(recipe);
+      ensureMissingIngredientsOnShoppingList(missing);
       renderRecipeAnalysisBody();
       document.getElementById('recipeAnalysisModal')?.classList.add('visible');
     }
@@ -6849,7 +7089,9 @@ A "steps" legalább 4 lépés legyen. Minden magyarul.`;
         const action = analysisAction.dataset.analysisAction;
         if (action === 'close') closeRecipeAnalysisModal();
         else if (action === 'have') {
-          addIngredientToPantryFromRecipe(analysisAction.dataset.analysisLine || '');
+          const line = analysisAction.dataset.analysisLine || '';
+          addIngredientToPantryFromRecipe(line);
+          removeIngredientFromShoppingList(line);
           renderRecipeAnalysisBody();
         } else if (action === 'list') {
           addIngredientToShoppingListFromRecipe(analysisAction.dataset.analysisLine || '');
