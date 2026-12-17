@@ -5578,7 +5578,7 @@
         const idx = Number(btn.closest('[data-ai-recipe-index]')?.dataset.aiRecipeIndex);
         const recipe = aiRecipesCache[idx];
         const added = isRecipeInIdeas(recipe);
-        btn.textContent = added ? 'Már az ötletekben' : 'Kajaötletekhez';
+        btn.textContent = added ? 'Hozzáadva a Kajaötletekhez' : 'Kajaötletekhez';
         btn.disabled = added;
         btn.classList.toggle('vk-idea-added', added);
       });
@@ -5590,11 +5590,17 @@
       if (!recipe || recipe._addingIdea) return;
       if (isRecipeInIdeas(recipe)) { showToast('Ez már az ötletekben van', 'warning'); return; }
       recipe._addingIdea = true;
+      recipe._ideaError = '';
       renderRecipeDetailContent();
       try {
         if (needsRecipeExpansion(recipe) && !recipe._expandError) await expandRecipeDetails(recipe);
         const saved = await addMealIdea({ ...recipe, source: 'ai' });
-        if (saved) recipe._ideaId = saved.id;
+        if (!saved) throw new Error('Nem sikerült hozzáadni');
+        recipe._ideaId = saved.id;
+      } catch (err) {
+        console.error('Kajaötlet hozzáadási hiba:', err);
+        recipe._ideaError = 'Nem sikerült hozzáadni a Kajaötletekhez. Próbáld újra!';
+        showToast(recipe._ideaError, 'error');
       } finally {
         recipe._addingIdea = false;
         if (activeDetailRecipe === recipe) renderRecipeDetailContent();
@@ -6527,7 +6533,7 @@ Válaszolj KIZÁRÓLAG érvényes JSON-ban, semmi más szöveg, magyarázat vagy
       const buildPayload = (useJsonMode) => {
         const generationConfig = {
           thinkingConfig: { thinkingBudget: 0 },
-          maxOutputTokens: 8192,
+          maxOutputTokens: 1800,
           temperature: 0.3
         };
         if (useJsonMode) generationConfig.responseMimeType = 'application/json';
@@ -6596,6 +6602,7 @@ Válaszolj KIZÁRÓLAG érvényes JSON-ban, semmi más szöveg, magyarázat vagy
           ${Array.isArray(r.uses) && r.uses.length ? `<div style="display: flex; flex-wrap: wrap; gap: 6px;">${r.uses.map(u => `<span style="padding: 3px 10px; border-radius: 999px; font-size: 0.75rem; background: rgba(34,197,94,0.12); color: #4ade80; border: 1px solid rgba(34,197,94,0.3);">${escapeHtml(u)}</span>`).join('')}</div>` : ''}
           <div class="ai-recipe-cook-row" style="display: flex; gap: 8px; flex-wrap: wrap; margin-top: 4px;">
             <button type="button" class="btn-bw ai-recipe-cook-btn" style="flex: 1 1 auto; min-height: 44px; padding: 10px 16px; border-radius: 10px; font-size: 0.9rem; font-weight: 700;">Elkészítés</button>
+            <button type="button" class="btn-bw ai-recipe-idea-btn" style="flex: 1 1 auto; min-height: 44px; padding: 10px 16px; border-radius: 10px; font-size: 0.9rem; font-weight: 700;">Kajaötletekhez</button>
           </div>
           <div class="ai-to-calendar" style="margin-top: 6px; padding-top: 12px; border-top: 1px solid rgba(255,255,255,0.1); display: flex; gap: 8px; align-items: center; flex-wrap: wrap;">
             <input type="date" class="ai-recipe-date" style="font-size: 0.875rem;" value="${formatDateKey(new Date())}">
@@ -6617,8 +6624,16 @@ Válaszolj KIZÁRÓLAG érvényes JSON-ban, semmi más szöveg, magyarázat vagy
           if (isRecipeInIdeas(recipe)) { showToast('Ez már az ötletekben van', 'warning'); return; }
           const btn = article.querySelector('.ai-recipe-idea-btn');
           if (btn) { btn.disabled = true; btn.textContent = 'Hozzáadás...'; }
-          const saved = await addMealIdea({ ...recipe, source: 'ai' });
-          if (saved) recipe._ideaId = saved.id;
+          try {
+            const saved = await addMealIdea({ ...recipe, source: 'ai' });
+            if (!saved) throw new Error('Nem sikerült hozzáadni');
+            recipe._ideaId = saved.id;
+            showToast('Hozzáadva a Kajaötletekhez', 'success');
+          } catch (err) {
+            console.error('Kajaötlet hozzáadási hiba:', err);
+            showToast('Nem sikerült hozzáadni a Kajaötletekhez. Próbáld újra!', 'error');
+            if (btn) { btn.disabled = false; btn.textContent = 'Kajaötletekhez'; }
+          }
           refreshIdeaButtons();
         });
         article.querySelector('.ai-recipe-to-calendar-btn')?.addEventListener('click', () => {
@@ -7053,7 +7068,7 @@ Válaszolj KIZÁRÓLAG érvényes JSON-ban, semmi más szöveg, magyarázat vagy
       const name = recipe.name || 'Recept';
       const knownIngredients = getRecipeIngredients(recipe).join(', ');
       const desc = recipe.description || '';
-      return `Készíts RÉSZLETES magyar elkészítési útmutatót ehhez a recepthez: "${name}".${desc ? ` Eddigi leírás: ${desc}.` : ''}${knownIngredients ? ` Ismert hozzávalók: ${knownIngredients}.` : ''}
+      return `Készíts RÉSZLETES, alapos és gyakorlatias magyar elkészítési útmutatót ehhez a recepthez: "${name}".${desc ? ` Eddigi leírás: ${desc}.` : ''}${knownIngredients ? ` Ismert hozzávalók: ${knownIngredients}.` : ''}
 Adj pontos hozzávalólistát mennyiségekkel (a "ingredients" mezőben) és lépésenkénti, könnyen követhető elkészítési útmutatót (a "steps" mezőben).
 Tartsd meg a lépések logikus sorrendjét (előkészítés, pirítás, főzés/sütés, fűszerezés, tálalás), de bontsd ki minden lépést sokkal részletesebbre és pontosabbra.
 A "steps" tartalmazzon 7-10 alapos, gyakorlatias, jól elkülöníthető lépést. Minden lépés legalább 3-4 összefüggő, konkrét mondat legyen, ne egy rövid tőmondat. Minden egyes lépésben egyértelműen add meg:
@@ -7095,7 +7110,7 @@ Minden magyarul.`;
       const buildPayload = (useJsonMode) => {
         const generationConfig = {
           thinkingConfig: { thinkingBudget: 0 },
-          maxOutputTokens: 2200,
+          maxOutputTokens: 1700,
           temperature: 0.4
         };
         if (useJsonMode) generationConfig.responseMimeType = 'application/json';
@@ -7152,6 +7167,13 @@ Minden magyarul.`;
       const expanding = !!recipe._expanding;
       const ideaAdded = isRecipeInIdeas(recipe);
       const addingIdea = !!recipe._addingIdea;
+      const saving = !!recipe._saving;
+      const ideaError = recipe._ideaError || '';
+      const detailedDone = !!(recipe._detailedDone || (recipe.detailedDone && steps.length));
+      const canExpand = isIdeaSource || activeDetailSource === 'recipes';
+      const expandLabel = detailedDone
+        ? 'Részletes lépések elkészítve'
+        : (expanding ? 'Részletes lépések készülnek...' : (steps.length ? 'Részletesebb AI útmutató' : (isIdeaSource ? 'AI segítség a lépésekhez' : 'AI részletes elkészítés')));
       const expandError = recipe._expandError || '';
       const sourceLabel = isIdeaSource ? 'Kajaötlet' : (isAiSource || recipe.source === 'ai' ? 'AI recept' : 'Saját recept');
       const sourceClass = isIdeaSource ? 'bg-yellow-500/20 text-yellow-300' : (isAiSource || recipe.source === 'ai' ? 'bg-purple-500/20 text-purple-300' : 'bg-green-500/20 text-green-300');
@@ -7179,11 +7201,12 @@ Minden magyarul.`;
             ${!steps.length ? `<p class="vk-recipe-empty-note" style="margin-top:8px;">Még nincsenek külön elkészítési lépések megadva.${isIdeaSource ? ' Kérj AI-segítséget a részletes útmutatóhoz.' : ''}</p>` : ''}
           </div>
           ${expandError ? `<div class="vk-recipe-detail-error"><span>${escapeHtml(expandError)}</span><button type="button" class="vk-analysis-btn list" data-detail-action="retry" style="flex:0 0 auto;">Újrapróbálom</button></div>` : ''}
+          ${ideaError ? `<div class="vk-recipe-detail-error"><span>${escapeHtml(ideaError)}</span></div>` : ''}
         `}
         <div class="vk-recipe-detail-actions">
-          ${isIdeaSource ? `<button type="button" class="vk-modal-btn confirm" data-detail-action="expand" ${expanding ? 'disabled' : ''}>${steps.length ? 'Részletesebb AI útmutató' : 'AI segítség a lépésekhez'}</button>` : ''}
-          ${isAiSource ? `<button type="button" class="vk-modal-btn confirm" data-detail-action="save" ${saved || expanding ? 'disabled' : ''}>${saved ? 'Mentve ✓' : 'Mentés a Receptekbe'}</button>` : ''}
-          ${isAiSource ? `<button type="button" class="vk-modal-btn confirm vk-idea-detail-btn${ideaAdded ? ' vk-idea-added' : ''}" data-detail-action="idea" ${ideaAdded || addingIdea || expanding ? 'disabled' : ''}>${ideaAdded ? 'Már az ötletekben' : (addingIdea ? 'Hozzáadás...' : 'Hozzáadás a Kajaötletekhez')}</button>` : ''}
+          ${canExpand ? `<button type="button" class="vk-modal-btn confirm vk-expand-btn${detailedDone ? ' vk-detail-done' : ''}" data-detail-action="expand" ${expanding || detailedDone ? 'disabled' : ''}>${expandLabel}</button>` : ''}
+          ${isAiSource ? `<button type="button" class="vk-modal-btn confirm" data-detail-action="save" ${saved || expanding || saving ? 'disabled' : ''}>${saved ? 'Mentve ✓' : 'Mentés a Receptekbe'}</button>` : ''}
+          ${isAiSource ? `<button type="button" class="vk-modal-btn confirm vk-idea-detail-btn${ideaAdded ? ' vk-idea-added' : ''}" data-detail-action="idea" ${ideaAdded || addingIdea || expanding || saving ? 'disabled' : ''}>${ideaAdded ? 'Hozzáadva a Kajaötletekhez' : (addingIdea ? 'Hozzáadás...' : 'Hozzáadás a Kajaötletekhez')}</button>` : ''}
           <button type="button" class="vk-modal-btn cancel" data-detail-action="analyze" ${expanding ? 'disabled' : ''}>AI elemzés</button>
         </div>
         <div class="vk-recipe-detail-close-row">
@@ -7211,6 +7234,7 @@ Minden magyarul.`;
             recipe.uses = recipe.ingredients.map(x => ingredientBaseName(x)).filter(Boolean);
           }
           recipe._expanded = true;
+          recipe._detailedDone = true;
           if (isIdea) {
             persistOtletekLocal();
             const familyId = getActiveFamilyId();
@@ -7221,6 +7245,7 @@ Minden magyarul.`;
                   ingredients: getRecipeIngredients(recipe),
                   steps: getRecipeSteps(recipe),
                   time: recipe.time || '',
+                  detailedDone: true,
                   updatedAt: new Date().toISOString()
                 });
               } catch (err) {
@@ -7232,9 +7257,11 @@ Minden magyarul.`;
         }
       } catch (err) {
         console.error('Részletes recept lekérése hiba:', err);
+        recipe._detailedDone = false;
         recipe._expandError = isAiRateLimitError(err)
           ? AI_RATE_LIMIT_MESSAGE
           : `Nem sikerült részletes elkészítést kérni.${err?.message ? ` (${err.message})` : ''}`;
+        showToast('Nem sikerült a részletes elkészítés. Próbáld újra!', 'error');
       } finally {
         recipe._expanding = false;
         if (activeDetailRecipe === recipe) renderRecipeDetailContent();
@@ -7285,10 +7312,10 @@ Minden magyarul.`;
     async function saveActiveAiRecipe() {
       const recipe = activeDetailRecipe;
       if (!recipe || recipe._saving) return;
-      if (needsRecipeExpansion(recipe) && !recipe._expandError) await expandRecipeDetails(recipe);
       recipe._saving = true;
       renderRecipeDetailContent();
       try {
+        if (needsRecipeExpansion(recipe) && !recipe._expandError) await expandRecipeDetails(recipe);
         const saved = await addFamilyRecipe({
           name: recipe.name,
           description: recipe.description,
@@ -7298,7 +7325,11 @@ Minden magyarul.`;
           time: recipe.time,
           source: 'ai'
         });
-        if (saved) recipe._savedRecipeId = saved.id;
+        if (!saved) throw new Error('Nem sikerült elmenteni');
+        recipe._savedRecipeId = saved.id;
+      } catch (err) {
+        console.error('Recept mentési hiba:', err);
+        showToast('Nem sikerült elmenteni a receptet. Próbáld újra!', 'error');
       } finally {
         recipe._saving = false;
         if (activeDetailRecipe === recipe) renderRecipeDetailContent();
