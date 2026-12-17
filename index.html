@@ -5462,6 +5462,7 @@
       closeRecipeModal();
       renderOtletek();
       showToast('Recept beküldve!', 'success');
+      sendFamilyNotification('Új recept', `„${name}” felkerült az Ételötletek közé`);
     });
     
     // ---- Havi naptár (Meal Plan) Logic ----
@@ -6009,12 +6010,11 @@ Válaszolj KIZÁRÓLAG érvényes JSON-ban, semmi más szöveg, magyarázat vagy
       const buildPayload = (useJsonMode) => {
         const generationConfig = {
           thinkingConfig: { thinkingBudget: 0 },
-          maxOutputTokens: 3200,
+          maxOutputTokens: 4096,
           temperature: 0.3
         };
         if (useJsonMode) generationConfig.responseMimeType = 'application/json';
         return {
-          system: AI_RECIPE_SYSTEM_PROMPT,
           systemInstruction: { parts: [{ text: AI_RECIPE_SYSTEM_PROMPT }] },
           contents: [{ role: 'user', parts: [{ text: prompt }] }],
           generationConfig
@@ -6028,9 +6028,9 @@ Válaszolj KIZÁRÓLAG érvényes JSON-ban, semmi más szöveg, magyarázat vagy
           response = await sendAiProxyRequest(buildPayload(useJsonMode));
         } catch (err) {
           const errText = `${err?.detail || ''} ${err?.message || ''}`;
-          const isJsonValidationError = err?.status === 400 && /failed to validate json/i.test(errText);
+          const isJsonValidationError = err?.status === 400 && /failed to (?:generate|validate) json|response_?mime_?type|json mode/i.test(errText);
           if (useJsonMode && isJsonValidationError) {
-            console.warn('AI receptajánló: JSON validációs hiba, újrapróbálás fallback módban.', err.message);
+            console.warn('AI receptajánló: JSON mód hiba, újrapróbálás fallback módban.', err.message);
             lastError = err;
             continue;
           }
@@ -6511,7 +6511,6 @@ A "steps" legalább 4 lépés legyen. Minden magyarul.`;
         };
         if (useJsonMode) generationConfig.responseMimeType = 'application/json';
         return {
-          system: AI_RECIPE_DETAIL_SYSTEM_PROMPT,
           systemInstruction: { parts: [{ text: AI_RECIPE_DETAIL_SYSTEM_PROMPT }] },
           contents: [{ role: 'user', parts: [{ text: prompt }] }],
           generationConfig
@@ -6524,7 +6523,7 @@ A "steps" legalább 4 lépés legyen. Minden magyarul.`;
           response = await sendAiProxyRequest(buildPayload(useJsonMode));
         } catch (err) {
           const errText = `${err?.detail || ''} ${err?.message || ''}`;
-          const isJsonValidationError = err?.status === 400 && /failed to validate json/i.test(errText);
+          const isJsonValidationError = err?.status === 400 && /failed to (?:generate|validate) json|response_?mime_?type|json mode/i.test(errText);
           if (useJsonMode && isJsonValidationError) {
             lastError = err;
             continue;
