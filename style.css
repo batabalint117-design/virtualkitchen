@@ -535,3 +535,8 @@ select:-webkit-autofill:active {
   box-shadow: 0 0 0 1000px #131622 inset !important;
   transition: background-color 5000s ease-in-out 0s;
 }
+
+/* Kajaötletekhez gomb (AI receptkártya) */
+.ai-recipe-idea-btn { min-width: 0; max-width: 100%; white-space: normal; overflow-wrap: anywhere; line-height: 1.25; }
+.ai-recipe-idea-btn.vk-idea-added, .vk-idea-detail-btn.vk-idea-added { opacity: 0.65; cursor: not-allowed; }
+@media (max-width: 640px) { .ai-recipe-cook-row { flex-direction: column; } .ai-recipe-cook-row > button { width: 100%; } }

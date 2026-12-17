@@ -2060,6 +2060,7 @@
       where,
       serverTimestamp,
       updateDoc,
+      runTransaction,
       deleteDoc,
       arrayUnion,
       arrayRemove
@@ -3684,6 +3685,17 @@
         }, err => console.error('Receptek élő szinkron hiba:', err));
         familyLiveUnsubscribers.push(unsubRecipes);
       } catch (err) { console.error('Receptek élő szinkron hiba:', err); }
+
+      try {
+        const unsubIdeas = onSnapshot(collection(db, 'families', familyId, 'mealIdeas'), (snap) => {
+          otletekRecipes = snap.docs.map(docSnap => ({ id: docSnap.id, ...docSnap.data() }))
+            .sort((a, b) => String(b.createdAt || '').localeCompare(String(a.createdAt || '')));
+          try { localStorage.setItem(`vk_otletek_${familyId}`, JSON.stringify(otletekRecipes)); } catch {}
+          renderOtletek();
+          refreshIdeaButtons();
+        }, err => console.error('Kajaötletek élő szinkron hiba:', err));
+        familyLiveUnsubscribers.push(unsubIdeas);
+      } catch (err) { console.error('Kajaötletek élő szinkron hiba:', err); }
     }
 
     if (btnMainMenu && mainMenuDropdown) {
@@ -5456,6 +5468,115 @@
     }
     
     // ---- Otletek (Recipes) Logic ----
+    function loadOtletekLocal(familyId) {
+      if (!familyId) return;
+      try {
+        const raw = localStorage.getItem(`vk_otletek_${familyId}`);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed)) otletekRecipes = parsed;
+        }
+      } catch {}
+    }
+
+    function persistOtletekLocal() {
+      const familyId = getActiveFamilyId();
+      if (!familyId) return;
+      try { localStorage.setItem(`vk_otletek_${familyId}`, JSON.stringify(otletekRecipes)); } catch {}
+    }
+
+    function normalizeIdeaName(name) {
+      return String(name || '').trim().toLowerCase().replace(/\s+/g, ' ');
+    }
+
+    function findOtletekByName(name) {
+      const key = normalizeIdeaName(name);
+      if (!key) return null;
+      return otletekRecipes.find(r => normalizeIdeaName(r.name || r.title || r.foodName) === key) || null;
+    }
+
+    async function addMealIdea(recipe, options = {}) {
+      const notify = options.notify !== false;
+      const name = String(recipe?.name || recipe?.title || '').trim();
+      if (!name) { showToast('Hiányzik az étel neve!', 'warning'); return null; }
+      const existing = findOtletekByName(name);
+      if (existing) return { id: existing.id, ...existing, _duplicate: true };
+      const familyId = getActiveFamilyId();
+      const timeText = String(recipe.time || '').trim();
+      const timeMinutes = parseInt(recipe.prepTime, 10) || parseInt(timeText, 10) || 30;
+      const data = {
+        name,
+        description: String(recipe.description || '').trim(),
+        prepTime: timeMinutes,
+        time: timeText,
+        difficulty: recipe.difficulty || 'easy',
+        ingredients: getRecipeIngredients(recipe),
+        steps: getRecipeSteps(recipe),
+        uses: Array.isArray(recipe.uses) ? recipe.uses : [],
+        source: recipe.source || 'ai',
+        likes: 0,
+        fires: 0,
+        author: currentFamilyMember?.name || 'Ismeretlen',
+        createdAt: new Date().toISOString()
+      };
+      let saved = null;
+      if (familyId && typeof db !== 'undefined' && typeof addDoc !== 'undefined' && typeof collection !== 'undefined') {
+        try {
+          const ref = await addDoc(collection(db, 'families', familyId, 'mealIdeas'), data);
+          saved = { id: ref.id, ...data };
+        } catch (err) {
+          console.error('Kajaötlet mentési hiba:', err);
+        }
+      }
+      if (!saved) {
+        saved = { id: 'local-' + Date.now() + '-' + Math.random().toString(36).slice(2, 9), ...data };
+        showToast('Az ötlet helyben mentve (a felhő szinkron nem elérhető)', 'warning');
+      } else {
+        showToast(`„${name}” hozzáadva a Kajaötletekhez`, 'success');
+      }
+      if (!otletekRecipes.some(r => r.id === saved.id) && !findOtletekByName(name)) {
+        otletekRecipes.unshift(saved);
+        persistOtletekLocal();
+        renderOtletek();
+      }
+      if (notify) sendFamilyNotification('Új kajaötlet', `„${name}” felkerült a Kajaötletek közé`);
+      refreshIdeaButtons();
+      return saved;
+    }
+
+    function isRecipeInIdeas(recipe) {
+      return !!(recipe && (recipe._ideaId || findOtletekByName(recipe.name || recipe.title)));
+    }
+
+    function refreshIdeaButtons() {
+      document.querySelectorAll('.ai-recipe-idea-btn').forEach(btn => {
+        const idx = Number(btn.closest('[data-ai-recipe-index]')?.dataset.aiRecipeIndex);
+        const recipe = aiRecipesCache[idx];
+        const added = isRecipeInIdeas(recipe);
+        btn.textContent = added ? 'Már az ötletekben' : 'Kajaötletekhez';
+        btn.disabled = added;
+        btn.classList.toggle('vk-idea-added', added);
+      });
+      if (activeDetailRecipe && activeDetailSource === 'ai') renderRecipeDetailContent();
+    }
+
+    async function addActiveAiRecipeToIdeas() {
+      const recipe = activeDetailRecipe;
+      if (!recipe || recipe._addingIdea) return;
+      if (isRecipeInIdeas(recipe)) { showToast('Ez már az ötletekben van', 'warning'); return; }
+      recipe._addingIdea = true;
+      renderRecipeDetailContent();
+      try {
+        if (needsRecipeExpansion(recipe) && !recipe._expandError) await expandRecipeDetails(recipe);
+        const saved = await addMealIdea({ ...recipe, source: 'ai' });
+        if (saved) recipe._ideaId = saved.id;
+      } finally {
+        recipe._addingIdea = false;
+        if (activeDetailRecipe === recipe) renderRecipeDetailContent();
+        refreshIdeaButtons();
+      }
+    }
+
     function renderOtletek() {
       const grid = document.getElementById('otletekGrid');
       const emptyEl = document.getElementById('otletekEmptyState');
@@ -5521,11 +5642,12 @@
         if (heartCount) heartCount.textContent = recipe.likes || 0;
         if (fireCount) fireCount.textContent = recipe.fires || 0;
         
-        if (recipe.userLiked && heartBtn) heartBtn.classList.add('voted');
-        if (recipe.userFired && fireBtn) fireBtn.classList.add('voted');
-        
-        if (heartBtn) heartBtn.addEventListener('click', () => voteRecipe(recipe.id, 'like'));
-        if (fireBtn) fireBtn.addEventListener('click', () => voteRecipe(recipe.id, 'fire'));
+        const myVote = getMyIdeaVote(recipe);
+        if (myVote === 'like' && heartBtn) heartBtn.classList.add('voted');
+        if (myVote === 'fire' && fireBtn) fireBtn.classList.add('voted');
+        const voteBusy = voteInFlight.has(recipe.id);
+        if (heartBtn) { heartBtn.disabled = voteBusy; heartBtn.addEventListener('click', () => voteRecipe(recipe.id, 'like')); }
+        if (fireBtn) { fireBtn.disabled = voteBusy; fireBtn.addEventListener('click', () => voteRecipe(recipe.id, 'fire')); }
         
         const authorEl = clone.querySelector('.vk-recipe-author');
         if (authorEl) authorEl.textContent = `Beküldte: ${author}`;
@@ -5534,20 +5656,92 @@
       });
     }
     
-    function voteRecipe(id, type) {
+    const voteInFlight = new Set();
+
+    function getIdeaVoterId() {
+      const memberId = getCurrentMemberDocId();
+      if (memberId) return String(memberId);
+      let deviceId = null;
+      try { deviceId = localStorage.getItem('vk_device_voter_id'); } catch {}
+      if (!deviceId) {
+        const rand = (typeof crypto !== 'undefined' && crypto.randomUUID)
+          ? crypto.randomUUID()
+          : (Date.now().toString(36) + Math.random().toString(36).slice(2));
+        deviceId = 'device-' + rand;
+        try { localStorage.setItem('vk_device_voter_id', deviceId); } catch {}
+      }
+      return deviceId;
+    }
+
+    function getMyIdeaVote(recipe) {
+      const voterId = getIdeaVoterId();
+      const vote = recipe?.voters?.[voterId];
+      return vote === 'like' || vote === 'fire' ? vote : null;
+    }
+
+    function computeIdeaVoteState(recipe, voterId, type) {
+      const current = recipe?.voters?.[voterId];
+      const active = current === 'like' || current === 'fire' ? current : null;
+      const next = active === type ? null : type;
+      let likes = Math.max(0, Number(recipe?.likes) || 0);
+      let fires = Math.max(0, Number(recipe?.fires) || 0);
+      if (active === 'like') likes = Math.max(0, likes - 1);
+      if (active === 'fire') fires = Math.max(0, fires - 1);
+      if (next === 'like') likes += 1;
+      if (next === 'fire') fires += 1;
+      const voters = { ...(recipe?.voters || {}) };
+      if (next) voters[voterId] = next; else delete voters[voterId];
+      return { voters, likes, fires, active: next };
+    }
+
+    async function voteRecipe(id, type) {
+      if (type !== 'like' && type !== 'fire') return;
+      if (voteInFlight.has(id)) return;
       const recipe = otletekRecipes.find(r => r.id === id);
       if (!recipe) return;
-      
-      if (type === 'like') {
-        recipe.userLiked = !recipe.userLiked;
-        recipe.likes = (recipe.likes || 0) + (recipe.userLiked ? 1 : -1);
-      } else {
-        recipe.userFired = !recipe.userFired;
-        recipe.fires = (recipe.fires || 0) + (recipe.userFired ? 1 : -1);
+
+      const voterId = getIdeaVoterId();
+      voteInFlight.add(id);
+      try {
+        const local = computeIdeaVoteState(recipe, voterId, type);
+        recipe.voters = local.voters;
+        recipe.likes = local.likes;
+        recipe.fires = local.fires;
+        renderOtletek();
+        persistOtletekLocal();
+        showToast(local.active ? 'Szavazat rögzítve' : 'Szavazat visszavonva', 'success');
+
+        const familyId = getActiveFamilyId();
+        const isLocalOnly = String(id).startsWith('local-') || recipe._local;
+        if (familyId && !isLocalOnly && typeof db !== 'undefined' && typeof doc !== 'undefined' && typeof runTransaction !== 'undefined') {
+          try {
+            const ref = doc(db, 'families', familyId, 'mealIdeas', id);
+            const serverResult = await runTransaction(db, async (tx) => {
+              const snap = await tx.get(ref);
+              const data = snap.exists() ? snap.data() : {};
+              const state = computeIdeaVoteState(data, voterId, type);
+              const payload = { likes: state.likes, fires: state.fires, voters: state.voters };
+              if (snap.exists()) tx.update(ref, payload);
+              else tx.set(ref, payload);
+              return state;
+            });
+            const current = otletekRecipes.find(r => r.id === id);
+            if (current) {
+              current.voters = serverResult.voters;
+              current.likes = serverResult.likes;
+              current.fires = serverResult.fires;
+              renderOtletek();
+              persistOtletekLocal();
+            }
+          } catch (err) {
+            console.error('Kajaötlet szavazat szinkron hiba:', err);
+            persistOtletekLocal();
+          }
+        }
+      } finally {
+        voteInFlight.delete(id);
+        renderOtletek();
       }
-      
-      renderOtletek();
-      showToast(recipe.userLiked || recipe.userFired ? 'Szavazat rögzítve' : 'Szavazat visszavonva', 'success');
     }
     
     // Recipe modal
@@ -5631,24 +5825,24 @@
       const name = nameInput ? nameInput.value.trim() : '';
       if (!name) { showToast('Kérlek, add meg az étel nevét!', 'warning'); return; }
       
-      otletekRecipes.push({
-        id: 'recipe-' + Date.now() + '-' + Math.random().toString(36).substr(2, 9),
+      const saveBtn = document.getElementById('recipeModalSave');
+      if (saveBtn) saveBtn.disabled = true;
+      addMealIdea({
         name,
         description: descInput ? descInput.value.trim() : '',
         prepTime: parseInt(timeInput ? timeInput.value : '30', 10) || 30,
+        time: (parseInt(timeInput ? timeInput.value : '30', 10) || 30) + ' perc',
         difficulty: diffInput ? diffInput.value : 'easy',
-        likes: 0,
-        fires: 0,
-        userLiked: false,
-        userFired: false,
-        author: currentFamilyMember?.name || 'Ismeretlen',
-        createdAt: new Date().toISOString()
+        source: 'manual'
+      }).then(result => {
+        if (!result) return;
+        if (result._duplicate) {
+          showToast('Ez az étel már szerepel a Kajaötletek között', 'warning');
+        }
+        closeRecipeModal();
+      }).finally(() => {
+        if (saveBtn) saveBtn.disabled = false;
       });
-      
-      closeRecipeModal();
-      renderOtletek();
-      showToast('Recept beküldve!', 'success');
-      sendFamilyNotification('Új recept', `„${name}” felkerült az Ételötletek közé`);
     });
     
     // ---- Havi naptár (Meal Plan) Logic ----
@@ -6322,6 +6516,14 @@ Válaszolj KIZÁRÓLAG érvényes JSON-ban, semmi más szöveg, magyarázat vagy
         article.querySelector('.ai-recipe-cook-btn')?.addEventListener('click', () => {
           openRecipeDetailModal(recipe, 'ai');
         });
+        article.querySelector('.ai-recipe-idea-btn')?.addEventListener('click', async () => {
+          if (isRecipeInIdeas(recipe)) { showToast('Ez már az ötletekben van', 'warning'); return; }
+          const btn = article.querySelector('.ai-recipe-idea-btn');
+          if (btn) { btn.disabled = true; btn.textContent = 'Hozzáadás...'; }
+          const saved = await addMealIdea({ ...recipe, source: 'ai' });
+          if (saved) recipe._ideaId = saved.id;
+          refreshIdeaButtons();
+        });
         article.querySelector('.ai-recipe-to-calendar-btn')?.addEventListener('click', () => {
           const dateKey = article.querySelector('.ai-recipe-date')?.value;
           const meal = article.querySelector('.ai-recipe-meal')?.value || 'vacsora';
@@ -6339,6 +6541,7 @@ Válaszolj KIZÁRÓLAG érvényes JSON-ban, semmi más szöveg, magyarázat vagy
           sendFamilyNotification('Naptár frissült', `${dateKey} – ${meal === 'ebéd' ? 'Ebéd' : 'Vacsora'}: ${recipe.name}`);
         });
       });
+      refreshIdeaButtons();
       document.getElementById('btnCloseAiRecipes')?.classList.remove('hidden');
     }
     
@@ -6744,17 +6947,23 @@ Válaszolj KIZÁRÓLAG érvényes JSON-ban, semmi más szöveg, magyarázat vagy
       return true;
     }
 
-    const AI_RECIPE_DETAIL_SYSTEM_PROMPT = 'Te egy magyar szakács és receptíró vagy. Mindig KIZÁRÓLAG érvényes JSON-t adj vissza, markdown kódblokk és minden egyéb szöveg nélkül. A válasz szerkezete: {"recipes":[{"name":"...","time":"...","description":"...","ingredients":["mennyiség + alapanyag"],"steps":["1. lépés","2. lépés"]}]}. Minden magyar nyelven legyen, a steps legalább 4 részletes lépést tartalmazzon.';
+    const AI_RECIPE_DETAIL_SYSTEM_PROMPT = 'Te egy magyar szakács és receptíró vagy. Mindig KIZÁRÓLAG érvényes JSON-t adj vissza, markdown kódblokk és minden egyéb szöveg nélkül. A válasz szerkezete: {"recipes":[{"name":"...","time":"...","description":"...","ingredients":["mennyiség + alapanyag"],"steps":["1. lépés","2. lépés"]}]}. Minden magyar nyelven legyen, egységes és természetes stílusban: végig felszólító módban fogalmazz (pl. "Aprítsd fel...", "Pirítsd..."), és ne keverd a többes szám első személyű és az egyes számú megfogalmazást. A "steps" tartalmazzon legalább 6-9 részletes, jól elkülöníthető lépést. Minden lépés írja le a konkrét teendőt, a hőfokot vagy tűzerőt (pl. közepes/alacsony lángon), a hozzávetőleges időtartamot vagy a készültség állagát/jeleit (pl. amíg üveges lesz, aranybarnára pirul, besűrűsödik), és hivatkozzon a pontos hozzávalókra és mennyiségekre az "ingredients" listából. Kerüld a félrefordított vagy idegen kifejezéseket. Ha van záró/tálalási lépés, adjon benne tálalási tippet is.';
 
     function buildRecipeDetailPrompt(recipe) {
       const name = recipe.name || 'Recept';
       const knownIngredients = getRecipeIngredients(recipe).join(', ');
       const desc = recipe.description || '';
       return `Készíts RÉSZLETES magyar elkészítési útmutatót ehhez a recepthez: "${name}".${desc ? ` Eddigi leírás: ${desc}.` : ''}${knownIngredients ? ` Ismert hozzávalók: ${knownIngredients}.` : ''}
-Adj pontos hozzávalólistát mennyiségekkel és lépésenkénti, könnyen követhető elkészítési útmutatót.
+Adj pontos hozzávalólistát mennyiségekkel (a "ingredients" mezőben) és lépésenkénti, könnyen követhető elkészítési útmutatót (a "steps" mezőben).
+A "steps" tartalmazzon legalább 6-9 részletes, jól elkülöníthető lépést. Minden lépésben add meg:
+- a konkrét teendőt (mit kell tenni és mivel);
+- a hőfokot vagy tűzerőt (pl. közepes lángon, alacsony hőfokon, előmelegített sütőben 190 °C-on);
+- a hozzávetőleges időtartamot és/vagy a készültség állagát, jelét (pl. kb. 5 percig, amíg üveges lesz, aranybarnára pirul, besűrűsödik);
+- a pontos hozzávaló-hivatkozásokat a hozzávalólista mennyiségeivel összhangban.
+Fogalmazz egységes, természetes magyar nyelven végig felszólító módban (pl. "Aprítsd fel...", "Pirítsd..."), ne keverd a többes szám első személyt és az egyes számot, és kerüld a félrefordításokat. Ha van záró/tálalási lépés, adjon benne tálalási tippet is.
 Válaszolj KIZÁRÓLAG érvényes JSON-ban:
 {"recipes":[{"name":"${name}","time":"...","description":"...","ingredients":["mennyiség + alapanyag"],"steps":["1. lépés...","2. lépés..."]}]}
-A "steps" legalább 4 lépés legyen. Minden magyarul.`;
+Minden magyarul.`;
     }
 
     function parseRecipeDetailText(text) {
@@ -6784,7 +6993,7 @@ A "steps" legalább 4 lépés legyen. Minden magyarul.`;
       const buildPayload = (useJsonMode) => {
         const generationConfig = {
           thinkingConfig: { thinkingBudget: 0 },
-          maxOutputTokens: 2200,
+          maxOutputTokens: 3500,
           temperature: 0.4
         };
         if (useJsonMode) generationConfig.responseMimeType = 'application/json';
@@ -6838,6 +7047,8 @@ A "steps" legalább 4 lépés legyen. Minden magyarul.`;
       const isAiSource = activeDetailSource === 'ai';
       const saved = !!recipe._savedRecipeId;
       const expanding = !!recipe._expanding;
+      const ideaAdded = isRecipeInIdeas(recipe);
+      const addingIdea = !!recipe._addingIdea;
       const expandError = recipe._expandError || '';
       const sourceLabel = isAiSource || recipe.source === 'ai' ? 'AI recept' : 'Saját recept';
       content.innerHTML = `
@@ -6863,6 +7074,7 @@ A "steps" legalább 4 lépés legyen. Minden magyarul.`;
         `}
         <div class="vk-recipe-detail-actions">
           ${isAiSource ? `<button type="button" class="vk-modal-btn confirm" data-detail-action="save" ${saved || expanding ? 'disabled' : ''}>${saved ? 'Mentve ✓' : 'Mentés a Receptekbe'}</button>` : ''}
+          ${isAiSource ? `<button type="button" class="vk-modal-btn confirm vk-idea-detail-btn${ideaAdded ? ' vk-idea-added' : ''}" data-detail-action="idea" ${ideaAdded || addingIdea || expanding ? 'disabled' : ''}>${ideaAdded ? 'Már az ötletekben' : (addingIdea ? 'Hozzáadás...' : 'Hozzáadás a Kajaötletekhez')}</button>` : ''}
           <button type="button" class="vk-modal-btn cancel" data-detail-action="analyze" ${expanding ? 'disabled' : ''}>AI elemzés</button>
           <button type="button" class="vk-modal-btn cancel" data-detail-action="close">Bezárás</button>
         </div>
@@ -7115,6 +7327,7 @@ A "steps" legalább 4 lépés legyen. Minden magyarul.`;
         const action = detailAction.dataset.detailAction;
         if (action === 'close') closeRecipeDetailModal();
         else if (action === 'save') saveActiveAiRecipe();
+        else if (action === 'idea') addActiveAiRecipeToIdeas();
         else if (action === 'analyze' && activeDetailRecipe) openRecipeAnalysisModal(activeDetailRecipe);
         else if (action === 'retry' && activeDetailRecipe) {
           activeDetailRecipe._expanded = false;
@@ -7163,6 +7376,7 @@ A "steps" legalább 4 lépés legyen. Minden magyarul.`;
       // Load saved data from storage
       const activeFamilyId = getActiveFamilyId();
       loadFamilyRecipesLocal(activeFamilyId);
+      loadOtletekLocal(activeFamilyId);
       setupFamilyLiveListeners(activeFamilyId);
       loadMealPlan();
       loadKamraAndLista(activeFamilyId);
