@@ -15,10 +15,10 @@ const messaging = firebase.messaging();
 messaging.onBackgroundMessage((payload) => {
   if (payload?.notification) return;
   const data = payload?.data || {};
-  const title = data.title || 'Virtual Kitchen';
+  const title = data.title || 'VirtualKitchen';
   const options = {
     body: data.body || '',
-    icon: '/vk_monogram_log.svg',
+    icon: '/icon-192.png',
     data: { url: data.url || '/' }
   };
   self.registration.showNotification(title, options);

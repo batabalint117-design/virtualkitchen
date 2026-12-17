@@ -4,9 +4,12 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="robots" content="noindex, nofollow">
-  <title>Virtual Kitchen</title>
+  <title>VirtualKitchen</title>
+  <meta name="apple-mobile-web-app-title" content="VirtualKitchen">
+  <meta name="application-name" content="VirtualKitchen">
   <link rel="icon" type="image/svg+xml" href="./vk_monogram_log.svg">
-  <link rel="apple-touch-icon" href="./vk_monogram_log.svg">
+  <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/min.css">
   <link rel="manifest" href="/manifest.json">
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -777,12 +780,23 @@
     .vk-out-btn:focus-visible { outline: 2px solid #8b5cf6; outline-offset: 2px; }
     .vk-text-delete-btn { background: rgba(239,68,68,0.14); color: #fca5a5; border: 1px solid rgba(239,68,68,0.35); padding: 6px 12px; border-radius: 10px; font-size: 0.75rem; font-weight: 600; cursor: pointer; transition: all 0.2s; white-space: nowrap; }
     .vk-text-delete-btn:hover { background: rgba(239,68,68,0.3); color: #fff; border-color: rgba(239,68,68,0.7); }
+    .vk-wd-short { display: none; }
     @media (max-width: 640px) {
-      .vk-calendar { padding: 12px; }
-      .vk-calendar-day { min-height: 66px; padding: 8px; }
-      .vk-calendar-weekdays > div { font-size: 0.6rem; letter-spacing: 0.02em; }
-      .vk-calendar-nav { padding: 8px 10px; font-size: 0.72rem; }
-      .vk-calendar-title { font-size: 1rem; }
+      .vk-calendar { padding: 10px; }
+      .vk-calendar-header { gap: 6px; margin-bottom: 12px; }
+      .vk-calendar-title { font-size: 0.9rem; white-space: nowrap; min-width: 0; }
+      .vk-calendar-nav { padding: 7px 8px; font-size: 0.68rem; flex-shrink: 0; }
+      .vk-calendar-weekdays { gap: 4px; margin-bottom: 6px; }
+      .vk-calendar-weekdays > div { font-size: 0.62rem; letter-spacing: 0; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+      .vk-wd-long { display: none; }
+      .vk-wd-short { display: inline; }
+      .vk-calendar-grid { gap: 4px; }
+      .vk-calendar-day { min-height: 62px; min-width: 0; padding: 5px 4px; border-radius: 10px; gap: 3px; overflow: hidden; }
+      .vk-calendar-day-head { gap: 2px; min-width: 0; flex-wrap: wrap; }
+      .vk-calendar-day-num { font-size: 0.78rem; line-height: 1.1; }
+      .vk-calendar-today-badge { font-size: 0.5rem; padding: 1px 4px; letter-spacing: 0; max-width: 100%; overflow: hidden; text-overflow: ellipsis; }
+      .vk-calendar-meal { font-size: 0.56rem; padding: 2px 3px; border-radius: 5px; min-width: 0; max-width: 100%; }
+      .vk-calendar-empty { font-size: 0.6rem; }
     }
     :root, html, body, select, option {
       color-scheme: dark !important;
@@ -976,7 +990,7 @@
             <rect width="100" height="100" rx="22" fill="#0b0d12" stroke="rgba(255,255,255,0.15)" stroke-width="2"/>
             <path d="M22 30L38 70L50 40M54 30V70M54 50L76 30M62 43L78 70" stroke="url(#vkGradAuth)" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
           </svg>
-          <h2 class="text-2xl font-bold mb-1 tracking-tight text-white">Virtual Kitchen</h2>
+          <h2 class="text-2xl font-bold mb-1 tracking-tight text-white">VirtualKitchen</h2>
           <p class="text-[var(--text-muted)] text-base">Válassz, hogyan szeretnél elkezdeni</p>
         </div>
 
@@ -1118,7 +1132,7 @@
           <rect width="100" height="100" rx="22" fill="#0b0d12" stroke="rgba(255,255,255,0.15)" stroke-width="2"/>
           <path d="M22 30L38 70L50 40M54 30V70M54 50L76 30M62 43L78 70" stroke="url(#vkGradSmall)" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
         </svg>
-        <span class="hidden sm:inline whitespace-nowrap text-lg font-bold text-white">Virtual Kitchen</span>
+        <span class="hidden sm:inline whitespace-nowrap text-lg font-bold text-white">VirtualKitchen</span>
       </div>
       <div class="flex items-center gap-2">
         <!-- User avatar/name -->
@@ -1462,13 +1476,13 @@
             <button id="vkCalendarNext" type="button" class="vk-calendar-nav">Következő hónap ›</button>
           </div>
           <div class="vk-calendar-weekdays">
-            <div>Hétfő</div>
-            <div>Kedd</div>
-            <div>Szerda</div>
-            <div>Csütörtök</div>
-            <div>Péntek</div>
-            <div>Szombat</div>
-            <div>Vasárnap</div>
+            <div><span class="vk-wd-long">Hétfő</span><span class="vk-wd-short">H</span></div>
+            <div><span class="vk-wd-long">Kedd</span><span class="vk-wd-short">K</span></div>
+            <div><span class="vk-wd-long">Szerda</span><span class="vk-wd-short">Sze</span></div>
+            <div><span class="vk-wd-long">Csütörtök</span><span class="vk-wd-short">Cs</span></div>
+            <div><span class="vk-wd-long">Péntek</span><span class="vk-wd-short">P</span></div>
+            <div><span class="vk-wd-long">Szombat</span><span class="vk-wd-short">Szo</span></div>
+            <div><span class="vk-wd-long">Vasárnap</span><span class="vk-wd-short">V</span></div>
           </div>
           <div id="vkCalendarGrid" class="vk-calendar-grid"></div>
         </div>
@@ -1497,7 +1511,7 @@
           <rect width="100" height="100" rx="22" fill="#0b0d12" stroke="rgba(255,255,255,0.15)" stroke-width="2"/>
           <path d="M22 30L38 70L50 40M54 30V70M54 50L76 30M62 43L78 70" stroke="url(#vkGradSmallAdmin)" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
         </svg>
-        <span class="text-lg font-bold text-white">Virtual Kitchen Admin</span>
+        <span class="text-lg font-bold text-white">VirtualKitchen Admin</span>
       </div>
       <div class="flex items-center gap-2">
         <button id="btnAdminBack" class="btn-bw px-3 py-1.5 rounded-lg text-sm font-medium">⬅️ Vissza a főoldalra</button>
@@ -1813,7 +1827,7 @@
       onMessage(pushMessaging, (payload) => {
         const notification = payload?.notification || {};
         const data = payload?.data || {};
-        const title = notification.title || data.title || 'Virtual Kitchen';
+        const title = notification.title || data.title || 'VirtualKitchen';
         const body = notification.body || data.body || '';
         showToast(body ? `${title}: ${body}` : title, 'info', 5000);
       });
@@ -5457,6 +5471,68 @@ Válaszolj KIZÁRÓLAG érvényes JSON-ban, semmi más szöveg nélkül:
 "time" pl. "25 perc", "description" max. 2-3 mondat, "uses" a felhasznált kamra-tételek. Minden magyarul.`;
     }
     
+    function normalizeAiRecipe(r) {
+      if (typeof r === 'string') return { name: r.trim(), time: '', description: '', uses: [] };
+      if (!r || typeof r !== 'object') return null;
+      const name = r.name || r.title || r.nev || r.név || r.recipeName || r.recipe || '';
+      const time = r.time || r.idő || r.ido || r.duration || r.prepTime || r.prep_time || '';
+      const description = r.description || r.desc || r.leiras || r.leírás || r.summary || '';
+      let uses = r.uses ?? r.ingredients ?? r.hozzavalok ?? r.hozzávalók ?? r.items ?? r.alapanyagok ?? [];
+      if (typeof uses === 'string') uses = uses.split(/[,;\n]/);
+      if (!Array.isArray(uses)) uses = [];
+      uses = uses.map(u => typeof u === 'string' ? u.trim() : (u?.name || u?.item || u?.nev || '')).filter(Boolean);
+      if (!name && !description) return null;
+      return { name: String(name || 'Névtelen recept'), time: String(time || ''), description: String(description || ''), uses };
+    }
+
+    function parseAiRecipesText(text) {
+      const cleaned = String(text || '').replace(/```(?:json)?/gi, '').replace(/```/g, '').trim();
+      const firstBrace = cleaned.indexOf('{');
+      const firstBracket = cleaned.indexOf('[');
+      const starts = [0, firstBrace, firstBracket].filter(i => i >= 0).sort((a, b) => a - b);
+      const candidates = [...new Set(starts.map(i => cleaned.slice(i)))];
+      let lastErr = null;
+      for (const candidate of candidates) {
+        try {
+          const parsed = JSON.parse(candidate);
+          const arr = Array.isArray(parsed) ? parsed : (parsed?.recipes || parsed?.recipeIdeas || parsed?.recipesList || []);
+          if (Array.isArray(arr) && arr.length) {
+            const recipes = arr.map(normalizeAiRecipe).filter(Boolean);
+            if (recipes.length) return { recipes, salvaged: false };
+          }
+        } catch (e) {
+          lastErr = e;
+        }
+      }
+      const salvaged = [];
+      const objStarts = [];
+      for (let i = 0; i < cleaned.length; i++) if (cleaned[i] === '{') objStarts.push(i);
+      for (const start of objStarts) {
+        let depth = 0, inStr = false, esc = false;
+        for (let i = start; i < cleaned.length; i++) {
+          const ch = cleaned[i];
+          if (inStr) {
+            if (esc) esc = false;
+            else if (ch === '\\') esc = true;
+            else if (ch === '"') inStr = false;
+          } else if (ch === '"') inStr = true;
+          else if (ch === '{') depth++;
+          else if (ch === '}') {
+            depth--;
+            if (depth === 0) {
+              try {
+                const rec = normalizeAiRecipe(JSON.parse(cleaned.slice(start, i + 1)));
+                if (rec && (rec.name || rec.description)) salvaged.push(rec);
+              } catch {}
+              break;
+            }
+          }
+        }
+      }
+      if (salvaged.length) return { recipes: salvaged.slice(0, 3), salvaged: true, error: lastErr };
+      return { recipes: [], salvaged: false, error: lastErr };
+    }
+
     async function callAIForRecipes(prompt) {
       let res;
       try {
@@ -5469,7 +5545,7 @@ Válaszolj KIZÁRÓLAG érvényes JSON-ban, semmi más szöveg nélkül:
             generationConfig: {
               responseMimeType: 'application/json',
               thinkingConfig: { thinkingBudget: 0 },
-              maxOutputTokens: 700,
+              maxOutputTokens: 1600,
               temperature: 0.7
             }
           })
@@ -5481,26 +5557,48 @@ Válaszolj KIZÁRÓLAG érvényes JSON-ban, semmi más szöveg nélkül:
       if (!res.ok) {
         let detail = '';
         try {
-          const errData = await res.json();
-          detail = errData?.error?.message || '';
+          const rawErr = await res.text();
+          try {
+            const errData = JSON.parse(rawErr);
+            detail = errData?.error?.message || errData?.message || errData?.error || '';
+          } catch {
+            detail = rawErr.slice(0, 160);
+          }
         } catch {}
         throw new Error(`AI API hiba (${res.status})${detail ? `: ${detail}` : ''}`);
       }
       
-      const data = await res.json();
-      const text = data?.candidates?.[0]?.content?.parts?.[0]?.text || '';
-      if (!text) throw new Error('Az AI üres választ adott.');
-      
-      let parsed;
+      const raw = await res.text();
+      let data;
       try {
-        const cleaned = text.replace(/^```(?:json)?\s*/i, '').replace(/```\s*$/i, '').trim();
-        parsed = JSON.parse(cleaned);
-      } catch {
-        throw new Error('Az AI válasza nem értelmezhető. Kérlek, próbáld újra!');
+        data = JSON.parse(raw);
+      } catch (e) {
+        console.error('AI receptajánló: a proxy nem érvényes JSON-t adott vissza.', raw.slice(0, 500));
+        throw new Error(`Az AI proxy hibás választ adott (${res.status}): ${raw.slice(0, 80)}`);
       }
-      const recipes = parsed?.recipes || parsed || [];
-      if (!Array.isArray(recipes) || !recipes.length) throw new Error('Az AI nem adott vissza receptötleteket. Kérlek, próbáld újra!');
-      return recipes.slice(0, 3);
+      const parts = data?.candidates?.[0]?.content?.parts;
+      const text = (Array.isArray(parts) ? parts.map(p => p?.text || '').join('') : (parts?.[0]?.text || ''))
+        || data?.choices?.[0]?.message?.content
+        || data?.choices?.[0]?.text
+        || data?.text
+        || data?.response
+        || (typeof data === 'string' ? data : '');
+      if (!text || !String(text).trim()) {
+        const reason = data?.candidates?.[0]?.finishReason || data?.error?.message || data?.error || 'üres szöveg';
+        console.error('AI receptajánló: üres válasz.', { reason, raw: raw.slice(0, 300) });
+        throw new Error(`Az AI üres választ adott (${reason}).`);
+      }
+      
+      const result = parseAiRecipesText(text);
+      if (!result.recipes.length) {
+        const cause = result.error?.message || 'ismeretlen JSON hiba';
+        console.error('AI receptajánló: a válasz nem parse-olható.', cause, text.slice(0, 500));
+        throw new Error(`Az AI válasza nem értelmezhető (${cause}). Kérlek, próbáld újra!`);
+      }
+      if (result.salvaged) {
+        console.warn('AI receptajánló: csonkolt JSON válasz, a teljes receptek kimentve.', result.error?.message || '', `${result.recipes.length} db`);
+      }
+      return result.recipes.slice(0, 3);
     }
     
     function renderAiRecipes(recipes) {
@@ -5574,9 +5672,9 @@ Válaszolj KIZÁRÓLAG érvényes JSON-ban, semmi más szöveg nélkül:
         renderAiRecipes(recipes);
         showToast('Kész! Megjöttek a receptötletek', 'success');
       } catch (err) {
-        console.error('AI receptajánló hiba:', err);
+        console.error('AI receptajánló hiba:', err?.message || err, err);
         if (errorEl) {
-          errorEl.textContent = 'Nem sikerült a receptajánlás. Kérlek, próbáld újra!';
+          errorEl.textContent = `Nem sikerült a receptajánlás.${err?.message ? ` (${err.message})` : ' Kérlek, próbáld újra!'}`;
           errorEl.classList.remove('hidden');
         }
       } finally {

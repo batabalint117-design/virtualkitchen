@@ -1,4 +1,4 @@
-const CACHE_NAME = 'etrend-beta-v12';
+const CACHE_NAME = 'etrend-beta-v13';
 
 // Skip Service Worker on localhost / 127.0.0.1 for instant updates during development
 if (location.hostname === 'localhost' || location.hostname === '127.0.0.1' || location.hostname === '0.0.0.0') {
@@ -8,6 +8,10 @@ if (location.hostname === 'localhost' || location.hostname === '127.0.0.1' || lo
 const PRECACHE_URLS = [
   '/index.html',
   '/manifest.json',
+  '/apple-touch-icon.png',
+  '/icon-192.png',
+  '/icon-512.png',
+  '/vk_monogram_log.svg',
   '/sw.js',
   'https://cdn.tailwindcss.com',
   'https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/min.css'
