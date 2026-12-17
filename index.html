@@ -1040,6 +1040,16 @@
     .vk-analysis-chip { display: inline-flex; align-items: center; gap: 6px; max-width: 100%; }
     .vk-analysis-chip::before { content: '✓'; font-weight: 800; }
     .vk-recipe-empty-note { color: #94a3b8; font-size: 0.85rem; margin: 0; }
+    .vk-recipe-steps-open-btn { display: flex; width: 100%; align-items: center; justify-content: space-between; gap: 12px; min-height: 52px; padding: 12px 16px; border-radius: 12px; background: linear-gradient(135deg, rgba(139,92,246,0.3), rgba(168,85,247,0.18)); border: 1px solid rgba(167,139,250,0.6); color: #fff; font-size: 0.95rem; font-weight: 700; cursor: pointer; text-align: left; transition: all 0.2s; overflow-wrap: anywhere; }
+    .vk-recipe-steps-open-btn:hover { background: linear-gradient(135deg, rgba(139,92,246,0.45), rgba(168,85,247,0.3)); box-shadow: 0 4px 18px rgba(139,92,246,0.3); transform: translateY(-1px); }
+    .vk-recipe-steps-open-btn .vk-steps-count { flex-shrink: 0; padding: 3px 10px; border-radius: 999px; font-size: 0.75rem; font-weight: 800; background: rgba(255,255,255,0.14); color: #e9d5ff; white-space: nowrap; }
+    .vk-recipe-steps-box { max-width: 720px; width: 100%; max-height: 88vh; display: flex; flex-direction: column; overflow: hidden; }
+    .vk-recipe-steps-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; flex-shrink: 0; }
+    .vk-recipe-steps-body { flex: 1 1 auto; min-height: 0; overflow-y: auto; padding: 2px 4px 2px 0; margin-top: 10px; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; }
+    .vk-recipe-steps-body .vk-recipe-steps { gap: 12px; }
+    .vk-recipe-steps-body .vk-recipe-steps li { font-size: 0.95rem; line-height: 1.65; padding: 12px 14px 12px 44px; }
+    .vk-recipe-steps-footer { flex-shrink: 0; margin-top: 14px; padding-top: 14px; border-top: 1px solid rgba(255,255,255,0.1); display: flex; justify-content: center; }
+    .vk-recipe-steps-footer .vk-detail-close-btn { width: 100%; max-width: 320px; }
     .vk-login-family-box { display: flex; flex-direction: column; gap: 3px; padding: 12px 14px; border-radius: 12px; background: rgba(139,92,246,0.12); border: 1px solid rgba(167,139,250,0.4); min-width: 0; text-align: left; }
     .vk-login-family-label { font-size: 0.68rem; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; color: #a78bfa; }
     .vk-login-family-name { font-size: 0.95rem; font-weight: 700; color: #fff; overflow-wrap: anywhere; }
@@ -6322,7 +6332,7 @@
 Adj PONTOSAN 3 rövid magyar receptet${hasPantry ? ', főleg a valós kamra alapanyagokból' : ''}.
 Válaszolj KIZÁRÓLAG érvényes JSON-ban, semmi más szöveg, magyarázat vagy markdown kódblokk nélkül:
 {"recipes":[{"name":"...","time":"...","description":"...","uses":["alapanyag"],"ingredients":["mennyiség + alapanyag"],"steps":["1. lépés...","2. lépés..."]}]}
-"time" pl. "25 perc", "description" max. 2-3 mondat, "uses" a valóban felhasznált normál alapanyagok neve, "ingredients" a pontos mennyiségekkel, "steps" legalább 4 rövid elkészítési lépés. Minden magyarul.`;
+"time" pl. "25 perc", "description" max. 2-3 mondat, "uses" a valóban felhasznált normál alapanyagok neve, "ingredients" a pontos mennyiségekkel, A "steps" tartalmazzon 7-10 alapos, részletes, jól elkülöníthető elkészítési lépést: minden lépés legalább 3-4 összefüggő mondat legyen (ne rövid tőmondat), egyértelműen szerepeljen benne a pontos hozzávaló és mennyiség az "ingredients" listával összhangban, a pontos hőfok vagy lángfokozat (pl. 180 °C-on légkeveréssel, közepes lángon, alacsony lángon), a pontos időtartam percben (pl. 3-4 percig, 20-25 percig), valamint az étel készültségének állag- és színjelzője (pl. üvegesre párolódik, aranybarnára pirul, besűrűsödik). Ne hagyj ki egyetlen hozzávalót sem, amit felsoroltál, és ne fejezd be félmondattal: a záró lépésben adj tálalási tippet is. Fogalmazz természetes, lendületes, gyakorlatias magyar konyhai stílusban, végig felszólító módban. Minden magyarul.`;
     }
 
     function normalizeIngredientArray(raw) {
@@ -6455,7 +6465,7 @@ Válaszolj KIZÁRÓLAG érvényes JSON-ban, semmi más szöveg, magyarázat vagy
       return { recipes: [], salvaged: false, error: lastErr };
     }
 
-    const AI_RECIPE_SYSTEM_PROMPT = 'Te egy magyar receptajánló asszisztens vagy. Mindig KIZÁRÓLAG érvényes JSON-t adj vissza, markdown kódblokk és minden egyéb szöveg nélkül. A válasz pontosan ilyen szerkezetű legyen: {"recipes":[{"name":"...","time":"...","description":"...","uses":["alapanyag"],"ingredients":["mennyiség + alapanyag"],"steps":["1. lépés","2. lépés"]}]}. Minden mező magyar nyelven legyen, és pontosan 3 receptet adj. Az értelmetlen betűhalmazokat, teszt vagy nem valós alapanyag bejegyzéseket teljesen hagyd figyelmen kívül: soha ne szerepeljenek étel nevében, leírásában, uses vagy ingredients mezőjében, és ne gyárts belőlük ételt. Ha a kamrában nincs használható valós alapanyag, a kért kategória/kívánság (vagy ennek hiányában egyszerű hétköznapi alapanyagok) alapján adj reális recepteket, és a szükséges (akár hiányzó) alapanyagokat normál hozzávalóként sorold fel, hogy bevásárlólista készülhessen belőlük.';
+    const AI_RECIPE_SYSTEM_PROMPT = 'Te egy magyar receptajánló asszisztens vagy. Mindig KIZÁRÓLAG érvényes JSON-t adj vissza, markdown kódblokk és minden egyéb szöveg nélkül. A válasz pontosan ilyen szerkezetű legyen: {"recipes":[{"name":"...","time":"...","description":"...","uses":["alapanyag"],"ingredients":["mennyiség + alapanyag"],"steps":["1. lépés","2. lépés"]}]}. Minden mező magyar nyelven legyen, és pontosan 3 receptet adj. A "steps" minden receptnél 7-10 alapos, részletes lépésből álljon: minden lépés legalább 3-4 összefüggő mondat legyen, tartalmazza a pontos hozzávalót és mennyiséget az ingredients listával összhangban, a pontos hőfokot vagy lángfokozatot (pl. 180 °C-on légkeveréssel, közepes lángon, alacsony lángon), a pontos időtartamot percben (pl. 3-4 percig, 20-25 percig), valamint az étel készültségének állag- és színjelzőjét (pl. üvegesre párolódik, aranybarnára pirul, besűrűsödik), ne hagyj ki hozzávalót és ne fejezd be félmondattal. Természetes, lendületes, gyakorlatias magyar konyhai stílusban fogalmazz, végig felszólító módban. Az értelmetlen betűhalmazokat, teszt vagy nem valós alapanyag bejegyzéseket teljesen hagyd figyelmen kívül: soha ne szerepeljenek étel nevében, leírásában, uses vagy ingredients mezőjében, és ne gyárts belőlük ételt. Ha a kamrában nincs használható valós alapanyag, a kért kategória/kívánság (vagy ennek hiányában egyszerű hétköznapi alapanyagok) alapján adj reális recepteket, és a szükséges (akár hiányzó) alapanyagokat normál hozzávalóként sorold fel, hogy bevásárlólista készülhessen belőlük.';
 
     async function sendAiProxyRequest(payload) {
       let res;
@@ -6494,6 +6504,15 @@ Válaszolj KIZÁRÓLAG érvényes JSON-ban, semmi más szöveg, magyarázat vagy
       }
     }
 
+    function isAiRateLimitError(err) {
+      if (!err) return false;
+      if (Number(err.status) === 429) return true;
+      const txt = `${err.detail || ''} ${err.message || ''}`;
+      return /(^|\D)429(\D|$)|rate.?limit|too many requests|tokens per minute|\btpm\b/i.test(txt);
+    }
+
+    const AI_RATE_LIMIT_MESSAGE = 'Túl sok kérés ment ki egy percen belül. Várj 15–20 másodpercet, majd kattints az Újrapróbálom gombra.';
+
     function extractAiResponseText(data) {
       const parts = data?.candidates?.[0]?.content?.parts;
       return (Array.isArray(parts) ? parts.map(p => p?.text || '').join('') : (parts?.[0]?.text || ''))
@@ -6508,7 +6527,7 @@ Válaszolj KIZÁRÓLAG érvényes JSON-ban, semmi más szöveg, magyarázat vagy
       const buildPayload = (useJsonMode) => {
         const generationConfig = {
           thinkingConfig: { thinkingBudget: 0 },
-          maxOutputTokens: 4096,
+          maxOutputTokens: 8192,
           temperature: 0.3
         };
         if (useJsonMode) generationConfig.responseMimeType = 'application/json';
@@ -6659,7 +6678,9 @@ Válaszolj KIZÁRÓLAG érvényes JSON-ban, semmi más szöveg, magyarázat vagy
       } catch (err) {
         console.error('AI receptajánló hiba:', err?.message || err, err);
         if (errorEl) {
-          errorEl.textContent = `Nem sikerült a receptajánlás.${err?.message ? ` (${err.message})` : ' Kérlek, próbáld újra!'}`;
+          errorEl.textContent = isAiRateLimitError(err)
+            ? AI_RATE_LIMIT_MESSAGE
+            : `Nem sikerült a receptajánlás.${err?.message ? ` (${err.message})` : ' Kérlek, próbáld újra!'}`;
           errorEl.classList.remove('hidden');
         }
       } finally {
@@ -6945,6 +6966,7 @@ Válaszolj KIZÁRÓLAG érvényes JSON-ban, semmi más szöveg, magyarázat vagy
           ${preview.length ? `<div class="flex flex-wrap gap-1.5 mb-3">${preview.map(i => `<span style="padding:3px 9px;border-radius:999px;font-size:0.74rem;background:rgba(34,197,94,0.1);border:1px solid rgba(34,197,94,0.28);color:#86efac;overflow-wrap:anywhere;">${escapeHtml(i)}</span>`).join('')}${ingredients.length > preview.length ? `<span style="padding:3px 9px;border-radius:999px;font-size:0.74rem;background:rgba(255,255,255,0.06);color:#cbd5e1;">+${ingredients.length - preview.length}</span>` : ''}</div>` : ''}
           <div class="vk-recipe-actions">
             <button type="button" data-recipe-action="detail">Elkészítés</button>
+            <button type="button" data-recipe-action="steps">Elkészítés lépései</button>
             <button type="button" class="vk-recipe-analyze-btn" data-recipe-action="analyze">AI elemzés</button>
             <button type="button" class="vk-recipe-delete-btn" data-recipe-action="delete">Törlés</button>
           </div>
@@ -7025,7 +7047,7 @@ Válaszolj KIZÁRÓLAG érvényes JSON-ban, semmi más szöveg, magyarázat vagy
       return true;
     }
 
-    const AI_RECIPE_DETAIL_SYSTEM_PROMPT = 'Te egy magyar szakács és receptíró vagy. Mindig KIZÁRÓLAG érvényes JSON-t adj vissza, markdown kódblokk és minden egyéb szöveg nélkül. A válasz szerkezete: {"recipes":[{"name":"...","time":"...","description":"...","ingredients":["mennyiség + alapanyag"],"steps":["1. lépés","2. lépés"]}]}. Minden magyar nyelven legyen, egységes és természetes stílusban: végig felszólító módban fogalmazz (pl. "Aprítsd fel...", "Pirítsd..."), és ne keverd a többes szám első személyű és az egyes számú megfogalmazást. A "steps" tartalmazzon 7-10 alapos, gyakorlatias, jól elkülöníthető lépést, a már megszokott sorrendben (előkészítés, pirítás, főzés/sütés, fűszerezés, tálalás). Minden lépés legalább 3-4 összefüggő, konkrét mondat legyen (ne rövid tőmondat), és MINDEN egyes lépésben egyértelműen szerepeljen: (1) a konkrét teendő és a pontos hozzávalók mennyiséggel az "ingredients" listával összhangban, (2) a pontos hőfok vagy tűzerő (pl. 180 °C-on légkeveréssel, közepes lángon, takaréklángon), (3) a pontos időtartam (pl. 3-4 percig, 25-30 percig), (4) a készültség állag- és színjelzője (pl. üvegesre párolódik, aranybarnára pirul, besűrűsödik). Kerüld a félrefordított vagy idegen kifejezéseket. Ha van záró/tálalási lépés, adjon benne tálalási tippet is.';
+    const AI_RECIPE_DETAIL_SYSTEM_PROMPT = 'Te egy magyar szakács és receptíró vagy, aki úgy írja le az elkészítést, mint egy részletes, olvasmányos magyar gasztrorecept: természetes, lendületes, gyakorlatias konyhai stílusban. Mindig KIZÁRÓLAG érvényes JSON-t adj vissza, markdown kódblokk és minden egyéb szöveg nélkül. A válasz szerkezete: {"recipes":[{"name":"...","time":"...","description":"...","ingredients":["mennyiség + alapanyag"],"steps":["1. lépés","2. lépés"]}]}. Minden magyar nyelven legyen, egységes és természetes stílusban: végig felszólító módban fogalmazz (pl. "Aprítsd fel...", "Pirítsd..."), és ne keverd a többes szám első személyű és az egyes számú megfogalmazást. A "steps" tartalmazzon 7-10 (soha ne kevesebb) alapos, gyakorlatias, jól elkülöníthető lépést, a már megszokott sorrendben (előkészítés, pirítás, főzés/sütés, fűszerezés, tálalás). Minden lépés legalább 3-4 összefüggő, konkrét mondat legyen (ne rövid tőmondat és ne egy mondatos összefoglaló), és MINDEN egyes lépésben egyértelműen szerepeljen: (1) a konkrét teendő és a pontos hozzávalók mennyiséggel az "ingredients" listával összhangban, (2) a pontos hőfok vagy tűzerő (pl. 180 °C-on légkeveréssel, közepes lángon, alacsony lángon, takaréklángon), (3) a pontos időtartam percben (pl. 3-4 percig, 25-30 percig), (4) a készültség állag- és színjelzője (pl. üvegesre párolódik, aranybarnára pirul, besűrűsödik). Egyetlen hozzávalót se hagyj ki, amit az "ingredients" tartalmaz, és ne írj félmondatos lezárást. Kerüld a félrefordított vagy idegen kifejezéseket. A záró/tálalási lépésben adj tálalási tippet is.';
 
     function buildRecipeDetailPrompt(recipe) {
       const name = recipe.name || 'Recept';
@@ -7040,7 +7062,7 @@ A "steps" tartalmazzon 7-10 alapos, gyakorlatias, jól elkülöníthető lépés
 - a pontos hőfokot vagy tűzerőt (pl. 180 °C-on légkeveréssel, közepes lángon, takaréklángon);
 - a pontos időtartamot (pl. 3-4 percig, 25-30 percig);
 - a készültség vizuális és állagbeli jelét (pl. üvegesre párolódik, aranybarnára pirul, besűrűsödik).
-Fogalmazz egységes, természetes magyar nyelven végig felszólító módban (pl. "Aprítsd fel...", "Pirítsd..."), ne keverd a többes szám első személyt és az egyes számot, és kerüld a félrefordításokat. Ha van záró/tálalási lépés, adjon benne tálalási tippet is.
+Fogalmazz egységes, természetes, lendületes és gyakorlatias magyar konyhai stílusban, végig felszólító módban (pl. "Aprítsd fel...", "Pirítsd..."), ne keverd a többes szám első személyt és az egyes számot, és kerüld a félrefordításokat. Egyetlen hozzávalót se hagyj ki, amit az "ingredients" listába felveszel, minden lépésben legyen konkrét mennyiség, hőfok/lángfokozat, időtartam és állag/szín leírás, és ne fejezd be félmondattal. A záró/tálalási lépésben adj tálalási tippet is.
 Válaszolj KIZÁRÓLAG érvényes JSON-ban:
 {"recipes":[{"name":"${name}","time":"...","description":"...","ingredients":["mennyiség + alapanyag"],"steps":["1. lépés...","2. lépés..."]}]}
 Minden magyarul.`;
@@ -7073,7 +7095,7 @@ Minden magyarul.`;
       const buildPayload = (useJsonMode) => {
         const generationConfig = {
           thinkingConfig: { thinkingBudget: 0 },
-          maxOutputTokens: 4096,
+          maxOutputTokens: 2200,
           temperature: 0.4
         };
         if (useJsonMode) generationConfig.responseMimeType = 'application/json';
@@ -7150,7 +7172,11 @@ Minden magyarul.`;
           </div>
           <div class="vk-recipe-detail-section">
             <h4>Elkészítés lépésenként</h4>
-            ${steps.length ? `<ol class="vk-recipe-steps">${steps.map(s => `<li>${escapeHtml(s)}</li>`).join('')}</ol>` : `<p class="vk-recipe-empty-note">Még nincsenek külön elkészítési lépések megadva.${isIdeaSource ? ' Kérj AI-segítséget a részletes útmutatóhoz.' : ''}</p>`}
+            <button type="button" class="vk-recipe-steps-open-btn" data-detail-action="steps">
+              <span>Elkészítés lépései</span>
+              ${steps.length ? `<span class="vk-steps-count">${steps.length} lépés</span>` : `<span class="vk-steps-count">Még nincs lépés</span>`}
+            </button>
+            ${!steps.length ? `<p class="vk-recipe-empty-note" style="margin-top:8px;">Még nincsenek külön elkészítési lépések megadva.${isIdeaSource ? ' Kérj AI-segítséget a részletes útmutatóhoz.' : ''}</p>` : ''}
           </div>
           ${expandError ? `<div class="vk-recipe-detail-error"><span>${escapeHtml(expandError)}</span><button type="button" class="vk-analysis-btn list" data-detail-action="retry" style="flex:0 0 auto;">Újrapróbálom</button></div>` : ''}
         `}
@@ -7206,7 +7232,9 @@ Minden magyarul.`;
         }
       } catch (err) {
         console.error('Részletes recept lekérése hiba:', err);
-        recipe._expandError = `Nem sikerült részletes elkészítést kérni.${err?.message ? ` (${err.message})` : ''}`;
+        recipe._expandError = isAiRateLimitError(err)
+          ? AI_RATE_LIMIT_MESSAGE
+          : `Nem sikerült részletes elkészítést kérni.${err?.message ? ` (${err.message})` : ''}`;
       } finally {
         recipe._expanding = false;
         if (activeDetailRecipe === recipe) renderRecipeDetailContent();
@@ -7227,10 +7255,31 @@ Minden magyarul.`;
     }
 
     function closeRecipeDetailModal() {
+      closeRecipeStepsModal();
       const modal = document.getElementById('recipeDetailModal');
       modal?.classList.remove('visible');
       activeDetailRecipe = null;
       activeDetailSource = 'recipes';
+    }
+
+    function openRecipeStepsModal(recipe) {
+      if (!recipe) return;
+      const titleEl = document.getElementById('recipeStepsTitle');
+      const subtitleEl = document.getElementById('recipeStepsSubtitle');
+      const body = document.getElementById('recipeStepsBody');
+      if (!body) return;
+      const steps = getRecipeSteps(recipe);
+      if (titleEl) titleEl.textContent = recipe.name || 'Recept';
+      if (subtitleEl) subtitleEl.textContent = steps.length ? `Elkészítés lépései · ${steps.length} lépés` : 'Elkészítés lépései';
+      body.innerHTML = steps.length
+        ? `<ol class="vk-recipe-steps">${steps.map(s => `<li>${escapeHtml(s)}</li>`).join('')}</ol>`
+        : '<p class="vk-recipe-empty-note" style="padding:8px 2px;">Ehhez a recepthez még nincsenek elkészítési lépések megadva.</p>';
+      body.scrollTop = 0;
+      document.getElementById('recipeStepsModal')?.classList.add('visible');
+    }
+
+    function closeRecipeStepsModal() {
+      document.getElementById('recipeStepsModal')?.classList.remove('visible');
     }
 
     async function saveActiveAiRecipe() {
@@ -7360,6 +7409,21 @@ Minden magyarul.`;
           <div id="recipeDetailContent"></div>
         </div>
       </div>
+      <div id="recipeStepsModal" class="vk-modal-overlay" role="dialog" aria-modal="true" aria-labelledby="recipeStepsTitle">
+        <div class="vk-modal-box vk-recipe-steps-box">
+          <div class="vk-recipe-steps-head">
+            <div class="min-w-0">
+              <h3 id="recipeStepsTitle" class="vk-modal-title" style="margin-bottom:0; overflow-wrap:anywhere;">Elkészítés lépései</h3>
+              <p id="recipeStepsSubtitle" class="vk-modal-subtitle" style="margin-bottom:0;"></p>
+            </div>
+            <button type="button" class="vk-icon-close" data-steps-action="close" aria-label="Bezárás">✕</button>
+          </div>
+          <div id="recipeStepsBody" class="vk-recipe-steps-body"></div>
+          <div class="vk-recipe-steps-footer">
+            <button type="button" class="vk-modal-btn vk-detail-close-btn" data-steps-action="close">Bezárás</button>
+          </div>
+        </div>
+      </div>
       <div id="recipeAnalysisModal" class="vk-modal-overlay" role="dialog" aria-modal="true" aria-labelledby="recipeAnalysisTitle">
         <div class="vk-modal-box vk-recipe-detail-box">
           <div class="flex items-start justify-between gap-3 mb-1">
@@ -7422,6 +7486,7 @@ Minden magyarul.`;
         if (!recipe) return;
         const action = recipeAction.dataset.recipeAction;
         if (action === 'detail') openRecipeDetailModal(recipe, 'recipes');
+        else if (action === 'steps') openRecipeStepsModal(recipe);
         else if (action === 'analyze') openRecipeAnalysisModal(recipe);
         else if (action === 'delete') deleteFamilyRecipe(id);
         return;
@@ -7435,12 +7500,16 @@ Minden magyarul.`;
         else if (action === 'idea') addActiveAiRecipeToIdeas();
         else if (action === 'analyze' && activeDetailRecipe) openRecipeAnalysisModal(activeDetailRecipe);
         else if (action === 'expand' && activeDetailRecipe) expandRecipeDetails(activeDetailRecipe);
+        else if (action === 'steps' && activeDetailRecipe) openRecipeStepsModal(activeDetailRecipe);
         else if (action === 'retry' && activeDetailRecipe) {
           activeDetailRecipe._expanded = false;
           expandRecipeDetails(activeDetailRecipe);
         }
         return;
       }
+      const stepsAction = e.target.closest('[data-steps-action]');
+      if (stepsAction) { closeRecipeStepsModal(); return; }
+      if (e.target.id === 'recipeStepsModal') { closeRecipeStepsModal(); return; }
       if (e.target.id === 'recipeDetailModal') { closeRecipeDetailModal(); return; }
 
       const analysisAction = e.target.closest('[data-analysis-action]');
@@ -7463,6 +7532,7 @@ Minden magyarul.`;
 
     document.addEventListener('keydown', (e) => {
       if (e.key !== 'Escape') return;
+      if (document.getElementById('recipeStepsModal')?.classList.contains('visible')) closeRecipeStepsModal();
       if (document.getElementById('recipeDetailModal')?.classList.contains('visible')) closeRecipeDetailModal();
       if (document.getElementById('recipeAnalysisModal')?.classList.contains('visible')) closeRecipeAnalysisModal();
       if (document.getElementById('familyRecipeAddModal')?.classList.contains('visible')) closeFamilyRecipeAddModal();
